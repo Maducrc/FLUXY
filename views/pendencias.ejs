@@ -112,6 +112,35 @@
                     </div>
 
                     <div class="col-12">
+
+                        <label class="form-label">
+                            Setores responsáveis
+                            <small class="text-muted fw-normal">
+                                (opcional — selecione quantos quiser)
+                            </small>
+                        </label>
+
+                        <% if (!setores || setores.length === 0) { %>
+                            <p class="text-muted small">
+                                Nenhum setor cadastrado nesta empresa.
+                            </p>
+                        <% } else { %>
+                            <div class="setores-lista">
+                                <% setores.forEach(setor => { %>
+                                    <label class="setor-item">
+                                        <input
+                                            type="checkbox"
+                                            name="setores"
+                                            value="<%= setor.id %>"
+                                        >
+                                        <span><%= setor.setor %></span>
+                                    </label>
+                                <% }) %>
+                            </div>
+                        <% } %>
+                    </div>
+
+                    <div class="col-12">
                         <label class="form-label">
                             Pendências que esta vai bloquear
                             <small class="text-muted fw-normal">(opcional — selecione quantas quiser)</small>
@@ -229,6 +258,22 @@
         </main>
         <!-- Fim Conteúdo Principal -->
 
+    </div>
+
+    <div class="modal-fluxy-overlay" id="modalFluxy" hidden>
+            <section class="modal-fluxy" role="dialog" aria-modal="true" aria-labelledby="modalFluxyTitulo" aria-describedby="modalFluxyMensagem">
+                <div class="modal-fluxy-icone" id="modalFluxyIcone">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <h2 id="modalFluxyTitulo">Tudo certo!</h2>
+                <p id="modalFluxyMensagem">A ação foi concluída com sucesso.</p>
+
+                <div class="modal-fluxy-acoes">
+                    <button type="button" id="modalFluxyCancelar" class="modal-fluxy-cancelar" hidden>Cancelar</button>
+                    <button type="button" id="modalFluxyConfirmar" class="modal-fluxy-confirmar">Ok</button>
+                </div>
+            </section>
     </div>
 
     <script src="/js/pendencias.js"></script>

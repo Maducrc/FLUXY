@@ -47,7 +47,7 @@
                         <span>Pendências</span>
                     </a>
 
-                    <a href="/indicadores" class="menu-item">
+                    <a href="#" class="menu-item">
                         <i class="bi bi-graph-up-arrow"></i>
                         <span>Indicadores</span>
                     </a>
@@ -58,7 +58,7 @@
 
             <div class="menu-final">
 
-                 <a href="/configuracoes" class="menu-item">
+                 <a href="#" class="menu-item">
                         <i class="bi bi-gear"></i>
                         <span>Configurações</span>
                 </a>
@@ -187,11 +187,61 @@
             </section>
 
             <section class="card-lateral">
-                <h2>Pendências Entre Setores</h2>
-            </section>
+                    <h2>Pendências Entre Setores</h2>
 
-            <section class="card-lateral">
-                <h2>Ações Rápidas</h2>
+                    <div class="lista-pendencias-dashboard">
+
+                        <% if (!pendencias || pendencias.length === 0) { %>
+
+                            <div class="sem-pendencias">
+                                <p>Nenhuma pendência em aberto por enquanto!</p>
+                            </div>
+
+                        <% } else { %>
+
+                            <% pendencias.forEach(pendencia => { %>
+
+                                <div class="pendencia-dashboard">
+
+                                    <div class="pendencia-dashboard-info">
+                                        <h3><%= pendencia.titulo %></h3>
+
+                                        <p>
+                                            <i class="bi bi-diagram-3"></i>
+                                            <%= pendencia.setores_responsaveis || 'Geral' %>
+                                        </p>
+                                    </div>
+
+                                    <div class="pendencia-dashboard-detalhes">
+
+                                        <span class="prazo-pendencia">
+                                            <i class="bi bi-calendar-event"></i>
+
+                                            <%= pendencia.prazo
+                                                ? String(pendencia.prazo).slice(0, 10).split('-').reverse().join('/')
+                                                : 'Sem prazo' %>
+                                        </span>
+
+                                        <span class="impacto-pendencia
+                                            <%= pendencia.impacto >= 7 ? 'impacto-alto' :
+                                                pendencia.impacto >= 4 ? 'impacto-medio' :
+                                                'impacto-baixo' %>">
+
+                                            <%= pendencia.impacto >= 7 ? 'Alto impacto' :
+                                                pendencia.impacto >= 4 ? 'Médio impacto' :
+                                                'Baixo impacto' %>
+
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                            <% }) %>
+
+                        <% } %>
+
+                    </div>
             </section>
 
         </aside>

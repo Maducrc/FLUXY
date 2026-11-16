@@ -157,19 +157,29 @@ body {
     z-index: 1000;
     min-width: 0;
     padding: 25px 18px;
+
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    align-items: stretch;
+    gap: 16px;
 }
 
 .card-lateral {
     width: 100%;
     min-width: 0;
+    height: auto;
+    min-height: 130px;
+    flex: 0 0 auto;
     box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
     background-color: var(--card);
     border-radius: 12px;
-    padding: 12px;
-    min-height: 130px;
+    padding: 16px;
+    overflow: visible;
 }
 
 .card-lateral h2 {
@@ -687,6 +697,131 @@ body {
 
 .agenda-evento.evento-concluido .btn-concluir-agenda:hover {
     background-color: #BBF7D0;
+}
+
+/*Pendencias*/
+
+
+/* PENDÊNCIAS NO DASHBOARD */
+
+.card-pendencias {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.pendencias-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.pendencias-topo h2 {
+    margin: 0;
+}
+
+.pendencias-topo a {
+    color: #00CED1;
+    font-size: 18px;
+    transition: 0.2s;
+}
+
+.pendencias-topo a:hover {
+    color: #0F172A;
+    transform: translate(2px, -2px);
+}
+
+.lista-pendencias-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pendencia-dashboard {
+    padding: 14px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #00CED1;
+    border-radius: 10px;
+    transition: 0.2s ease;
+}
+
+.pendencia-dashboard:hover {
+    background: #F0FCFC;
+    transform: translateY(-2px);
+}
+
+.pendencia-dashboard-info h3 {
+    color: #0F172A;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+}
+
+.pendencia-dashboard-info p {
+    color: #64748B;
+    font-size: 12px;
+    margin: 0;
+}
+
+.pendencia-dashboard-info p i {
+    color: #00AEB1;
+    margin-right: 4px;
+}
+
+.pendencia-dashboard-detalhes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 13px;
+}
+
+.prazo-pendencia {
+    color: #475569;
+    font-size: 12px;
+}
+
+.impacto-pendencia {
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.impacto-baixo {
+    background: #DCFCE7;
+    color: #15803D;
+}
+
+.impacto-medio {
+    background: #FEF3C7;
+    color: #B45309;
+}
+
+.impacto-alto {
+    background: #FEE2E2;
+    color: #B91C1C;
+}
+
+.sem-pendencias {
+    text-align: center;
+    padding: 22px 12px;
+    color: #64748B;
+}
+
+.sem-pendencias i {
+    display: block;
+    color: #00CED1;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.sem-pendencias p {
+    font-size: 13px;
+    margin: 0;
 }
 
 /* Responsividade */

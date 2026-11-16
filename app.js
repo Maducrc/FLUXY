@@ -740,6 +740,8 @@ app.get("/dashboard", verificarLogin, (req, res) => {
         usuarios.usuario,
         usuarios.sigla,
         usuarios.perfil,
+        usuarios.empresa_id,
+        usuarios.setor_id,
         empresas.empresa AS empresa,
         setores.setor AS setor
     FROM usuarios
@@ -763,12 +765,77 @@ app.get("/dashboard", verificarLogin, (req, res) => {
 
         const dadosUsuario = resultados[0];
 
+        const sqlPendencias = `
+            SELECT
+                p.id,
+                p.titulo,
+                p.prazo,
+                p.impacto,
+                p.status,
+                GROUP_CONCAT(
+                    DISTINCT s.setor
+                    ORDER BY s.setor
+                    SEPARATOR ', '
+                ) AS setores_responsaveis
+
+            FROM pendencias p
+
+            LEFT JOIN pendencias_setores ps
+                ON p.id = ps.pendencia_id
+
+            LEFT JOIN setores s
+                ON ps.setor_id = s.id
+
+            WHERE p.empresa_id = ?
+            AND p.status = 'pendente'
+
+            AND (
+                ? = 'admin_empresa'
+
+                OR p.usuario_id = ?
+
+                OR NOT EXISTS (
+                    SELECT 1
+                    FROM pendencias_setores ps2
+                    WHERE ps2.pendencia_id = p.id
+                )
+
+                OR EXISTS (
+                    SELECT 1
+                    FROM pendencias_setores ps3
+                    WHERE ps3.pendencia_id = p.id
+                    AND ps3.setor_id = ?
+                )
+            )
+
+            GROUP BY p.id
+            ORDER BY p.prazo ASC
+            LIMIT 3
+        `;
+
+        db.query(
+            sqlPendencias,
+            [
+                dadosUsuario.empresa_id,
+                dadosUsuario.perfil,
+                dadosUsuario.id,
+                dadosUsuario.setor_id
+            ],
+            (erroP, pendencias) => {
+
+                if (erroP) {
+                    console.error("Erro ao buscar próximas pendências:", erroP);
+                    return res.status(500).send("Erro ao carregar pendências.");
+                }
+
         res.render("dashboard", {
-            usuario: dadosUsuario
+            usuario: dadosUsuario,
+            pendencias: pendencias
         });
 
     });
 
+    });
 });
 
 app.get("/usuario-logado", (req, res) => {
@@ -1310,6 +1377,7 @@ app.get("/agenda-geral", verificarLogin, (req, res) => {
         res.json(eventosFormatados);
     });
 });
+
 app.get("/acompanhamentos", verificarLogin, (req, res) => {
     if (req.session.usuario.perfil === 'administrador') {
         return res.redirect("/admin");
@@ -1412,6 +1480,7 @@ app.get("/pendencias", verificarLogin, (req, res) => {
             usuarios.usuario,
             usuarios.sigla,
             usuarios.perfil,
+            usuarios.setor_id,
             empresas.empresa AS empresa,
             setores.setor AS setor
         FROM usuarios
@@ -1474,10 +1543,26 @@ app.get("/pendencias", verificarLogin, (req, res) => {
             INNER JOIN usuarios u ON p.usuario_id = u.id
             WHERE p.empresa_id = ?
             AND p.status = 'pendente'
+            AND (
+                ? = 'admin_empresa'
+                OR p.usuario_id = ? 
+                OR NOT EXISTS (
+                    SELECT 1 
+                    FROM pendencias_setores ps
+                    WHERE ps.pendencia_id = p.id
+                )
+                OR EXISTS (
+                    SELECT 1 
+                    FROM pendencias_setores ps 
+                    WHERE ps.pendencia_id = p.id
+                    AND ps.setor_id = ? 
+                )
+            )
+
             ORDER BY p.prazo ASC
         `;
 
-        db.query(sqlPendencias, [empresaId], (erroP, pendencias) => {
+        db.query(sqlPendencias, [empresaId, dadosUsuario.perfil, usuarioId, dadosUsuario.setor_id], (erroP, pendencias) => {
             if (erroP) {
                 console.error("Erro ao buscar pendências:", erroP);
                 return res.status(500).send("Erro ao carregar pendências.");
@@ -1495,40 +1580,75 @@ app.get("/pendencias", verificarLogin, (req, res) => {
                 return new Date(a.prazo) - new Date(b.prazo);
             });
 
+            const sqlSetores = `
+                SELECT id, setor
+                FROM setores
+                WHERE empresa_id = ?
+                ORDER BY setor ASC
+            `;
+
+            db.query(sqlSetores, [empresaId], (erroS, setores) => {
+                if (erroS) {
+                    console.error("Erro ao buscar setores:", erroS);
+                    return res.status(500).send("Erro ao carregar setores.");
+                }
+
             res.render("pendencias", {
                 usuario: dadosUsuario,
-                pendencias: lista
+                pendencias: lista, 
+                setores: setores
             });
         });
     });
 });
+});
 
 app.post("/pendencias", verificarLogin, (req, res) => {
     if (req.session.usuario.perfil === 'administrador') {
-        return res.status(403).json({ sucesso: false, mensagem: "Acesso não autorizado." });
+        return res.status(403).json({
+            sucesso: false,
+            mensagem: "Acesso não autorizado."
+        });
     }
 
-    const { titulo, descricao, prazo, impacto, bloqueadas } = req.body;
+    const {
+        titulo,
+        descricao,
+        prazo,
+        impacto,
+        bloqueadas,
+        setores
+    } = req.body;
+
     const usuarioId = req.session.usuario.id;
     const empresaId = req.session.usuario.empresa_id;
-
     const notaImpacto = Number(impacto);
 
+    // Validação dos dados principais
     if (
         typeof titulo !== 'string' || !titulo.trim() ||
         titulo.trim().length > 150 ||
         typeof prazo !== 'string' ||
         !/^\d{4}-\d{2}-\d{2}$/.test(prazo) ||
         !Number.isFinite(Date.parse(prazo + 'T00:00:00')) ||
-        !Number.isInteger(notaImpacto) || notaImpacto < 0 || notaImpacto > 10 ||
+        !Number.isInteger(notaImpacto) ||
+        notaImpacto < 0 || notaImpacto > 10 ||
         (descricao != null && typeof descricao !== 'string')
     ) {
-        return res.status(400).json({ sucesso: false, mensagem: "Verifique os dados informados." });
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "Verifique os dados informados."
+        });
     }
 
+    // Validação das pendências bloqueadas
     let listaBloqueadas = [];
+
     if (bloqueadas != null && bloqueadas !== '') {
-        const raw = Array.isArray(bloqueadas) ? bloqueadas : [bloqueadas];
+        const raw = Array.isArray(bloqueadas)
+            ? bloqueadas
+            : [bloqueadas];
+
         listaBloqueadas = [...new Set(raw.map(Number))];
 
         for (const id of listaBloqueadas) {
@@ -1541,22 +1661,51 @@ app.post("/pendencias", verificarLogin, (req, res) => {
         }
     }
 
-    const query = (sql, params = []) => new Promise((resolve, reject) => {
-        db.query(sql, params, (erro, resultado) => {
-            if (erro) return reject(erro);
-            resolve(resultado);
+    // Validação dos setores selecionados
+    let listaSetores = [];
+
+    if (setores != null && setores !== '') {
+        const raw = Array.isArray(setores)
+            ? setores
+            : [setores];
+
+        listaSetores = [...new Set(raw.map(Number))];
+
+        for (const id of listaSetores) {
+            if (!Number.isInteger(id) || id <= 0) {
+                return res.status(400).json({
+                    sucesso: false,
+                    mensagem: "IDs de setores inválidos."
+                });
+            }
+        }
+    }
+
+    const query = (sql, params = []) =>
+        new Promise((resolve, reject) => {
+            db.query(sql, params, (erro, resultado) => {
+                if (erro) return reject(erro);
+                resolve(resultado);
+            });
         });
-    });
 
     db.beginTransaction(async (erroTransacao) => {
         if (erroTransacao) {
             console.error("Erro ao iniciar transação:", erroTransacao);
-            return res.status(500).json({ sucesso: false, mensagem: "Erro ao cadastrar pendência." });
+
+            return res.status(500).json({
+                sucesso: false,
+                mensagem: "Erro ao cadastrar pendência."
+            });
         }
 
         try {
+            // Verifica se as pendências bloqueadas existem
             if (listaBloqueadas.length > 0) {
-                const placeholders = listaBloqueadas.map(() => '?').join(',');
+                const placeholders = listaBloqueadas
+                    .map(() => '?')
+                    .join(',');
+
                 const existentes = await query(
                     `SELECT id FROM pendencias
                      WHERE id IN (${placeholders})
@@ -1567,12 +1716,38 @@ app.post("/pendencias", verificarLogin, (req, res) => {
 
                 if (existentes.length !== listaBloqueadas.length) {
                     throw Object.assign(
-                        new Error("Uma ou mais pendências selecionadas não existem ou já foram resolvidas."),
+                        new Error(
+                            "Uma ou mais pendências selecionadas não existem ou já foram resolvidas."
+                        ),
                         { status: 400 }
                     );
                 }
             }
 
+            // Verifica se todos os setores pertencem à empresa
+            if (listaSetores.length > 0) {
+                const placeholders = listaSetores
+                    .map(() => '?')
+                    .join(',');
+
+                const existentes = await query(
+                    `SELECT id FROM setores
+                     WHERE id IN (${placeholders})
+                       AND empresa_id = ?`,
+                    [...listaSetores, empresaId]
+                );
+
+                if (existentes.length !== listaSetores.length) {
+                    throw Object.assign(
+                        new Error(
+                            "Um ou mais setores selecionados são inválidos."
+                        ),
+                        { status: 400 }
+                    );
+                }
+            }
+
+            // Cadastra a pendência
             const resultado = await query(
                 `INSERT INTO pendencias
                     (empresa_id, usuario_id, titulo, descricao, prazo, impacto)
@@ -1589,23 +1764,52 @@ app.post("/pendencias", verificarLogin, (req, res) => {
 
             const novaPendenciaId = resultado.insertId;
 
+            // Registra os setores associados
+            if (listaSetores.length > 0) {
+                const valoresSetores = listaSetores.map(setorId => [
+                    novaPendenciaId,
+                    setorId
+                ]);
+
+                await query(
+                    `INSERT INTO pendencias_setores
+                        (pendencia_id, setor_id)
+                     VALUES ?`,
+                    [valoresSetores]
+                );
+            }
+
+            // Registra os bloqueios
             if (listaBloqueadas.length > 0) {
-                const valores = listaBloqueadas.map(id => [novaPendenciaId, id]);
+                const valoresBloqueadas = listaBloqueadas.map(id => [
+                    novaPendenciaId,
+                    id
+                ]);
+
                 await query(
                     `INSERT INTO pendencias_bloqueadas
                         (pendencia_id, pendencia_bloqueada_id)
                      VALUES ?`,
-                    [valores]
+                    [valoresBloqueadas]
                 );
             }
 
+            // Confirma a transação
             db.commit((erroCommit) => {
                 if (erroCommit) {
                     return db.rollback(() => {
-                        console.error("Erro ao confirmar cadastro:", erroCommit);
-                        res.status(500).json({ sucesso: false, mensagem: "Erro ao cadastrar pendência." });
+                        console.error(
+                            "Erro ao confirmar cadastro:",
+                            erroCommit
+                        );
+
+                        res.status(500).json({
+                            sucesso: false,
+                            mensagem: "Erro ao cadastrar pendência."
+                        });
                     });
                 }
+
                 res.json({
                     sucesso: true,
                     mensagem: "Pendência cadastrada com sucesso!",
@@ -1616,9 +1820,12 @@ app.post("/pendencias", verificarLogin, (req, res) => {
         } catch (erro) {
             db.rollback(() => {
                 console.error("Erro ao cadastrar pendência:", erro);
+
                 res.status(erro.status || 500).json({
                     sucesso: false,
-                    mensagem: erro.status ? erro.message : "Erro ao cadastrar pendência."
+                    mensagem: erro.status
+                        ? erro.message
+                        : "Erro ao cadastrar pendência."
                 });
             });
         }
