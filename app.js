@@ -42,221 +42,146 @@ function verificarAdm(req, res, next) {
     next()
 }
 
-app.get("/admin-teste", verificarAdm, (req, res) => {
-    res.send("Área administrativa autorizada!");
-});
-
-app.get("/cadastro", (req, res) => {
-
-    const sql  = "SELECT * FROM empresas";
-
-    db.query(sql, (erro, empresas) => {
-        
-        if(erro) {
-            console.log("Erro ao buscar empresas:", erro);
-            return res.status(500).send("Erro ao carregar empresas.");
-        }
-
-        res.render("cadastro", {
-            empresas: empresas
-        });
-    });
-});
-
 app.get("/", (req, res) => {
     res.render("login");
 });
 
-app.get("/empresas/:id/setores", verificarAdm, (req, res) => {
+app.post("/login", async (req, res) => {
 
-    console.log("ROTA DE SETORES ACIONADA!");
-    console.log("ID da empresa:", req.params.id);
-    
-    const empresaId = req.params.id;
+    const usuario = req.body.usuario;
+    const senha = req.body.senha;
 
-    const sql = `
-        SELECT id, setor
-        FROM setores
-        WHERE empresa_id = ?
-        ORDER BY setor ASC
-    `;
+    const sql = "SELECT * FROM usuarios WHERE usuario = ?"
 
-    db.query(sql, [empresaId], (erro, resultados) => {
+    db.query(sql, [usuario], async (erro, resultados) => {
+        
         if(erro) {
-            console.error("Erro ao buscar setores:", erro);
-            
-            return res.status(500).json ({
-                sucesso: false,
-                mensagem: "Erro ao buscar setores."
+            console.error(  erro);
+
+            return res.status(500).json({
+                sucesso: false, 
+                mensagem: "Erro Interno do Servidor"
             });
         }
 
-        res.json ({
-            sucesso: true,
-            setores: resultados
-        });
-    });
-});
+        if(resultados.length === 0) {
 
-app.get("/cadastro-setor", verificarAdm, (req, res) => {
-    db.query("SELECT id, empresa FROM empresas ORDER BY empresa", (erro, empresas) => {
-        if (erro) {
-            console.error("Erro ao buscar empresas:", erro);
-
-            return res.status(500).send("Erro ao carregar empresas.");
+            return res.json({
+                sucesso: false,
+                mensagem: "Usuário ou Senha Incorretos!"
+            });
         }
 
-        res.render("cadastro-setor", { empresas });
+        const usuarioBanco = resultados[0];
+
+        //aqui ele compara a senha colocada no login com o que está em hash no bd
+        const senhaCorreta = await bcrypt.compare (
+            senha, 
+            usuarioBanco.senha
+        );
+
+        if(senhaCorreta) {
+
+            req.session.usuario = {
+                id: usuarioBanco.id,
+                nome: usuarioBanco.nome,
+                usuario: usuarioBanco.usuario,
+                sigla: usuarioBanco.sigla,  
+                empresa_id: usuarioBanco.empresa_id,
+                setor_id: usuarioBanco.setor_id,
+                perfil: usuarioBanco.perfil
+            };
+
+            return res.json({
+                sucesso: true, 
+                mensagem: "Login Realizado com Sucesso",
+                perfil: usuarioBanco.perfil
+            });
+        }
+
+        else {
+
+            return res.json({
+                sucesso: false, 
+                mensagem: "Usuário ou Senha Incorretos!"
+            });
+        }
+
     });
+
 });
 
-app.post("/cadastro-setor", verificarAdm, (req, res) => {
-    const { empresa_id, setor } = req.body;
-    if (!empresa_id || !setor) return res.status(400).json({ sucesso: false, mensagem: "Preencha todos os campos." });
-    
-    db.query("INSERT INTO setores (setor, empresa_id) VALUES (?, ?)", [setor, empresa_id], (erro) => {
-        if (erro) return res.status(500).json({ sucesso: false, mensagem: erro.message });
-        res.json({ sucesso: true, mensagem: "Setor cadastrado!" });
-    });
-});
+app.get("/usuario-logado", (req, res) => {
 
-app.delete("/empresas/:id", verificarAdm, async (req, res) => {
-    const empresaId = Number(req.params.id);
-
-    if(!Number.isInteger(empresaId) || empresaId <= 0) {
-        return res.status(400).json({
-            sucesso: false,
-            mensagem: "ID da empresa inválido."
+    if (!req.session.usuario) {
+        return res.json({
+            logado: false
         });
     }
 
-    const consultar = (sql, parametros = []) => {
-        return new Promise((resolve, reject) => {
-            db.query(sql, parametros, (erro, resultado) => {
-                if(erro) return reject(erro);
-                resolve(resultado);
-            });
-        });
-    };
-
-    const executar = (sql, parametros = []) => {
-        return new Promise((resolve, reject) => {
-            db.query(sql, parametros, (erro, resultado) => {
-                if(erro) return reject(erro);
-                resolve(resultado);
-            });
-        });
-    };
-
-    db.beginTransaction(async (erroTransacao) => {
-        if(erroTransacao) {
-            console.error("Erro ao iniciar transação:", erroTransacao);
-
-            return res.status(500).json ({
-                sucesso: false,
-                mensagem: "Não foi possível iniciar exclusão."
-            });
-        }
-
-        try {
-            const empresas = await consultar (
-                "SELECT id FROM empresas WHERE id = ?",
-                [empresaId]
-            )
-        
-
-            if(empresas.length === 0) {
-                throw Object.assign(
-                    new Error("Empresa não encontrada."),
-                    {status:404}
-                );
-            }
-
-            const administradores = await consultar (
-                `
-                    SELECT id FROM usuarios 
-                    WHERE empresa_id = ? 
-                    AND perfil = 'administrador'          
-                `,
-                [empresaId]
-            );
-
-            if(administradores.length > 0) {
-                throw Object.assign (
-                    new Error (
-                        "Esta empresa possui uma conta de administrador global associada."
-                    ),
-                    {status: 409}
-                );
-            }
-
-            await executar (
-                "DELETE FROM eventos WHERE empresa_id = ?",
-                [empresaId]
-            );
-
-            await executar (
-                `DELETE FROM publicacoes
-                WHERE usuario_id IN (
-                    SELECT id FROM usuarios 
-                    WHERE empresa_id = ?    
-                )`,
-                [empresaId]
-            );
-
-            await executar (
-                "DELETE FROM usuarios WHERE empresa_id = ?",
-                [empresaId]
-            );
-
-            await executar (
-                "DELETE FROM setores WHERE empresa_id = ?",
-                [empresaId]
-            );
-
-            await executar (
-                "DELETE FROM empresas WHERE id = ?",
-                [empresaId]
-            );
-
-            db.commit((erroCommit) => {
-
-                if(erroCommit) {
-                    return db.rollback(() => {
-                        console.error (
-                            "Erro ao confirmar exclusão:",
-                            erroCommit
-                        );
-
-                        res.status(500).json({
-                            sucesso: false, 
-                            mensagem: "Não foi possível concluir a exclusão."
-                        });
-                    });
-                }
-
-                res.json({
-                    sucesso: true,
-                    mensagem: "Empresa excluída com sucesso!"
-                });
-            });
-        }
-
-        catch (erro) {
-            return db.rollback(() => {
-                console.error("Erro ao excluir empresa:", erro);
-
-                res.status(erro.status || 500).json({
-                    sucesso: false,
-                    mensagem: erro.status
-                        ? erro.menssage
-                        : "Erro ao excluir empresa e seus registros."
-                });
-            });
-        }
-
+    res.json({
+        logado: true, 
+        usuario: req.session.usuario
     });
 
+});
+
+app.get("/cadastro", (req, res) => {
+    const LIMITE = 15;
+    const paginaAtual = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const busca = (req.query.busca || "").trim();
+    const offset = (paginaAtual - 1) * LIMITE;
+    const filtro = busca ? `%${busca}%` : null;
+
+    db.query("SELECT id, empresa FROM empresas ORDER BY empresa", (erro, empresas) => {
+        if (erro) {
+            console.error("Erro ao buscar empresas:", erro);
+            return res.status(500).send("Erro ao carregar empresas.");
+        }
+
+        const sqlCount = filtro
+            ? "SELECT COUNT(*) AS total FROM usuarios WHERE nome LIKE ? OR usuario LIKE ? OR sigla LIKE ?"
+            : "SELECT COUNT(*) AS total FROM usuarios";
+        const paramsCount = filtro ? [filtro, filtro, filtro] : [];
+
+        const sqlLista = `
+            SELECT u.id, u.nome, u.usuario, u.sigla, u.perfil,
+                   e.empresa, s.setor
+            FROM usuarios u
+            LEFT JOIN empresas e ON e.id = u.empresa_id
+            LEFT JOIN setores s ON s.id = u.setor_id
+            ${filtro ? "WHERE u.nome LIKE ? OR u.usuario LIKE ? OR u.sigla LIKE ?" : ""}
+            ORDER BY u.nome ASC
+            LIMIT ? OFFSET ?
+        `;
+        const paramsLista = filtro ? [filtro, filtro, filtro, LIMITE, offset] : [LIMITE, offset];
+
+        db.query(sqlCount, paramsCount, (erroCount, resCount) => {
+            if (erroCount) {
+                console.error("Erro ao contar usuários:", erroCount);
+                return res.status(500).send("Erro ao carregar usuários.");
+            }
+
+            const total = resCount[0].total;
+            const totalPaginas = Math.max(1, Math.ceil(total / LIMITE));
+
+            db.query(sqlLista, paramsLista, (erroLista, usuarios) => {
+                if (erroLista) {
+                    console.error("Erro ao listar usuários:", erroLista);
+                    return res.status(500).send("Erro ao carregar usuários.");
+                }
+
+                res.render("cadastro", {
+                    empresas,
+                    usuarios,
+                    paginaAtual,
+                    totalPaginas,
+                    total,
+                    busca
+                });
+            });
+        });
+    });
 });
 
 app.post("/cadastro", async (req, res) =>{
@@ -387,411 +312,240 @@ app.post("/cadastro", async (req, res) =>{
     }
 });
 
-app.post("/publicacoes", (req, res) => {
+// Detalhes de um usuário (modal)
+app.get("/usuarios/:id/detalhes", verificarAdm, (req, res) => {
+    const id = Number(req.params.id);
 
-    const { conteudo, tipo } = req.body;
-
-    const tiposPermitidos = [
-        "Aviso",
-        "Agendamento",
-        "Comunicado",
-        "Atualização"
-    ];
-
-    if (!conteudo || !conteudo.trim()) {
-        return res.status(400).json({
-            sucesso: false,
-            mensagem: "O conteúdo da publicação é obrigatório."
-        });
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ sucesso: false, mensagem: "ID do usuário inválido." });
     }
-
-    if (!tiposPermitidos.includes(tipo)) {
-        return res.status(400).json({
-            sucesso: false,
-            mensagem: "Categoria inválida."
-        });
-    }
-
-    const usuarioId = req.session.usuario.id;
-
-    const sql = `
-        INSERT INTO publicacoes
-        (usuario_id, conteudo, tipo)
-        VALUES (?, ?, ?)
-    `;
 
     db.query(
-        sql,
-        [usuarioId, conteudo, tipo],
-        (erro, resultado) => {
-
+        `SELECT id, nome, usuario, sigla, perfil, empresa_id, setor_id
+         FROM usuarios WHERE id = ?`,
+        [id],
+        (erro, resultados) => {
             if (erro) {
-                console.error("Erro ao criar publicação:", erro);
-
-                return res.status(500).json({
-                    sucesso: false,
-                    mensagem: "Erro ao publicar."
-                });
+                console.error("Erro ao buscar usuário:", erro);
+                return res.status(500).json({ sucesso: false, mensagem: "Erro ao buscar usuário." });
             }
 
-            res.json({
-                sucesso: true,
-                mensagem: "Publicação criada com sucesso!"
-            });
+            if (resultados.length === 0) {
+                return res.status(404).json({ sucesso: false, mensagem: "Usuário não encontrado." });
+            }
+
+            res.json({ sucesso: true, usuario: resultados[0] });
         }
     );
 });
 
-app.get("/publicacoes", (req, res) => {
-    if (!req.session.usuario) {
-        return res.status(401).json({
-            sucesso: false,
-            mensagem: "Usuário não autenticado."
-        });
+// Editar usuário
+app.put("/usuarios/:id", verificarAdm, async (req, res) => {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ sucesso: false, mensagem: "ID do usuário inválido." });
     }
 
-    const empresaId = req.session.usuario.empresa_id;
+    const { nome, usuario, senha, sigla, perfil, empresa, setor } = req.body;
 
-    const { setorId, tipo } = req.query;
-
-    let sql = `
-        SELECT
-            p.id,
-            p.usuario_id,
-            p.conteudo,
-            p.tipo,
-            p.criado_em,
-            u.nome AS autor_nome,
-            u.sigla,
-            u.setor_id,
-            s.setor AS setor_nome
-        FROM publicacoes p
-        INNER JOIN usuarios u ON p.usuario_id = u.id
-        INNER JOIN setores s ON u.setor_id = s.id
-        WHERE u.empresa_id = ?
-    `;
-
-    const parametros = [empresaId];
-
-    if (setorId && setorId !== "todos") {
-        sql += " AND u.setor_id = ?";
-        parametros.push(Number(setorId));
+    if (!nome || !usuario || !sigla || !perfil) {
+        return res.status(400).json({ sucesso: false, mensagem: "Preencha todos os campos obrigatórios." });
     }
 
-    if (tipo && tipo !== "todos") {
-        sql += " AND p.tipo = ?";
-        parametros.push(tipo);
+    const perfisValidos = ["administrador", "admin_empresa", "funcionario"];
+    if (!perfisValidos.includes(perfil)) {
+        return res.status(400).json({ sucesso: false, mensagem: "Perfil inválido." });
     }
 
-    sql += " ORDER BY p.criado_em DESC";
+    try {
+        let empresaFinal = null;
+        let setorFinal = null;
 
-    db.query(sql, parametros, (erro, resultados) => {
-        if (erro) {
-            console.error("Erro ao buscar publicações:", erro);
+        if (perfil === "admin_empresa") {
+            if (!empresa) {
+                return res.status(400).json({ sucesso: false, mensagem: "Empresa é obrigatória para este perfil." });
+            }
+            empresaFinal = Number(empresa);
+        } else if (perfil === "funcionario") {
+            if (!empresa || !setor) {
+                return res.status(400).json({ sucesso: false, mensagem: "Empresa e setor são obrigatórios para este perfil." });
+            }
 
-            return res.status(500).json({
-                sucesso: false,
-                mensagem: "Erro ao carregar publicações."
+            const setoresValidos = await new Promise((resolve, reject) => {
+                db.query(
+                    "SELECT id FROM setores WHERE id = ? AND empresa_id = ?",
+                    [setor, empresa],
+                    (e, r) => e ? reject(e) : resolve(r)
+                );
             });
+
+            if (setoresValidos.length === 0) {
+                return res.status(400).json({ sucesso: false, mensagem: "O setor não pertence à empresa informada." });
+            }
+
+            empresaFinal = Number(empresa);
+            setorFinal = Number(setor);
         }
 
-        res.json({
-            sucesso: true,
-            publicacoes: resultados
+        const existentes = await new Promise((resolve, reject) => {
+            db.query("SELECT id FROM usuarios WHERE id = ?", [id], (e, r) => e ? reject(e) : resolve(r));
         });
-    });
-});
+        if (existentes.length === 0) {
+            return res.status(404).json({ sucesso: false, mensagem: "Usuário não encontrado." });
+        }
 
-app.put("/publicacoes/:id", (req, res) => {
-    if (!req.session.usuario) {
-        return res.status(401).json({
-            sucesso: false,
-            mensagem: "Faça login para continuar."
+        const conflito = await new Promise((resolve, reject) => {
+            db.query("SELECT id FROM usuarios WHERE usuario = ? AND id != ?", [usuario, id], (e, r) => e ? reject(e) : resolve(r));
         });
-    }
+        if (conflito.length > 0) {
+            return res.status(409).json({ sucesso: false, mensagem: "Este nome de usuário já está em uso." });
+        }
 
-    const publicacaoId = Number(req.params.id);
-    const usuarioId = req.session.usuario.id;
-    const { conteudo, tipo } = req.body;
+        const senhaLimpa = typeof senha === "string" ? senha.trim() : "";
+        let sql, params;
 
-    const tiposPermitidos = [
-        "Aviso",
-        "Agendamento",
-        "Comunicado",
-        "Atualização"
-    ];
+        if (senhaLimpa) {
+            const senhaHash = await bcrypt.hash(senhaLimpa, 10);
+            sql = `UPDATE usuarios SET nome=?, usuario=?, senha=?, sigla=?, perfil=?, empresa_id=?, setor_id=? WHERE id=?`;
+            params = [nome.trim(), usuario.trim(), senhaHash, sigla.trim(), perfil, empresaFinal, setorFinal, id];
+        } else {
+            sql = `UPDATE usuarios SET nome=?, usuario=?, sigla=?, perfil=?, empresa_id=?, setor_id=? WHERE id=?`;
+            params = [nome.trim(), usuario.trim(), sigla.trim(), perfil, empresaFinal, setorFinal, id];
+        }
 
-    if (!Number.isInteger(publicacaoId) || publicacaoId <= 0) {
-        return res.status(400).json({
-            sucesso: false,
-            mensagem: "Publicação inválida."
-        });
-    }
-
-    if (typeof conteudo !== "string" || !conteudo.trim()) {
-        return res.status(400).json({
-            sucesso: false,
-            mensagem: "O conteúdo não pode ficar vazio."
-        });
-    }
-
-    if (!tiposPermitidos.includes(tipo)) {
-        return res.status(400).json({
-            sucesso: false,
-            mensagem: "Categoria inválida."
-        });
-    }
-
-    const sql = `
-        UPDATE publicacoes
-        SET conteudo = ?, tipo = ?
-        WHERE id = ? AND usuario_id = ?
-    `;
-
-    db.query(
-        sql,
-        [conteudo.trim(), tipo, publicacaoId, usuarioId],
-        (erro, resultado) => {
+        db.query(sql, params, (erro) => {
             if (erro) {
-                console.error("Erro ao editar publicação:", erro);
+                if (erro.code === "ER_DUP_ENTRY") {
+                    return res.status(409).json({ sucesso: false, mensagem: "Nome de usuário já existe." });
+                }
+                console.error("Erro ao atualizar usuário:", erro);
+                return res.status(500).json({ sucesso: false, mensagem: "Erro ao atualizar usuário." });
+            }
+            res.json({ sucesso: true, mensagem: "Usuário atualizado com sucesso!" });
+        });
+    } catch (erro) {
+        console.error("Erro ao editar usuário:", erro);
+        res.status(500).json({ sucesso: false, mensagem: "Erro interno ao editar usuário." });
+    }
+});
 
-                return res.status(500).json({
-                    sucesso: false,
-                    mensagem: "Erro ao editar publicação."
-                });
+// Excluir usuário
+app.delete("/usuarios/:id", verificarAdm, (req, res) => {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ sucesso: false, mensagem: "ID do usuário inválido." });
+    }
+
+    if (req.session.usuario.id === id) {
+        return res.status(409).json({ sucesso: false, mensagem: "Você não pode excluir sua própria conta." });
+    }
+
+    const consultar = (sql, p = []) => new Promise((resolve, reject) => db.query(sql, p, (e, r) => e ? reject(e) : resolve(r)));
+    const executar = (sql, p = []) => new Promise((resolve, reject) => db.query(sql, p, (e, r) => e ? reject(e) : resolve(r)));
+
+    db.beginTransaction(async (erroT) => {
+        if (erroT) {
+            console.error("Erro ao iniciar transação:", erroT);
+            return res.status(500).json({ sucesso: false, mensagem: "Não foi possível iniciar exclusão." });
+        }
+
+        try {
+            const user = await consultar("SELECT id FROM usuarios WHERE id = ?", [id]);
+            if (user.length === 0) {
+                throw Object.assign(new Error("Usuário não encontrado."), { status: 404 });
             }
 
-            if (resultado.affectedRows === 0) {
-                return res.status(404).json({
+            await executar(
+                `DELETE FROM eventos_setores WHERE evento_id IN (SELECT id FROM eventos WHERE usuario_id = ?)`,
+                [id]
+            );
+            await executar("DELETE FROM eventos WHERE usuario_id = ?", [id]);
+            await executar("DELETE FROM publicacoes WHERE usuario_id = ?", [id]);
+
+            await executar(
+                `DELETE FROM pendencias_bloqueadas
+                 WHERE pendencia_id IN (SELECT id FROM pendencias WHERE usuario_id = ?)
+                    OR pendencia_bloqueada_id IN (SELECT id FROM pendencias WHERE usuario_id = ?)`,
+                [id, id]
+            );
+            await executar("DELETE FROM pendencias WHERE usuario_id = ?", [id]);
+            await executar("DELETE FROM usuarios WHERE id = ?", [id]);
+
+            db.commit((erroC) => {
+                if (erroC) {
+                    return db.rollback(() => {
+                        console.error("Erro ao confirmar exclusão:", erroC);
+                        res.status(500).json({ sucesso: false, mensagem: "Não foi possível concluir a exclusão." });
+                    });
+                }
+                res.json({ sucesso: true, mensagem: "Usuário excluído com sucesso!" });
+            });
+        } catch (erro) {
+            db.rollback(() => {
+                console.error("Erro ao excluir usuário:", erro);
+                res.status(erro.status || 500).json({
                     sucesso: false,
-                    mensagem: "Publicação não encontrada ou você não tem permissão para editá-la."
+                    mensagem: erro.status ? erro.message : "Erro ao excluir usuário e seus registros."
                 });
-            }
-
-            res.json({
-                sucesso: true,
-                mensagem: "Publicação atualizada com sucesso!"
             });
         }
-    );
-});
-
-app.delete("/publicacoes/:id", (req, res) => {
-    if (!req.session.usuario) {
-        return res.status(401).json({
-            sucesso: false,
-            mensagem: "Faça login para continuar."
-        });
-    }
-
-    const publicacaoId = Number(req.params.id);
-    const usuarioId = req.session.usuario.id;
-
-    if (!Number.isInteger(publicacaoId) || publicacaoId <= 0) {
-        return res.status(400).json({
-            sucesso: false,
-            mensagem: "Publicação inválida."
-        });
-    }
-
-    const sql = `
-        DELETE FROM publicacoes
-        WHERE id = ? AND usuario_id = ?
-    `;
-
-    db.query(
-        sql,
-        [publicacaoId, usuarioId],
-        (erro, resultado) => {
-            if (erro) {
-                console.error("Erro ao excluir publicação:", erro);
-
-                return res.status(500).json({
-                    sucesso: false,
-                    mensagem: "Erro ao excluir publicação."
-                });
-            }
-
-            if (resultado.affectedRows === 0) {
-                return res.status(404).json({
-                    sucesso: false,
-                    mensagem: "Publicação não encontrada ou você não tem permissão para excluí-la."
-                });
-            }
-
-            res.json({
-                sucesso: true,
-                mensagem: "Publicação excluída com sucesso!"
-            });
-        }
-    );
-});
-
-app.get("/setores-empresa", (req, res) => {
-    if (!req.session.usuario) {
-        return res.status(401).json({
-            sucesso: false,
-            mensagem: "Usuário não autenticado."
-        });
-    }
-
-    const empresaId = req.session.usuario.empresa_id;
-
-    const sql = `
-        SELECT id, setor
-        FROM setores
-        WHERE empresa_id = ?
-        ORDER BY setor ASC
-    `;
-
-    db.query(sql, [empresaId], (erro, resultados) => {
-        if (erro) {
-            console.error("Erro ao buscar setores:", erro);
-
-            return res.status(500).json({
-                sucesso: false,
-                mensagem: "Erro ao carregar setores."
-            });
-        }
-
-        res.json({
-            sucesso: true,
-            setores: resultados
-        });
     });
-});
-
-app.post("/login", async (req, res) => {
-
-    const usuario = req.body.usuario;
-    const senha = req.body.senha;
-
-    const sql = "SELECT * FROM usuarios WHERE usuario = ?"
-
-    db.query(sql, [usuario], async (erro, resultados) => {
-        
-        if(erro) {
-            console.error(  erro);
-
-            return res.status(500).json({
-                sucesso: false, 
-                mensagem: "Erro Interno do Servidor"
-            });
-        }
-
-        if(resultados.length === 0) {
-
-            return res.json({
-                sucesso: false,
-                mensagem: "Usuário ou Senha Incorretos!"
-            });
-        }
-
-        const usuarioBanco = resultados[0];
-
-        //aqui ele compara a senha colocada no login com o que está em hash no bd
-        const senhaCorreta = await bcrypt.compare (
-            senha, 
-            usuarioBanco.senha
-        );
-
-        if(senhaCorreta) {
-
-            req.session.usuario = {
-                id: usuarioBanco.id,
-                nome: usuarioBanco.nome,
-                usuario: usuarioBanco.usuario,
-                sigla: usuarioBanco.sigla,  
-                empresa_id: usuarioBanco.empresa_id,
-                setor_id: usuarioBanco.setor_id,
-                perfil: usuarioBanco.perfil
-            };
-
-            return res.json({
-                sucesso: true, 
-                mensagem: "Login Realizado com Sucesso",
-                perfil: usuarioBanco.perfil
-            });
-        }
-
-        else {
-
-            return res.json({
-                sucesso: false, 
-                mensagem: "Usuário ou Senha Incorretos!"
-            });
-        }
-
-    });
-
-});
-
-app.get("/dashboard", verificarLogin, (req, res) => {
-    if (req.session.usuario.perfil === 'administrador') {
-        return res.redirect("/admin");
-    }
-
-    const usuarioId = req.session.usuario.id;   
-
-    const sql = `
-    SELECT 
-        usuarios.id,
-        usuarios.nome,
-        usuarios.usuario,
-        usuarios.sigla,
-        usuarios.perfil,
-        empresas.empresa AS empresa,
-        setores.setor AS setor
-    FROM usuarios
-    LEFT JOIN empresas 
-        ON usuarios.empresa_id = empresas.id
-    LEFT JOIN setores 
-        ON usuarios.setor_id = setores.id
-    WHERE usuarios.id = ?;
-    `;
-
-    db.query(sql, [usuarioId], (erro, resultados) => {
-
-        if(erro) {
-            console.error("Erro ao buscar informações no banco de dados!", erro);
-            return res.status(500).send("Erro ao carregar dashboard");
-        }
-
-        if(resultados.length === 0) {
-            return res.status(404).send("Usuário não encontrado.");
-        }
-
-        const dadosUsuario = resultados[0];
-
-        res.render("dashboard", {
-            usuario: dadosUsuario
-        });
-
-    });
-
-});
-
-app.get("/usuario-logado", (req, res) => {
-
-    if (!req.session.usuario) {
-        return res.json({
-            logado: false
-        });
-    }
-
-    res.json({
-        logado: true, 
-        usuario: req.session.usuario
-    });
-
-});
-
-app.listen(3000, () => {
-    console.log("Servidor Rodando em http://localhost:3000");
 });
 
 app.get("/cadastro-empresa", verificarAdm, (req, res) => {
-    res.render("cadastro-empresa");
+    const LIMITE = 15;
+    const paginaAtual = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const busca = (req.query.busca || "").trim();
+    const offset = (paginaAtual - 1) * LIMITE;
+    const filtro = busca ? `%${busca}%` : null;
+
+    const sqlCount = filtro
+        ? "SELECT COUNT(*) AS total FROM empresas WHERE empresa LIKE ?"
+        : "SELECT COUNT(*) AS total FROM empresas";
+    const paramsCount = filtro ? [filtro] : [];
+
+    const sqlLista = `
+        SELECT
+            e.id,
+            e.empresa,
+            COUNT(DISTINCT s.id) AS total_setores,
+            COUNT(DISTINCT u.id) AS total_usuarios
+        FROM empresas e
+        LEFT JOIN setores s ON s.empresa_id = e.id
+        LEFT JOIN usuarios u ON u.empresa_id = e.id
+        ${filtro ? "WHERE e.empresa LIKE ?" : ""}
+        GROUP BY e.id, e.empresa
+        ORDER BY e.empresa ASC
+        LIMIT ? OFFSET ?
+    `;
+    const paramsLista = filtro ? [filtro, LIMITE, offset] : [LIMITE, offset];
+
+    db.query(sqlCount, paramsCount, (erroCount, resCount) => {
+        if (erroCount) {
+            console.error("Erro ao contar empresas:", erroCount);
+            return res.status(500).send("Erro ao carregar empresas.");
+        }
+
+        const total = resCount[0].total;
+        const totalPaginas = Math.max(1, Math.ceil(total / LIMITE));
+
+        db.query(sqlLista, paramsLista, (erroLista, empresas) => {
+            if (erroLista) {
+                console.error("Erro ao listar empresas:", erroLista);
+                return res.status(500).send("Erro ao carregar empresas.");
+            }
+
+            res.render("cadastro-empresa", {
+                empresas,
+                paginaAtual,
+                totalPaginas,
+                total,
+                busca
+            });
+        });
+    });
 });
 
 app.post("/cadastro-empresa", verificarAdm, async (req, res) => {
@@ -921,6 +675,451 @@ app.post("/cadastro-empresa", verificarAdm, async (req, res) => {
 
 });
 
+app.get("/empresas/:id/detalhes", verificarAdm, (req, res) => {
+    const empresaId = Number(req.params.id);
+
+    if (!Number.isInteger(empresaId) || empresaId <= 0) {
+        return res.status(400).json({ sucesso: false, mensagem: "ID da empresa inválido." });
+    }
+
+    db.query(
+        "SELECT id, empresa FROM empresas WHERE id = ?",
+        [empresaId],
+        (erro, empresas) => {
+            if (erro) {
+                console.error("Erro ao buscar empresa:", erro);
+                return res.status(500).json({ sucesso: false, mensagem: "Erro ao buscar empresa." });
+            }
+
+            if (empresas.length === 0) {
+                return res.status(404).json({ sucesso: false, mensagem: "Empresa não encontrada." });
+            }
+
+            db.query(
+                "SELECT id, setor FROM setores WHERE empresa_id = ? ORDER BY setor ASC",
+                [empresaId],
+                (erroSetores, setores) => {
+                    if (erroSetores) {
+                        console.error("Erro ao buscar setores:", erroSetores);
+                        return res.status(500).json({ sucesso: false, mensagem: "Erro ao buscar setores." });
+                    }
+
+                    db.query(
+                        "SELECT id, nome, usuario, perfil FROM usuarios WHERE empresa_id = ? ORDER BY nome ASC",
+                        [empresaId],
+                        (erroUsuarios, usuarios) => {
+                            if (erroUsuarios) {
+                                console.error("Erro ao buscar usuários:", erroUsuarios);
+                                return res.status(500).json({ sucesso: false, mensagem: "Erro ao buscar usuários." });
+                            }
+
+                            res.json({
+                                sucesso: true,
+                                empresa: empresas[0].empresa,
+                                setores,
+                                usuarios
+                            });
+                        }
+                    );
+                }
+            );
+        }
+    );
+});
+
+app.put("/empresas/:id", verificarAdm, (req, res) => {
+    const empresaId = Number(req.params.id);
+    const { empresa } = req.body;
+
+    if (!Number.isInteger(empresaId) || empresaId <= 0) {
+        return res.status(400).json({ sucesso: false, mensagem: "ID da empresa inválido." });
+    }
+
+    if (typeof empresa !== "string" || !empresa.trim()) {
+        return res.status(400).json({ sucesso: false, mensagem: "Informe o nome da empresa." });
+    }
+
+    db.query(
+        "UPDATE empresas SET empresa = ? WHERE id = ?",
+        [empresa.trim(), empresaId],
+        (erro, resultado) => {
+            if (erro) {
+                if (erro.code === "ER_DUP_ENTRY") {
+                    return res.status(409).json({ sucesso: false, mensagem: "Já existe uma empresa com esse nome." });
+                }
+                console.error("Erro ao atualizar empresa:", erro);
+                return res.status(500).json({ sucesso: false, mensagem: "Erro ao atualizar empresa." });
+            }
+
+            if (resultado.affectedRows === 0) {
+                return res.status(404).json({ sucesso: false, mensagem: "Empresa não encontrada." });
+            }
+
+            res.json({ sucesso: true, mensagem: "Empresa atualizada com sucesso!" });
+        }
+    );
+});
+
+app.delete("/empresas/:id", verificarAdm, async (req, res) => {
+    const empresaId = Number(req.params.id);
+
+    if (!Number.isInteger(empresaId) || empresaId <= 0) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "ID da empresa inválido."
+        });
+    }
+
+    const consultar = (sql, parametros = []) => {
+        return new Promise((resolve, reject) => {
+            db.query(sql, parametros, (erro, resultado) => {
+                if (erro) return reject(erro);
+                resolve(resultado);
+            });
+        });
+    };
+
+    const executar = (sql, parametros = []) => {
+        return new Promise((resolve, reject) => {
+            db.query(sql, parametros, (erro, resultado) => {
+                if (erro) return reject(erro);
+                resolve(resultado);
+            });
+        });
+    };
+
+    db.beginTransaction(async (erroTransacao) => {
+        if (erroTransacao) {
+            console.error("Erro ao iniciar transação:", erroTransacao);
+            return res.status(500).json({
+                sucesso: false,
+                mensagem: "Não foi possível iniciar exclusão."
+            });
+        }
+
+        try {
+            const empresas = await consultar(
+                "SELECT id FROM empresas WHERE id = ?",
+                [empresaId]
+            );
+
+            if (empresas.length === 0) {
+                throw Object.assign(
+                    new Error("Empresa não encontrada."),
+                    { status: 404 }
+                );
+            }
+
+            await executar(
+                `DELETE FROM pendencias_bloqueadas
+                 WHERE pendencia_id IN (SELECT id FROM pendencias WHERE empresa_id = ?)
+                    OR pendencia_bloqueada_id IN (SELECT id FROM pendencias WHERE empresa_id = ?)`,
+                [empresaId, empresaId]
+            );
+
+            await executar("DELETE FROM pendencias WHERE empresa_id = ?", [empresaId]);
+
+            await executar(
+                `DELETE FROM eventos_setores
+                 WHERE evento_id IN (SELECT id FROM eventos WHERE empresa_id = ?)`,
+                [empresaId]
+            );
+
+            await executar("DELETE FROM eventos WHERE empresa_id = ?", [empresaId]);
+
+            await executar(
+                `DELETE FROM publicacoes
+                 WHERE usuario_id IN (
+                    SELECT id FROM usuarios WHERE empresa_id = ?
+                 )`,
+                [empresaId]
+            );
+
+            await executar("DELETE FROM usuarios WHERE empresa_id = ?", [empresaId]);
+            await executar("DELETE FROM setores WHERE empresa_id = ?", [empresaId]);
+            await executar("DELETE FROM empresas WHERE id = ?", [empresaId]);
+
+            db.commit((erroCommit) => {
+                if (erroCommit) {
+                    return db.rollback(() => {
+                        console.error("Erro ao confirmar exclusão:", erroCommit);
+                        res.status(500).json({
+                            sucesso: false,
+                            mensagem: "Não foi possível concluir a exclusão."
+                        });
+                    });
+                }
+
+                res.json({
+                    sucesso: true,
+                    mensagem: "Empresa excluída com sucesso!"
+                });
+            });
+        } catch (erro) {
+            return db.rollback(() => {
+                console.error("Erro ao excluir empresa:", erro);
+                res.status(erro.status || 500).json({
+                    sucesso: false,
+                    mensagem: erro.status
+                        ? erro.message
+                        : "Erro ao excluir empresa e seus registros."
+                });
+            });
+        }
+    });
+});
+
+
+app.get("/setores-empresa", (req, res) => {
+    if (!req.session.usuario) {
+        return res.status(401).json({
+            sucesso: false,
+            mensagem: "Usuário não autenticado."
+        });
+    }
+
+    const empresaId = req.session.usuario.empresa_id;
+
+    const sql = `
+        SELECT id, setor
+        FROM setores
+        WHERE empresa_id = ?
+        ORDER BY setor ASC
+    `;
+
+    db.query(sql, [empresaId], (erro, resultados) => {
+        if (erro) {
+            console.error("Erro ao buscar setores:", erro);
+
+            return res.status(500).json({
+                sucesso: false,
+                mensagem: "Erro ao carregar setores."
+            });
+        }
+
+        res.json({
+            sucesso: true,
+            setores: resultados
+        });
+    });
+});
+
+app.get("/empresas/:id/setores", verificarAdm, (req, res) => {
+
+    console.log("ROTA DE SETORES ACIONADA!");
+    console.log("ID da empresa:", req.params.id);
+    
+    const empresaId = req.params.id;
+
+    const sql = `
+        SELECT id, setor
+        FROM setores
+        WHERE empresa_id = ?
+        ORDER BY setor ASC
+    `;
+
+    db.query(sql, [empresaId], (erro, resultados) => {
+        if(erro) {
+            console.error("Erro ao buscar setores:", erro);
+            
+            return res.status(500).json ({
+                sucesso: false,
+                mensagem: "Erro ao buscar setores."
+            });
+        }
+
+        res.json ({
+            sucesso: true,
+            setores: resultados
+        });
+    });
+});
+
+app.get("/cadastro-setor", verificarAdm, (req, res) => {
+    const LIMITE = 15;
+    const paginaAtual = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const busca = (req.query.busca || "").trim();
+    const offset = (paginaAtual - 1) * LIMITE;
+    const filtro = busca ? `%${busca}%` : null;
+
+    db.query("SELECT id, empresa FROM empresas ORDER BY empresa", (erro, empresas) => {
+        if (erro) {
+            console.error("Erro ao buscar empresas:", erro);
+            return res.status(500).send("Erro ao carregar empresas.");
+        }
+
+        const sqlCount = filtro
+            ? "SELECT COUNT(*) AS total FROM setores s INNER JOIN empresas e ON e.id = s.empresa_id WHERE s.setor LIKE ? OR e.empresa LIKE ?"
+            : "SELECT COUNT(*) AS total FROM setores";
+        const paramsCount = filtro ? [filtro, filtro] : [];
+
+        const sqlLista = `
+            SELECT s.id, s.setor, s.empresa_id, e.empresa
+            FROM setores s
+            INNER JOIN empresas e ON e.id = s.empresa_id
+            ${filtro ? "WHERE s.setor LIKE ? OR e.empresa LIKE ?" : ""}
+            ORDER BY e.empresa ASC, s.setor ASC
+            LIMIT ? OFFSET ?
+        `;
+        const paramsLista = filtro ? [filtro, filtro, LIMITE, offset] : [LIMITE, offset];
+
+        db.query(sqlCount, paramsCount, (erroCount, resCount) => {
+            if (erroCount) {
+                console.error("Erro ao contar setores:", erroCount);
+                return res.status(500).send("Erro ao carregar setores.");
+            }
+
+            const total = resCount[0].total;
+            const totalPaginas = Math.max(1, Math.ceil(total / LIMITE));
+
+            db.query(sqlLista, paramsLista, (erroLista, setores) => {
+                if (erroLista) {
+                    console.error("Erro ao listar setores:", erroLista);
+                    return res.status(500).send("Erro ao carregar setores.");
+                }
+
+                res.render("cadastro-setor", {
+                    empresas,
+                    setores,
+                    paginaAtual,
+                    totalPaginas,
+                    total,
+                    busca
+                });
+            });
+        });
+    });
+});
+
+app.post("/cadastro-setor", verificarAdm, (req, res) => {
+    const { empresa_id, setor } = req.body;
+    if (!empresa_id || !setor) return res.status(400).json({ sucesso: false, mensagem: "Preencha todos os campos." });
+    
+    db.query("INSERT INTO setores (setor, empresa_id) VALUES (?, ?)", [setor, empresa_id], (erro) => {
+        if (erro) return res.status(500).json({ sucesso: false, mensagem: erro.message });
+        res.json({ sucesso: true, mensagem: "Setor cadastrado!" });
+    });
+});
+
+app.get("/setores/:id/detalhes", verificarAdm, (req, res) => {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ sucesso: false, mensagem: "ID do setor inválido." });
+    }
+
+    db.query(
+        `SELECT s.id, s.setor, s.empresa_id, e.empresa
+         FROM setores s
+         INNER JOIN empresas e ON e.id = s.empresa_id
+         WHERE s.id = ?`,
+        [id],
+        (erro, resultados) => {
+            if (erro) {
+                console.error("Erro ao buscar setor:", erro);
+                return res.status(500).json({ sucesso: false, mensagem: "Erro ao buscar setor." });
+            }
+
+            if (resultados.length === 0) {
+                return res.status(404).json({ sucesso: false, mensagem: "Setor não encontrado." });
+            }
+
+            res.json({ sucesso: true, ...resultados[0] });
+        }
+    );
+});
+
+app.put("/setores/:id", verificarAdm, (req, res) => {
+    const id = Number(req.params.id);
+    const { setor, empresa_id } = req.body;
+
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ sucesso: false, mensagem: "ID do setor inválido." });
+    }
+
+    if (typeof setor !== "string" || !setor.trim()) {
+        return res.status(400).json({ sucesso: false, mensagem: "Informe o nome do setor." });
+    }
+
+    const empresaId = Number(empresa_id);
+    if (!Number.isInteger(empresaId) || empresaId <= 0) {
+        return res.status(400).json({ sucesso: false, mensagem: "Empresa inválida." });
+    }
+
+    db.query("SELECT id FROM empresas WHERE id = ?", [empresaId], (erroE, empresas) => {
+        if (erroE) {
+            console.error("Erro ao validar empresa:", erroE);
+            return res.status(500).json({ sucesso: false, mensagem: "Erro ao validar empresa." });
+        }
+
+        if (empresas.length === 0) {
+            return res.status(404).json({ sucesso: false, mensagem: "Empresa não encontrada." });
+        }
+
+        db.query(
+            "UPDATE setores SET setor = ?, empresa_id = ? WHERE id = ?",
+            [setor.trim(), empresaId, id],
+            (erro, resultado) => {
+                if (erro) {
+                    if (erro.code === "ER_DUP_ENTRY") {
+                        return res.status(409).json({
+                            sucesso: false,
+                            mensagem: "Já existe um setor com esse nome nessa empresa."
+                        });
+                    }
+                    console.error("Erro ao atualizar setor:", erro);
+                    return res.status(500).json({ sucesso: false, mensagem: "Erro ao atualizar setor." });
+                }
+
+                if (resultado.affectedRows === 0) {
+                    return res.status(404).json({ sucesso: false, mensagem: "Setor não encontrado." });
+                }
+
+                res.json({ sucesso: true, mensagem: "Setor atualizado com sucesso!" });
+            }
+        );
+    });
+});
+
+app.delete("/setores/:id", verificarAdm, (req, res) => {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ sucesso: false, mensagem: "ID do setor inválido." });
+    }
+
+    db.query(
+        "SELECT COUNT(*) AS total FROM usuarios WHERE setor_id = ?",
+        [id],
+        (erroCount, resultadoCount) => {
+            if (erroCount) {
+                console.error("Erro ao verificar usuários do setor:", erroCount);
+                return res.status(500).json({ sucesso: false, mensagem: "Erro ao excluir setor." });
+            }
+
+            if (resultadoCount[0].total > 0) {
+                return res.status(409).json({
+                    sucesso: false,
+                    mensagem: `Não é possível excluir: há ${resultadoCount[0].total} usuário(s) vinculado(s) a este setor.`
+                });
+            }
+
+            db.query("DELETE FROM setores WHERE id = ?", [id], (erro, resultado) => {
+                if (erro) {
+                    console.error("Erro ao excluir setor:", erro);
+                    return res.status(500).json({ sucesso: false, mensagem: "Erro ao excluir setor." });
+                }
+
+                if (resultado.affectedRows === 0) {
+                    return res.status(404).json({ sucesso: false, mensagem: "Setor não encontrado." });
+                }
+
+                res.json({ sucesso: true, mensagem: "Setor excluído com sucesso!" });
+            });
+        }
+    );
+});
+
 app.get("/admin", verificarAdm, (req, res) => {
    
     const sqlEmpresas = "SELECT COUNT(*) AS total FROM empresas";
@@ -971,6 +1170,291 @@ app.get("/admin", verificarAdm, (req, res) => {
 
     });
 
+});
+
+app.get("/dashboard", verificarLogin, (req, res) => {
+    if (req.session.usuario.perfil === 'administrador') {
+        return res.redirect("/admin");
+    }
+
+    const usuarioId = req.session.usuario.id;   
+
+    const sql = `
+    SELECT 
+        usuarios.id,
+        usuarios.nome,
+        usuarios.usuario,
+        usuarios.sigla,
+        usuarios.perfil,
+        empresas.empresa AS empresa,
+        setores.setor AS setor
+    FROM usuarios
+    LEFT JOIN empresas 
+        ON usuarios.empresa_id = empresas.id
+    LEFT JOIN setores 
+        ON usuarios.setor_id = setores.id
+    WHERE usuarios.id = ?;
+    `;
+
+    db.query(sql, [usuarioId], (erro, resultados) => {
+
+        if(erro) {
+            console.error("Erro ao buscar informações no banco de dados!", erro);
+            return res.status(500).send("Erro ao carregar dashboard");
+        }
+
+        if(resultados.length === 0) {
+            return res.status(404).send("Usuário não encontrado.");
+        }
+
+        const dadosUsuario = resultados[0];
+
+        res.render("dashboard", {
+            usuario: dadosUsuario
+        });
+
+    });
+
+});
+
+app.get("/publicacoes", (req, res) => {
+    if (!req.session.usuario) {
+        return res.status(401).json({
+            sucesso: false,
+            mensagem: "Usuário não autenticado."
+        });
+    }
+
+    const empresaId = req.session.usuario.empresa_id;
+
+    const { setorId, tipo } = req.query;
+
+    let sql = `
+        SELECT
+            p.id,
+            p.usuario_id,
+            p.conteudo,
+            p.tipo,
+            p.criado_em,
+            u.nome AS autor_nome,
+            u.sigla,
+            u.setor_id,
+            s.setor AS setor_nome
+        FROM publicacoes p
+        INNER JOIN usuarios u ON p.usuario_id = u.id
+        INNER JOIN setores s ON u.setor_id = s.id
+        WHERE u.empresa_id = ?
+    `;
+
+    const parametros = [empresaId];
+
+    if (setorId && setorId !== "todos") {
+        sql += " AND u.setor_id = ?";
+        parametros.push(Number(setorId));
+    }
+
+    if (tipo && tipo !== "todos") {
+        sql += " AND p.tipo = ?";
+        parametros.push(tipo);
+    }
+
+    sql += " ORDER BY p.criado_em DESC";
+
+    db.query(sql, parametros, (erro, resultados) => {
+        if (erro) {
+            console.error("Erro ao buscar publicações:", erro);
+
+            return res.status(500).json({
+                sucesso: false,
+                mensagem: "Erro ao carregar publicações."
+            });
+        }
+
+        res.json({
+            sucesso: true,
+            publicacoes: resultados
+        });
+    });
+});
+
+app.post("/publicacoes", (req, res) => {
+
+    const { conteudo, tipo } = req.body;
+
+    const tiposPermitidos = [
+        "Aviso",
+        "Agendamento",
+        "Comunicado",
+        "Atualização"
+    ];
+
+    if (!conteudo || !conteudo.trim()) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "O conteúdo da publicação é obrigatório."
+        });
+    }
+
+    if (!tiposPermitidos.includes(tipo)) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "Categoria inválida."
+        });
+    }
+
+    const usuarioId = req.session.usuario.id;
+
+    const sql = `
+        INSERT INTO publicacoes
+        (usuario_id, conteudo, tipo)
+        VALUES (?, ?, ?)
+    `;
+
+    db.query(
+        sql,
+        [usuarioId, conteudo, tipo],
+        (erro, resultado) => {
+
+            if (erro) {
+                console.error("Erro ao criar publicação:", erro);
+
+                return res.status(500).json({
+                    sucesso: false,
+                    mensagem: "Erro ao publicar."
+                });
+            }
+
+            res.json({
+                sucesso: true,
+                mensagem: "Publicação criada com sucesso!"
+            });
+        }
+    );
+});
+
+app.put("/publicacoes/:id", (req, res) => {
+    if (!req.session.usuario) {
+        return res.status(401).json({
+            sucesso: false,
+            mensagem: "Faça login para continuar."
+        });
+    }
+
+    const publicacaoId = Number(req.params.id);
+    const usuarioId = req.session.usuario.id;
+    const { conteudo, tipo } = req.body;
+
+    const tiposPermitidos = [
+        "Aviso",
+        "Agendamento",
+        "Comunicado",
+        "Atualização"
+    ];
+
+    if (!Number.isInteger(publicacaoId) || publicacaoId <= 0) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "Publicação inválida."
+        });
+    }
+
+    if (typeof conteudo !== "string" || !conteudo.trim()) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "O conteúdo não pode ficar vazio."
+        });
+    }
+
+    if (!tiposPermitidos.includes(tipo)) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "Categoria inválida."
+        });
+    }
+
+    const sql = `
+        UPDATE publicacoes
+        SET conteudo = ?, tipo = ?
+        WHERE id = ? AND usuario_id = ?
+    `;
+
+    db.query(
+        sql,
+        [conteudo.trim(), tipo, publicacaoId, usuarioId],
+        (erro, resultado) => {
+            if (erro) {
+                console.error("Erro ao editar publicação:", erro);
+
+                return res.status(500).json({
+                    sucesso: false,
+                    mensagem: "Erro ao editar publicação."
+                });
+            }
+
+            if (resultado.affectedRows === 0) {
+                return res.status(404).json({
+                    sucesso: false,
+                    mensagem: "Publicação não encontrada ou você não tem permissão para editá-la."
+                });
+            }
+
+            res.json({
+                sucesso: true,
+                mensagem: "Publicação atualizada com sucesso!"
+            });
+        }
+    );
+});
+
+app.delete("/publicacoes/:id", (req, res) => {
+    if (!req.session.usuario) {
+        return res.status(401).json({
+            sucesso: false,
+            mensagem: "Faça login para continuar."
+        });
+    }
+
+    const publicacaoId = Number(req.params.id);
+    const usuarioId = req.session.usuario.id;
+
+    if (!Number.isInteger(publicacaoId) || publicacaoId <= 0) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "Publicação inválida."
+        });
+    }
+
+    const sql = `
+        DELETE FROM publicacoes
+        WHERE id = ? AND usuario_id = ?
+    `;
+
+    db.query(
+        sql,
+        [publicacaoId, usuarioId],
+        (erro, resultado) => {
+            if (erro) {
+                console.error("Erro ao excluir publicação:", erro);
+
+                return res.status(500).json({
+                    sucesso: false,
+                    mensagem: "Erro ao excluir publicação."
+                });
+            }
+
+            if (resultado.affectedRows === 0) {
+                return res.status(404).json({
+                    sucesso: false,
+                    mensagem: "Publicação não encontrada ou você não tem permissão para excluí-la."
+                });
+            }
+
+            res.json({
+                sucesso: true,
+                mensagem: "Publicação excluída com sucesso!"
+            });
+        }
+    );
 });
 
 app.get("/calendario", verificarLogin, (req, res) => {
@@ -1588,6 +2072,46 @@ app.post("/pendencias", verificarLogin, (req, res) => {
             );
 
             const novaPendenciaId = resultado.insertId;
+            if (listaBloqueadas.includes(novaPendenciaId)) {
+                throw Object.assign(
+                    new Error("Uma pendência não pode bloquear a si mesma."),
+                    { status: 400 }
+                );
+            }
+            if (listaBloqueadas.length > 0) {
+                const detectarCiclo = async (bloqueadorId) => {
+                    const visitados = new Set();
+                    const fila = [bloqueadorId];
+
+                    while (fila.length > 0) {
+                        const atual = fila.shift();
+                        if (visitados.has(atual)) continue;
+                        visitados.add(atual);
+
+                        if (atual === novaPendenciaId) return true;
+
+                        const filhos = await query(
+                            `SELECT pendencia_bloqueada_id
+                             FROM pendencias_bloqueadas
+                             WHERE pendencia_id = ?`,
+                            [atual]
+                        );
+
+                        for (const f of filhos) fila.push(f.pendencia_bloqueada_id);
+                    }
+
+                    return false;
+                };
+
+                for (const bloqueadorId of listaBloqueadas) {
+                    if (await detectarCiclo(bloqueadorId)) {
+                        throw Object.assign(
+                            new Error("Não é possível criar essa dependência: geraria um ciclo entre pendências."),
+                            { status: 409 }
+                        );
+                    }
+                }
+            }
 
             if (listaBloqueadas.length > 0) {
                 const valores = listaBloqueadas.map(id => [novaPendenciaId, id]);
@@ -1780,4 +2304,8 @@ app.get("/logout", (req, res) => {
     req.session.destroy(() => {
         res.redirect("/");
     });
+});
+
+app.listen(3000, () => {
+    console.log("Servidor Rodando em http://localhost:3000");
 });
