@@ -16,12 +16,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     form.querySelectorAll('input[name="bloqueadas"]:checked')
                 ).map(cb => Number(cb.value));
 
+                const setores = Array.from(
+                    form.querySelectorAll('input[name="setores"]:checked')
+                ).map(cb => Number(cb.value));
+
                 const dados = {
                     titulo: form.titulo.value.trim(),
                     descricao: form.descricao.value.trim(),
                     prazo: form.prazo.value,
                     impacto: Number(form.impacto.value),
-                    bloqueadas: bloqueadas
+                    bloqueadas: bloqueadas,
+                    setores: setores
                 };
 
                 const resposta = await fetch('/pendencias', {

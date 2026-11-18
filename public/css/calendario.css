@@ -31,26 +31,23 @@ body {
 .conteudo header {
     width: 100%;
     max-width: 1400px;
-    margin: 0 auto 20px;
-    margin-top: 30px;
-    margin-left: 130px;
-
+    margin: 0 auto 30px;
     display: flex;
-    justify-content: center;
-    text-align: center;
 }
 
 .conteudo header h1 {
-    margin: 0 0 8px;
     color: var(--turquesa);
-    font-size: 30px;
-    font-weight: 700;
+    font-size: 22px;
+    margin-left: 8px;
+    margin-top: 10px;
 }
 
 .conteudo header p {
-    margin: 0;
-    color: var(--cal-border);
-    font-size: 15px;
+    color: #E2E8F0 !important;
+    font-size: 12px;
+    opacity: 0.5;
+    margin-left: 8px;
+    margin-top: -3px;
 }
 
 #calendario {

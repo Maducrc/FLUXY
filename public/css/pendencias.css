@@ -1,3 +1,4 @@
+
 @import url("variaveis.css");
 
 :root {
@@ -16,27 +17,46 @@ body {
     background-color: #000;
 }
 
-.conteudo header h1,
+.layout > .conteudo {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    margin-right: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.conteudo > .topo {
+    width: 100%;
+    align-self: stretch;
+    text-align: left;
+    margin-bottom: 30px;
+}
+
 .conteudo .topo h1 {
     color: var(--turquesa, var(--cal-primary)) !important;
-    font-size: 30px;
-    font-weight: 700;
+    font-size: 22px;
     margin: 0 0 8px;
+    text-align: left;
 }
 
-.conteudo header p,
-.conteudo .topo p.text-muted {
+.conteudo .topo p {
     color: var(--cal-border) !important;
-    font-size: 15px;
+    font-size: 12px;
     margin: 0;
+    text-align: left;
+    margin-top: -3px;
 }
 
-.formulario {
+.conteudo > .formulario {
     width: 100%;
-    max-width: 1400px;
-    margin: 0 auto 24px;
+    max-width: 1000px;
+    align-self: center;
+    margin: 0 auto 24px !important;
     padding: 24px;
-
+    box-sizing: border-box;
     background-color: var(--cal-white);
     border: 1px solid var(--cal-border);
     border-radius: 14px;
@@ -106,16 +126,17 @@ body {
     box-shadow: 0 0 0 3px rgba(0, 206, 209, .2) !important;
 }
 
-.lista {
+.conteudo > .lista {
     width: 100%;
-    max-width: 1400px;
-    margin: 0 auto;
+    max-width: 1000px;
+    align-self: center;
+    margin: 0 auto !important;
+    box-sizing: border-box;
 }
 
 .lista > h2 {
     color: var(--turquesa, var(--cal-primary));
-    font-size: 22px;
-    font-weight: 700;
+    font-size: 20px;
     margin-bottom: 18px;
 }
 
@@ -164,9 +185,17 @@ body {
     box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
 }
 
-.indicador.vermelho { background: #dc2626; }
-.indicador.amarelo  { background: #f59e0b; }
-.indicador.verde    { background: #16a34a; }
+.indicador.vermelho {
+    background: #dc2626;
+}
+
+.indicador.amarelo {
+    background: #f59e0b;
+}
+
+.indicador.verde {
+    background: #16a34a;
+}
 
 .badge-prioridade {
     display: inline-block;
@@ -178,9 +207,20 @@ body {
     text-transform: uppercase;
 }
 
-.badge-prioridade.vermelho { background: #fee2e2; color: #991b1b; }
-.badge-prioridade.amarelo  { background: #fef3c7; color: #92400e; }
-.badge-prioridade.verde    { background: #dcfce7; color: #166534; }
+.badge-prioridade.vermelho {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.badge-prioridade.amarelo {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.badge-prioridade.verde {
+    background: #dcfce7;
+    color: #166534;
+}
 
 .btn-resolver {
     padding: 7px 14px;
@@ -203,6 +243,30 @@ body {
     box-shadow: 0 0 0 3px rgba(0, 206, 209, .2);
 }
 
+.btn-resolver:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background-color: #F1F5F9;
+    border-color: #CBD5E1;
+    color: #64748B;
+}
+
+.btn-resolver-bloqueado {
+    padding: 7px 14px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    background-color: #F1F5F9;
+    color: #64748B;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: not-allowed;
+    opacity: 0.85;
+}
+
+.btn-resolver-bloqueado i {
+    font-size: 12px;
+}
+
 .lista > p.text-muted {
     color: var(--cal-border) !important;
     text-align: center;
@@ -211,39 +275,6 @@ body {
     border-radius: 12px;
     border: 1px dashed rgba(255, 255, 255, 0.15);
 }
-
-@media (max-width: 992px) {
-    .formulario {
-        padding: 18px;
-    }
-
-    .conteudo header h1,
-    .conteudo .topo h1 {
-        font-size: 25px;
-    }
-}
-
-@media (max-width: 600px) {
-    .formulario {
-        padding: 16px;
-        border-radius: 12px;
-    }
-
-    .dependencia {
-        border-radius: 12px;
-    }
-
-    .conteudo header h1,
-    .conteudo .topo h1 {
-        font-size: 22px;
-    }
-
-    .badge-prioridade {
-        font-size: 11px;
-        padding: 5px 10px;
-    }
-}
-
 
 .bloqueadas-lista {
     display: flex;
@@ -311,33 +342,99 @@ body {
 }
 
 .texto-bloqueado {
-    color: #B45309 !important; 
+    color: #B45309 !important;
 }
 
 .texto-bloqueado strong {
     color: #92400E;
 }
 
-.btn-resolver-bloqueado {
-    padding: 7px 14px;
-    border: 1px solid #CBD5E1;
-    border-radius: 8px;
-    background-color: #F1F5F9;
-    color: #64748B;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: not-allowed;
-    opacity: 0.85;
+
+/* Seleção de setores responsáveis */
+.setores-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
 }
 
-.btn-resolver-bloqueado i {
-    font-size: 12px;
+.setor-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #0F172A;
+    font-size: 14px;
+    font-weight: 500;
 }
 
-.btn-resolver:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    background-color: #F1F5F9;
-    border-color: #CBD5E1;
-    color: #64748B;
+.setor-item:hover {
+    background-color: #E6FBFC;
+    border-color: #00CED1;
+    transform: translateY(-2px);
+}
+
+.setor-item:has(input:checked) {
+    background-color: #E0FAFB;
+    border-color: #00CED1;
+    box-shadow: 0 0 0 2px rgba(0, 206, 209, 0.12);
+}
+
+.setor-item input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: #00CED1;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.setor-item span {
+    line-height: 1.4;
+}
+
+.setor-item:has(input:focus-visible) {
+    outline: 2px solid #00CED1;
+    outline-offset: 3px;
+}
+
+
+@media (max-width: 992px) {
+    .conteudo > .formulario,
+    .conteudo > .lista {
+        max-width: 100%;
+    }
+
+    .formulario {
+        padding: 18px;
+    }
+
+    .conteudo .topo h1 {
+        font-size: 25px;
+    }
+}
+
+@media (max-width: 600px) {
+    .conteudo > .formulario {
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    .dependencia {
+        border-radius: 12px;
+    }
+
+    .conteudo .topo h1 {
+        font-size: 22px;
+    }
+
+    .badge-prioridade {
+        font-size: 11px;
+        padding: 5px 10px;
+    }
 }
