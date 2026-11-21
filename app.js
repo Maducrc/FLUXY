@@ -1302,14 +1302,14 @@ app.get("/publicacoes", (req, res) => {
             p.usuario_id,
             p.conteudo,
             p.tipo,
-            p.criado_em,
+            p.criada_em,
             u.nome AS autor_nome,
             u.sigla,
             u.setor_id,
             s.setor AS setor_nome
         FROM publicacoes p
         INNER JOIN usuarios u ON p.usuario_id = u.id
-        INNER JOIN setores s ON u.setor_id = s.id
+        LEFT JOIN setores s ON u.setor_id = s.id
         WHERE u.empresa_id = ?
     `;
 
@@ -1325,7 +1325,7 @@ app.get("/publicacoes", (req, res) => {
         parametros.push(tipo);
     }
 
-    sql += " ORDER BY p.criado_em DESC";
+    sql += " ORDER BY p.criada_em DESC";
 
     db.query(sql, parametros, (erro, resultados) => {
         if (erro) {

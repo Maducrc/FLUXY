@@ -83,9 +83,16 @@ CREATE TABLE pendencias_bloqueadas (
     pendencia_bloqueada_id INT NOT NULL,  
     PRIMARY KEY (pendencia_id, pendencia_bloqueada_id),
     FOREIGN KEY (pendencia_id) REFERENCES pendencias(id) ON DELETE CASCADE,
-    FOREIGN KEY (pendencia_bloqueada_id) REFERENCES pendencias(id) ON DELETE CASCADE,
-    CONSTRAINT chk_nao_auto_bloqueio CHECK (pendencia_id <> pendencia_bloqueada_id)
-) 
+    FOREIGN KEY (pendencia_bloqueada_id) REFERENCES pendencias(id) ON DELETE CASCADE
+);
+
+CREATE TABLE pendencias_setores (
+    pendencia_id INT NOT NULL,
+    setor_id INT NOT NULL,
+    PRIMARY KEY (pendencia_id, setor_id),
+    FOREIGN KEY (pendencia_id) REFERENCES pendencias(id) ON DELETE CASCADE,
+    FOREIGN KEY (setor_id) REFERENCES setores(id) ON DELETE CASCADE
+);
 
 INSERT INTO empresas (empresa) VALUES ('Empresa Teste');
 
