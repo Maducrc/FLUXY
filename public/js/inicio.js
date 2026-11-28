@@ -204,11 +204,17 @@ function renderizarPublicacoes(publicacoes) {
             criarTexto("h3", "", post.autor_nome)
         );
 
+        const dataCriacao = formatarData(post.criada_em);
+
+        const textoData = post.atualizado_em 
+            ? `Editado em: ${formatarData(post.atualizado_em)}` 
+            : dataCriacao;
+
         identificacao.appendChild(
             criarTexto(
                 "span",
                 "",
-                `${post.setor_nome} • ${formatarData(post.criado_em)}`
+                `${post.setor_nome} • ${textoData}`
             )
         );
 

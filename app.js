@@ -1303,6 +1303,7 @@ app.get("/publicacoes", (req, res) => {
             p.conteudo,
             p.tipo,
             p.criada_em,
+            p.atualizado_em,
             u.nome AS autor_nome,
             u.sigla,
             u.setor_id,
@@ -1441,7 +1442,7 @@ app.put("/publicacoes/:id", (req, res) => {
 
     const sql = `
         UPDATE publicacoes
-        SET conteudo = ?, tipo = ?
+        SET conteudo = ?, tipo = ?, atualizado_em = CURRENT_TIMESTAMP
         WHERE id = ? AND usuario_id = ?
     `;
 

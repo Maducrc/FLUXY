@@ -37,7 +37,8 @@ CREATE TABLE publicacoes (
 	usuario_id INT NOT NULL, 
 	conteudo TEXT NOT NULL,
 	tipo VARCHAR(50) DEFAULT 'Aviso',
-	criada_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP, 
+	criada_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em TIMESTAMP NULL DEFAULT NULL, 
 	
 	FOREIGN KEY (usuario_id) 
 		REFERENCES usuarios(id)
@@ -103,6 +104,16 @@ INSERT INTO usuarios
 (nome, usuario, senha, sigla, perfil)
 VALUES
 ('Administrador', 'admin', '$2b$10$J6erI0pqXU1oJodiW5rTy.lFRjeBW0jVsgHR5u/rmifJMiTMctnkC', 'ADM', 'administrador');
+
+INSERT INTO usuarios 
+(nome, usuario, senha, empresa_id, setor_id, sigla, perfil)
+VALUES
+('Admin da Empresa', 'adm', '$2b$10$8VQtm1ILTS8Xz063FrxdmuyguJ3jw8kuDc85YdTTYc3ZhS.y8QPTC', 1, NULL, 'ADM', 'admin_empresa');
+
+INSERT INTO usuarios 
+(nome, usuario, senha, empresa_id, setor_id, sigla, perfil)
+VALUES
+('Funcionário', 'fun', '$2b$10$8VQtm1ILTS8Xz063FrxdmuyguJ3jw8kuDc85YdTTYc3ZhS.y8QPTC', 1, 1, 'FUN', 'funcionario');
 
 /* nao acho nescessario 
 ALTER TABLE publicacoes
