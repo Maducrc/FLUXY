@@ -16,15 +16,51 @@
 <div class="admin-layout">
 
     <aside class="admin-sidebar">
-        <div class="admin-brand"><div class="logo"><img src="/img/logo.png" alt="Fluxy"></div></div>
+
+        <div class="admin-brand">
+            <div class="logo">
+                <img src="/img/logo.png" alt="Fluxy">
+            </div>
+        </div>
+
         <p class="admin-menu-label">Menu principal</p>
+
         <nav class="admin-nav">
-            <a href="/admin"><i class="bi bi-speedometer2"></i><span> Visão geral</span></a>
-            <a href="/cadastro-empresa"><i class="bi bi-building"></i><span>Empresas</span></a>
-            <a href="/cadastro-setor" class="active"><i class="bi bi-diagram-3"></i><span>Setores</span></a>
-            <a href="/cadastro"><i class="bi bi-people"></i><span>Usuários</span></a>
-            <a href="/logout" id="btnLogout"><i class="bi bi-box-arrow-right"></i><span>Sair</span></a>
+
+            <div class="menu-espacamento">
+                <a href="/admin">
+                    <i class="bi bi-speedometer2"></i>
+                    <span> Visão geral</span>
+                </a>
+
+                <a href="/cadastro-empresa">
+                    <i class="bi bi-building"></i>
+                    <span>Empresas</span>
+                </a>
+
+                <a href="/cadastro-setor" class="active">
+                    <i class="bi bi-diagram-3"></i>
+                    <span>Setores</span>
+                </a>
+
+                <a href="/cadastro">
+                    <i class="bi bi-people"></i>
+                    <span>Usuários</span>
+                </a>
+
+                <a href="/configuracoes">
+                    <i class="bi bi-gear"></i>
+                    <span>Configurações</span>
+                </a>
+
+                <a href="/logout" id="btnLogout">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Sair</span>
+                </a>
+            </div>
+
         </nav>
+
     </aside>
 
     <main class="admin-main">
@@ -69,7 +105,7 @@
                 <div class="input-group">
                     <input type="text" name="busca" class="form-control"
                            placeholder="Pesquisar por nome do setor ou empresa..." value="<%= busca %>">
-                    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i> Buscar</button>
+                    <button type="submit" class="btn-busca"><i class="bi bi-search"></i> Buscar</button>
                     <% if (busca) { %>
                         <a href="/cadastro-setor" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i> Limpar</a>
                     <% } %>
@@ -88,8 +124,8 @@
                                     <td><%= s.setor %></td>
                                     <td><%= s.empresa %></td>
                                     <td>
-                                        <button class="btn btn-sm btn-outline-primary" data-id="<%= s.id %>" onclick="abrirModalEditarSetor(this)"><i class="bi bi-pencil"></i></button>
-                                        <button class="btn btn-sm btn-outline-danger" data-id="<%= s.id %>" data-nome="<%= s.setor %>" onclick="excluirSetor(this)"><i class="bi bi-trash"></i></button>
+                                        <button class="btn-acao btn-editar" data-id="<%= s.id %>" onclick="abrirModalEditarSetor(this)"><i class="bi bi-pencil"></i></button>
+                                        <button class="btn-acao btn-excluir" data-id="<%= s.id %>" data-nome="<%= s.setor %>" onclick="excluirSetor(this)"><i class="bi bi-trash"></i></button>
                                     </td>
                                 </tr>
                             <% }); %>

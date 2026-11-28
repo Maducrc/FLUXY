@@ -100,3 +100,55 @@
     }
 }
 
+/* ===== BOTÃO DE BUSCA ===== */
+.btn-busca {
+    background-color: var(--fluxy-primary, #00CED1);
+    color: #FFFFFF !important;
+    border: none;
+    border-radius: 0 8px 8px 0; /* Arredonda só a direita para colar no input */
+    padding: 10px 20px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.3s ease;
+}
+
+.btn-busca:hover {
+    background-color: var(--fluxy-secondary, #67E8F9);
+    transform: translateY(-1px);
+}
+
+/* ===== BOTÕES DE AÇÃO (Editar e Excluir) ===== */
+.btn-acao {
+    color: #FFFFFF !important;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Cor do Editar (Ciano) */
+.btn-editar {
+    background-color: var(--fluxy-primary, #00CED1);
+}
+
+.btn-editar:hover {
+    background-color: var(--fluxy-secondary, #67E8F9);
+    transform: translateY(-2px);
+}
+
+/* Cor do Excluir (Vermelho) */
+.btn-excluir {
+    background-color: #EF4444;
+}
+
+.btn-excluir:hover {
+    background-color: #DC2626;
+    transform: translateY(-2px);
+}
