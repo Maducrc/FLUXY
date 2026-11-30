@@ -115,6 +115,10 @@ app.post("/login", async (req, res) => {
 
 });
 
+app.get('/sobre', (req, res) => {
+    res.render('sobre');
+});
+
 app.get("/usuario-logado", (req, res) => {
 
     if (!req.session.usuario) {

@@ -15,6 +15,8 @@
     <link rel="stylesheet" href="/css/inicio.css">
     <link rel="stylesheet" href="/css/variaveis.css">
     <link rel="stylesheet" href="/css/inteligencia.css">
+    <link rel="stylesheet" href="/css/modal.css">
+
 </head>
 
 <body>
@@ -52,15 +54,16 @@
                         <span>Pendências</span>
                     </a>
 
-                    <a href="/inteligencia" class="menu-item ativo">
-                        <i class="bi bi-stars"></i>
-                        <span>Fluxy Intelligence</span>
-                    </a>
-
                     <a href="/indicadores" class="menu-item">
                         <i class="bi bi-graph-up-arrow"></i>
                         <span>Indicadores</span>
                     </a>
+
+                    <a href="/inteligencia" class="menu-item ativo">
+                        <i class="bi bi-stars"></i>
+                        <span>Fluxy Intelligence</span>
+                    </a>
+                    
 
                 </div>
 
@@ -337,8 +340,27 @@
 
     </div>
 
+    <!-- Modelo de Modal I -->
+    <div class="modal-fluxy-overlay" id="modalFluxy" hidden>
+            <section class="modal-fluxy" role="dialog" aria-modal="true" aria-labelledby="modalFluxyTitulo" aria-describedby="modalFluxyMensagem">
+                <div class="modal-fluxy-icone" id="modalFluxyIcone">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <h2 id="modalFluxyTitulo">Tudo certo!</h2>
+                <p id="modalFluxyMensagem">A ação foi concluída com sucesso.</p>
+
+                <div class="modal-fluxy-acoes">
+                    <button type="button" id="modalFluxyCancelar" class="modal-fluxy-cancelar" hidden>Cancelar</button>
+                    <button type="button" id="modalFluxyConfirmar" class="modal-fluxy-confirmar">Ok</button>
+                </div>
+            </section>
+    </div>
+    <!-- Modelo de Modal F -->
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="/js/inteligencia.js"></script>
+    <script src="/js/logout.js"></script>
 
 </body>
 </html>

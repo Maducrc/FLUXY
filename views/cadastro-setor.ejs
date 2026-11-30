@@ -1,199 +1,111 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerenciar Setores | Fluxy</title>
 
+    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    
+    <!-- CSS -->
     <link rel="stylesheet" href="/css/admin.css">
     <link rel="stylesheet" href="/css/cadastro-setor.css">
     <link rel="stylesheet" href="/css/modal.css">
-</head>
-<body>
 
-<div class="admin-layout">
+    <div class="admin-layout">
 
-    <aside class="admin-sidebar">
+        <!-- Inicio SideBar-->
+        <aside class="admin-sidebar">
 
-        <div class="admin-brand">
-            <div class="logo">
-                <img src="/img/logo.png" alt="Fluxy">
+            <div class="admin-brand"><div class="logo"><img src="/img/logo.png" alt="Fluxy"></div>
+
             </div>
-        </div>
+            
+            <p class="admin-menu-label">Menu principal</p>
 
-        <p class="admin-menu-label">Menu principal</p>
-
-        <nav class="admin-nav">
-
-            <div class="menu-espacamento">
+            <nav class="admin-nav">
                 <a href="/admin">
-                    <i class="bi bi-speedometer2"></i>
                     <span> Visão geral</span>
                 </a>
-
                 <a href="/cadastro-empresa">
-                    <i class="bi bi-building"></i>
                     <span>Empresas</span>
                 </a>
-
                 <a href="/cadastro-setor" class="active">
-                    <i class="bi bi-diagram-3"></i>
-                    <span>Setores</span>
+                    <span>Setores</span></a>
+                <a href="/cadastro"><span>Usuários</span>
                 </a>
-
-                <a href="/cadastro">
-                    <i class="bi bi-people"></i>
-                    <span>Usuários</span>
-                </a>
-
-                <a href="/configuracoes">
-                    <i class="bi bi-gear"></i>
-                    <span>Configurações</span>
-                </a>
-
                 <a href="/logout" id="btnLogout">
-                    <i class="bi bi-box-arrow-right"></i>
                     <span>Sair</span>
                 </a>
-            </div>
+            </nav>
 
-        </nav>
+        </aside>
+         <!-- Fim SideBar-->
 
-    </aside>
+        <!-- Início Conteúdo Principal-->
+        <main class="admin-main">
 
-    <main class="admin-main">
-        <header class="admin-header">
-            <div>
-                <h1>Gerenciar Setores</h1>
-                <p>Cadastre setores e vincule-os às empresas.</p>
-            </div>
-        </header>
-
-        <section class="admin-section">
-            <h2>Cadastrar Novo Setor</h2>
-            <div class="card p-4 mb-4">
-                <form id="formSetor" class="row g-3 align-items-end">
-                    <div class="col-md-5">
-                        <label class="form-label">Empresa</label>
-                        <select id="selectEmpresa" class="form-select" required>
-                            <option value="">Selecione...</option>
-                            <% empresas.forEach(emp => { %>
-                                <option value="<%= emp.id %>"><%= emp.empresa %></option>
-                            <% }); %>
-                        </select>
-                    </div>
-                    <div class="col-md-5">
-                        <label class="form-label">Nome do Setor</label>
-                        <input type="text" id="inputSetor" class="form-control" required>
-                    </div>
-                    <div class="col-md-2">
-                        <button type="submit" class="btn btn-primary w-100">Cadastrar</button>
-                    </div>
-                </form>
-            </div>
-        </section>
-
-        <section class="admin-section">
-            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                <h2 class="mb-0">Setores cadastrados</h2>
-                <span class="text-muted small"><%= total %> registro(s) no total</span>
-            </div>
-
-            <form method="GET" action="/cadastro-setor" class="mb-3">
-                <div class="input-group">
-                    <input type="text" name="busca" class="form-control"
-                           placeholder="Pesquisar por nome do setor ou empresa..." value="<%= busca %>">
-                    <button type="submit" class="btn-busca"><i class="bi bi-search"></i> Buscar</button>
-                    <% if (busca) { %>
-                        <a href="/cadastro-setor" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i> Limpar</a>
-                    <% } %>
+            <header class="admin-header">
+                <div>
+                    <h1>Gerenciar Setores</h1>
+                    <p>Cadastre setores e vincule-os às empresas.</p>
                 </div>
-            </form>
+            </header>
 
-            <div class="admin-table-container">
-                <table class="table admin-table">
-                    <thead>
-                        <tr><th>Setor</th><th>Empresa</th><th>Ações</th></tr>
-                    </thead>
-                    <tbody>
-                        <% if (setores.length > 0) { %>
-                            <% setores.forEach(s => { %>
-                                <tr>
-                                    <td><%= s.setor %></td>
-                                    <td><%= s.empresa %></td>
-                                    <td>
-                                        <button class="btn-acao btn-editar" data-id="<%= s.id %>" onclick="abrirModalEditarSetor(this)"><i class="bi bi-pencil"></i></button>
-                                        <button class="btn-acao btn-excluir" data-id="<%= s.id %>" data-nome="<%= s.setor %>" onclick="excluirSetor(this)"><i class="bi bi-trash"></i></button>
-                                    </td>
-                                </tr>
-                            <% }); %>
-                        <% } else { %>
-                            <tr><td colspan="3" class="empty-state"><%= busca ? 'Nenhum setor encontrado para essa busca.' : 'Nenhum setor cadastrado.' %></td></tr>
-                        <% } %>
-                    </tbody>
-                </table>
-            </div>
+            <section class="admin-section">
+                <h2>Cadastrar Novo Setor</h2>
 
-            <% if (totalPaginas > 1) { %>
-                <nav class="mt-3">
-                    <ul class="pagination justify-content-center">
-                        <li class="page-item <%= paginaAtual === 1 ? 'disabled' : '' %>"><a class="page-link" href="/cadastro-setor?page=<%= paginaAtual - 1 %>&busca=<%= encodeURIComponent(busca) %>">Anterior</a></li>
-                        <li class="page-item disabled"><span class="page-link">Página <%= paginaAtual %> de <%= totalPaginas %></span></li>
-                        <li class="page-item <%= paginaAtual === totalPaginas ? 'disabled' : '' %>"><a class="page-link" href="/cadastro-setor?page=<%= paginaAtual + 1 %>&busca=<%= encodeURIComponent(busca) %>">Próxima</a></li>
-                    </ul>
-                </nav>
-            <% } %>
-        </section>
-    </main>
+                <div class="card p-4 mb-4">
 
-    <div class="modal fade" id="modalEditarSetor" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Editar Setor</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <form id="formSetor" class="row g-3 align-items-end">
+                        
+                        <div class="col-md-5">
+                            <label class="form-label">Empresa</label>
+
+                            <select id="selectEmpresa" class="form-select" required>
+                                <option value="">Selecione...</option>
+                                <% empresas.forEach(emp => { %>
+                                    <option value="<%= emp.id %>"><%= emp.empresa %></option>
+                                <% }); %>
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-5">
+                            <label class="form-label">Nome do Setor</label>
+                            <input type="text" id="inputSetor" class="form-control" required>
+                        </div>
+
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">Cadastrar</button>
+                        </div>
+
+                    </form>
+
                 </div>
-                <div class="modal-body">
-                    <input type="hidden" id="editSetorId">
-                    <div class="mb-3">
-                        <label class="form-label">Empresa</label>
-                        <select id="editSetorEmpresa" class="form-select">
-                            <% empresas.forEach(emp => { %>
-                                <option value="<%= emp.id %>"><%= emp.empresa %></option>
-                            <% }); %>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Nome do setor</label>
-                        <input type="text" id="editSetorNome" class="form-control">
-                    </div>
+
+            </section>
+
+        </main>
+        <!-- Fim Conteúdo Principal-->
+
+        <!-- Modelo de Modal I -->
+        <div class="modal-fluxy-overlay" id="modalFluxy" hidden>
+            <section class="modal-fluxy" role="dialog" aria-modal="true" aria-labelledby="modalFluxyTitulo" aria-describedby="modalFluxyMensagem">
+                <div class="modal-fluxy-icone" id="modalFluxyIcone">
+                    <i class="bi bi-check-circle"></i>
                 </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button class="btn btn-primary" onclick="salvarSetor()">Salvar</button>
+
+                <h2 id="modalFluxyTitulo">Tudo certo!</h2>
+                <p id="modalFluxyMensagem">A ação foi concluída com sucesso.</p>
+
+                <div class="modal-fluxy-acoes">
+                    <button type="button" id="modalFluxyCancelar" class="modal-fluxy-cancelar" hidden>Cancelar</button>
+                    <button type="button" id="modalFluxyConfirmar" class="modal-fluxy-confirmar">Ok</button>
                 </div>
-            </div>
+            </section>
         </div>
+        <!-- Modelo de Modal F -->
+
     </div>
 
-    <div class="modal-fluxy-overlay" id="modalFluxy" hidden>
-        <section class="modal-fluxy" role="dialog" aria-modal="true">
-            <div class="modal-fluxy-icone" id="modalFluxyIcone"><i class="bi bi-check-circle"></i></div>
-            <h2 id="modalFluxyTitulo">Tudo certo!</h2>
-            <p id="modalFluxyMensagem">A ação foi concluída com sucesso.</p>
-            <div class="modal-fluxy-acoes">
-                <button type="button" id="modalFluxyCancelar" class="modal-fluxy-cancelar" hidden>Cancelar</button>
-                <button type="button" id="modalFluxyConfirmar" class="modal-fluxy-confirmar">Ok</button>
-            </div>
-        </section>
-    </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-<script src="/js/cadastro-setor.js"></script>
-<script src="/js/logout.js"></script>
-
-</body>
-</html>
+    <!-- JS -->
+    <script src="/js/cadastro-setor.js"></script>
+    <script src="/js/logout.js"></script>

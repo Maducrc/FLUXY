@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel ADM | Fluxy</title>
 
+    <!-- Bootstrap -->
      <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+     <!-- CSS -->
      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
      <link rel="stylesheet" href="/css/admin.css">
      <link rel="stylesheet" href="/css/modal.css">
@@ -13,6 +16,7 @@
 </head>
 <body>
 
+    <!-- Inicio SideBar-->
     <div class="admin-layout">
 
         <aside class="admin-sidebar">
@@ -26,39 +30,30 @@
             <p class="admin-menu-label">Menu principal</p>
 
             <nav class="admin-nav">
-                
-                <div class="menu-espacamento">
-                    <a href="/admin" class="active">
-                        <i class="bi bi-speedometer2"></i>
-                        <span> Visão geral</span>
-                    </a>
+                <a href="/admin" class="active">
+                    <i class="bi bi-speedometer2"></i>
+                    <span> Visão geral</span>
+                </a>
 
-                    <a href="/cadastro-empresa">
-                        <i class="bi bi-building"></i>
-                        <span>Empresas</span>
-                    </a>
+                <a href="/cadastro-empresa">
+                    <i class="bi bi-building"></i>
+                    <span>Empresas</span>
+                </a>
 
-                    <a href="/cadastro-setor">
-                        <i class="bi bi-diagram-3"></i>
-                        <span>Setores</span>
-                    </a>
+                <a href="/cadastro-setor">
+                    <i class="bi bi-diagram-3"></i>
+                    <span>Setores</span>
+                </a>
 
-                    <a href="/cadastro">
-                        <i class="bi bi-people"></i>
-                        <span>Usuários</span>
-                    </a>
+                <a href="/cadastro">
+                    <i class="bi bi-people"></i>
+                    <span>Usuários</span>
+                </a>
 
-                    <a href="/configuracoes">
-                        <i class="bi bi-gear"></i>
-                        <span>Configurações</span>
-                    </a>
-
-                    <a href="/logout" id="btnLogout">
-                        <i class="bi bi-box-arrow-right"></i>
-                        <span>Sair</span>
-                    </a>
-                </div>
-
+                <a href="/logout" class="menu-item" id="btnLogout">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Sair</span>
+                </a>
             </nav>
 
         </aside>
@@ -138,7 +133,7 @@
 
             <!--  TABELA DE EMPRESAS -->
             <section class="admin-section">
-                <h2>Cadastrados</h2>
+                <h2>Empresas cadastradas</h2>
 
                 <div class="admin-table-container">
                     <table class="table admin-table">
@@ -147,6 +142,7 @@
                                 <th>Empresa</th>
                                 <th>Setores</th>
                                 <th>Usuários</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
 
@@ -169,6 +165,15 @@
                                                 <%= empresa.total_usuarios %>
                                             </span>
                                         </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary" data-id="<%= empresa.id %>" onclick="abrirModalEditar(this)">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            
+                                            <button class="btn btn-sm btn-outline-danger" data-id="<%= empresa.id %>" data-nome="<%= empresa.empresa %>" onclick="excluirEmpresa(this)">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
                                     </tr>
                                 <% }); %>
                             <% } else { %>
@@ -184,7 +189,60 @@
             </section>
         </main>
     </div>
+     <!-- Fim SideBar-->
 
+    <!-- Início Conteúdo Principal-->
+    <div class="modal fade" id="modalEditarEmpresa" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Gerenciar Empresa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Nome da Empresa</label>
+                        <div class="input-group">
+                            <input type="text" id="editNomeEmpresa" class="form-control">
+                            <button class="btn btn-success" onclick="salvarNomeEmpresa()">Salvar Alteração</button>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="border-bottom pb-2">Setores</h6>
+                            <ul class="list-group list-group-flush" id="listaSetoresModal"></ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="border-bottom pb-2">Funcionários</h6>
+                            <ul class="list-group list-group-flush" id="listaFuncionariosModal"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+     <!-- Fim Conteúdo Principal-->
+
+    <!-- Modelo de Modal I -->
+    <div class="modal-fluxy-overlay" id="modalFluxy" hidden>
+        <section class="modal-fluxy" role="dialog" aria-modal="true" aria-labelledby="modalFluxyTitulo" aria-describedby="modalFluxyMensagem">
+            <div class="modal-fluxy-icone" id="modalFluxyIcone">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+            <h2 id="modalFluxyTitulo">Tudo certo!</h2>
+            <p id="modalFluxyMensagem">A ação foi concluída com sucesso.</p>
+
+            <div class="modal-fluxy-acoes">
+                <button type="button" id="modalFluxyCancelar" class="modal-fluxy-cancelar" hidden>Cancelar</button>
+                <button type="button" id="modalFluxyConfirmar" class="modal-fluxy-confirmar">Ok</button>
+            </div>
+        </section>
+    </div>
+    <!-- Modelo de Modal F -->
+
+    <!-- JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/js/logout.js"></script>
     <script src="/js/acoes-empresa.js"></script>
