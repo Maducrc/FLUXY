@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const URL_GEMINI =
@@ -26,20 +27,20 @@ async function gerarResposta(input, previousInteractionId = null) {
 
     const resposta = await fetch(URL_GEMINI, {
         method: "POST",
-
         headers: {
             "Content-Type": "application/json",
             "x-goog-api-key": process.env.GEMINI_API_KEY
         },
-
         body: JSON.stringify(corpo),
-
         signal: AbortSignal.timeout(30000)
     });
 
     const dados = await resposta.json();
 
     if (!resposta.ok) {
+        console.error("Status da API Gemini:", resposta.status);
+        console.error("Resposta da API Gemini:", dados);
+
         throw new Error(
             dados.error?.message || "Erro ao consultar o Gemini."
         );
