@@ -95,6 +95,30 @@ CREATE TABLE pendencias_setores (
     FOREIGN KEY (setor_id) REFERENCES setores(id) ON DELETE CASCADE
 );
 
+CREATE TABLE incidentes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+
+    empresa_id INT NULL,
+    usuario_id INT NOT NULL,
+    setor_id INT NULL,
+
+    titulo VARCHAR(150) NOT NULL,
+    descricao TEXT NOT NULL,
+
+    status ENUM(
+        'aguardando_investigacao',
+        'em_investigacao',
+        'concluido'
+    ) NOT NULL DEFAULT 'aguardando_investigacao',
+
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em TIMESTAMP NULL DEFAULT NULL,
+
+    FOREIGN KEY (empresa_id) REFERENCES empresas(id) ON DELETE SET NULL,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+    FOREIGN KEY (setor_id) REFERENCES setores(id) ON DELETE SET NULL
+);
+
 INSERT INTO empresas (empresa) VALUES ('Empresa Teste');
 
 INSERT INTO setores (setor, empresa_id) VALUES ('TI', 1);
@@ -114,6 +138,12 @@ INSERT INTO usuarios
 (nome, usuario, senha, empresa_id, setor_id, sigla, perfil)
 VALUES
 ('Funcionário', 'fun', '$2b$10$8VQtm1ILTS8Xz063FrxdmuyguJ3jw8kuDc85YdTTYc3ZhS.y8QPTC', 1, 1, 'FUN', 'funcionario');
+
+ALTER TABLE incidentes
+ADD COLUMN gemini_interacao_id VARCHAR(255) NULL;
+
+ALTER TABLE incidentes
+ADD COLUMN relatorio_ishikawa LONGTEXT NULL;
 
 /* nao acho nescessario 
 ALTER TABLE publicacoes
