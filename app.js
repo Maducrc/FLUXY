@@ -12,11 +12,12 @@ const { gerarResposta } = require("./config/gemini");
 //fixo
 const app = express();
 
+app.use(express.urlencoded({ extended: true }));    
+app.use(express.json());
+
 app.set("view engine", "ejs");
 
 app.use(express.static("public"));  
-
-app.use(express.static("public"));
 app.use(express.json());
 
 app.use(session ({
@@ -2478,6 +2479,7 @@ app.get("/indicadores", verificarLogin, (req, res) => {
 });
 
 app.get("/configuracoes", verificarLogin, (req, res) => {
+
     if (req.session.usuario.perfil === "administrador") {
         return res.redirect("/admin");
     }
@@ -2485,23 +2487,42 @@ app.get("/configuracoes", verificarLogin, (req, res) => {
     const usuarioId = req.session.usuario.id;
 
     const sql = `
-        SELECT 
+        SELECT
             usuarios.id,
             usuarios.nome,
             usuarios.usuario,
             usuarios.sigla,
             usuarios.perfil,
             empresas.empresa AS empresa,
-            setores.setor AS setor
+            setores.setor AS setor,
+
+            COALESCE(p.notificacao_publicacoes, TRUE)
+                AS notificacao_publicacoes,
+
+            COALESCE(p.notificacao_eventos, TRUE)
+                AS notificacao_eventos,
+
+            COALESCE(p.notificacao_pendencias, TRUE)
+                AS notificacao_pendencias
+
         FROM usuarios
-        LEFT JOIN empresas ON usuarios.empresa_id = empresas.id
-        LEFT JOIN setores ON usuarios.setor_id = setores.id
+
+        LEFT JOIN empresas
+            ON usuarios.empresa_id = empresas.id
+
+        LEFT JOIN setores
+            ON usuarios.setor_id = setores.id
+
+        LEFT JOIN preferencias_usuario p
+            ON usuarios.id = p.usuario_id
+
         WHERE usuarios.id = ?
     `;
 
     db.query(sql, [usuarioId], (erro, resultados) => {
+
         if (erro) {
-            console.error("Erro ao buscar dados do usuário:", erro);
+            console.error("Erro ao buscar dados das configurações:", erro);
             return res.status(500).send("Erro ao carregar configurações.");
         }
 
@@ -2509,10 +2530,257 @@ app.get("/configuracoes", verificarLogin, (req, res) => {
             return res.redirect("/logout");
         }
 
+        const dados = resultados[0];
+
         res.render("configuracoes", {
-            usuario: resultados[0]
+            usuario: dados,
+            preferencias: {
+                notificacao_publicacoes: Boolean(dados.notificacao_publicacoes),
+                notificacao_eventos: Boolean(dados.notificacao_eventos),
+                notificacao_pendencias: Boolean(dados.notificacao_pendencias)
+            }
         });
+
     });
+
+});
+
+app.post("/configuracoes/perfil", verificarLogin, (req, res) => {
+
+    const usuarioId = req.session.usuario.id;
+
+    const nome = String(req.body.nome || "").trim();
+    const usuario = String(req.body.usuario || "").trim();
+    const sigla = String(req.body.sigla || "").trim();
+
+    if (!nome || !usuario || !sigla) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "Preencha todos os campos."
+        });
+    }
+
+    if (nome.length > 100 || usuario.length > 50 || sigla.length > 10) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "Um ou mais campos ultrapassaram o limite permitido."
+        });
+    }
+
+    const sql = `
+        UPDATE usuarios
+        SET nome = ?, usuario = ?, sigla = ?
+        WHERE id = ?
+    `;
+
+    db.query(sql, [nome, usuario, sigla, usuarioId], (erro) => {
+
+        if (erro) {
+
+            if (erro.code === "ER_DUP_ENTRY") {
+                return res.status(409).json({
+                    sucesso: false,
+                    mensagem: "Esse nome de usuário já está sendo utilizado."
+                });
+            }
+
+            console.error("Erro ao atualizar perfil:", erro);
+
+            return res.status(500).json({
+                sucesso: false,
+                mensagem: "Não foi possível atualizar suas informações."
+            });
+        }
+
+        req.session.usuario.nome = nome;
+        req.session.usuario.usuario = usuario;
+        req.session.usuario.sigla = sigla;
+
+        res.json({
+            sucesso: true,
+            mensagem: "Suas informações foram atualizadas com sucesso!"
+        });
+
+    });
+
+});
+
+app.post("/configuracoes/senha", verificarLogin, (req, res) => {
+
+    const usuarioId = req.session.usuario.id;
+
+    const senhaAtual = String(req.body.senhaAtual || "");
+    const novaSenha = String(req.body.novaSenha || "");
+    const confirmarSenha = String(req.body.confirmarSenha || "");
+
+    if (!senhaAtual || !novaSenha || !confirmarSenha) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "Preencha todos os campos de senha."
+        });
+    }
+
+    if (novaSenha.length < 8) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "A nova senha deve possuir pelo menos 8 caracteres."
+        });
+    }
+
+    if (novaSenha.length > 72) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "A nova senha ultrapassa o limite permitido."
+        });
+    }
+
+    if (novaSenha !== confirmarSenha) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "A confirmação da nova senha não corresponde."
+        });
+    }
+
+    if (senhaAtual === novaSenha) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "A nova senha precisa ser diferente da atual."
+        });
+    }
+
+    const sqlBuscar = `
+        SELECT senha
+        FROM usuarios
+        WHERE id = ?
+    `;
+
+    db.query(sqlBuscar, [usuarioId], (erro, resultados) => {
+
+        if (erro) {
+            console.error("Erro ao consultar senha:", erro);
+
+            return res.status(500).json({
+                sucesso: false,
+                mensagem: "Erro ao verificar sua senha."
+            });
+        }
+
+        if (resultados.length === 0) {
+            return res.status(404).json({
+                sucesso: false,
+                mensagem: "Usuário não encontrado."
+            });
+        }
+
+        const senhaHash = resultados[0].senha;
+
+        bcrypt.compare(senhaAtual, senhaHash, (erroCompare, corresponde) => {
+
+            if (erroCompare) {
+                console.error("Erro ao comparar senha:", erroCompare);
+
+                return res.status(500).json({
+                    sucesso: false,
+                    mensagem: "Erro ao validar sua senha."
+                });
+            }
+
+            if (!corresponde) {
+                return res.status(400).json({
+                    sucesso: false,
+                    mensagem: "A senha atual está incorreta."
+                });
+            }
+
+            bcrypt.hash(novaSenha, 10, (erroHash, novoHash) => {
+
+                if (erroHash) {
+                    console.error("Erro ao gerar hash:", erroHash);
+
+                    return res.status(500).json({
+                        sucesso: false,
+                        mensagem: "Não foi possível atualizar sua senha."
+                    });
+                }
+
+                const sqlAtualizar = `
+                    UPDATE usuarios
+                    SET senha = ?
+                    WHERE id = ?
+                `;
+
+                db.query(sqlAtualizar, [novoHash, usuarioId], (erroUpdate) => {
+
+                    if (erroUpdate) {
+                        console.error("Erro ao atualizar senha:", erroUpdate);
+
+                        return res.status(500).json({
+                            sucesso: false,
+                            mensagem: "Não foi possível salvar sua nova senha."
+                        });
+                    }
+
+                    res.json({
+                        sucesso: true,
+                        mensagem: "Sua senha foi alterada com sucesso!"
+                    });
+
+                });
+
+            });
+
+        });
+
+    });
+
+});
+
+app.post("/configuracoes/notificacoes", verificarLogin, (req, res) => {
+
+    const usuarioId = req.session.usuario.id;
+
+    const publicacoes = req.body.notificacao_publicacoes === true;
+    const eventos = req.body.notificacao_eventos === true;
+    const pendencias = req.body.notificacao_pendencias === true;
+
+    const sql = `
+        INSERT INTO preferencias_usuario (
+            usuario_id,
+            notificacao_publicacoes,
+            notificacao_eventos,
+            notificacao_pendencias
+        )
+
+        VALUES (?, ?, ?, ?)
+
+        ON DUPLICATE KEY UPDATE
+            notificacao_publicacoes = VALUES(notificacao_publicacoes),
+            notificacao_eventos = VALUES(notificacao_eventos),
+            notificacao_pendencias = VALUES(notificacao_pendencias)
+    `;
+
+    db.query(
+        sql,
+        [usuarioId, publicacoes, eventos, pendencias],
+        (erro) => {
+
+            if (erro) {
+                console.error("Erro ao salvar notificações:", erro);
+
+                return res.status(500).json({
+                    sucesso: false,
+                    mensagem: "Não foi possível salvar suas preferências."
+                });
+            }
+
+            res.json({
+                sucesso: true,
+                mensagem: "Suas preferências foram salvas com sucesso!"
+            });
+
+        }
+    );
+
 });
 
 app.get("/inteligencia", verificarLogin, (req, res) => {

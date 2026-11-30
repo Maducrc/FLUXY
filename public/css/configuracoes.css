@@ -1,0 +1,572 @@
+
+@import url("variaveis.css");
+
+/* ==========================================
+   FLUXY — CONFIGURAÇÕES
+   Identidade visual da plataforma
+========================================== */
+
+:root {
+    --cfg-ciano: #00CED1;
+    --cfg-turquesa: #67E8F9;
+    --cfg-azul: #0F172A;
+    --cfg-fundo: #F5F9FA;
+    --cfg-texto: #263445;
+    --cfg-muted: #82909F;
+    --cfg-borda: #E8EFF2;
+    --cfg-branco: #FFFFFF;
+    --cfg-sombra: 0 5px 22px rgba(15, 23, 42, 0.045);
+}
+
+/* ==========================================
+   CONTEÚDO
+========================================== */
+
+.conteudo {
+    background: var(--cfg-fundo);
+    min-height: 100vh;
+}
+
+.conteudo > .topo {
+    align-items: center;
+}
+
+.conteudo > .topo h1 {
+    color: var(--turquesa);
+    font-size: 27px;
+    font-weight: 750;
+    letter-spacing: -0.7px;
+    margin-bottom: 7px;
+}
+
+.conteudo > .topo p {
+    color: #A8B7C9;
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.6;
+    opacity: 1;
+}
+
+/* ==========================================
+   ORGANIZAÇÃO DOS CARDS
+========================================== */
+
+.config-container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    padding-bottom: 35px;
+}
+
+/* Primeiro e último cards ocupam toda a largura */
+
+.config-card:first-child,
+.config-card:last-child {
+    grid-column: 1 / -1;
+}
+
+/* ==========================================
+   CARDS
+========================================== */
+
+.config-card {
+    position: relative;
+    min-width: 0;
+    background: var(--cfg-branco);
+    border: 1px solid var(--cfg-borda);
+    border-radius: 16px;
+    padding: 27px 29px;
+    box-shadow: var(--cfg-sombra);
+    overflow: hidden;
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.config-card:hover {
+    border-color: #D8EAEC;
+    box-shadow: 0 8px 27px rgba(15, 23, 42, 0.065);
+}
+
+/* Detalhe superior */
+
+.config-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(
+        90deg,
+        var(--cfg-ciano),
+        var(--cfg-turquesa),
+        transparent
+    );
+    opacity: 0.85;
+}
+
+/* ==========================================
+   CABEÇALHO DOS CARDS
+========================================== */
+
+.config-card-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.config-icone {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #E9FAFA;
+    border: 1px solid #D5F4F4;
+    border-radius: 13px;
+    color: #00AEB2;
+    font-size: 21px;
+}
+
+.config-card-header h2 {
+    color: var(--cfg-azul);
+    font-size: 16px;
+    font-weight: 750;
+    letter-spacing: -0.2px;
+    margin: 0 0 5px;
+}
+
+.config-card-header p {
+    color: var(--cfg-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* ==========================================
+   RESUMO DO PERFIL
+========================================== */
+
+.perfil-resumo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    padding: 20px 22px;
+    margin-bottom: 25px;
+    background: linear-gradient(105deg, #F0FBFB 0%, #F8FCFD 100%);
+    border: 1px solid #E0F2F3;
+    border-radius: 13px;
+}
+
+.perfil-avatar {
+    width: 65px;
+    height: 65px;
+    min-width: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #00CED1, #67DDE8);
+    color: #FFFFFF;
+    box-shadow: 0 5px 13px rgba(0, 206, 209, 0.2);
+}
+
+.perfil-avatar span {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.perfil-resumo h3 {
+    color: var(--cfg-azul);
+    font-size: 17px;
+    font-weight: 750;
+    margin: 0 0 6px;
+}
+
+.perfil-resumo > div:last-child > span {
+    color: var(--cfg-muted);
+    font-size: 12px;
+}
+
+/* ==========================================
+   GRID DOS CAMPOS
+========================================== */
+
+.config-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 19px 20px;
+}
+
+.config-card:first-child .config-grid,
+.config-card:last-child .config-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.campo-completo {
+    grid-column: 1 / -1;
+}
+
+/* ==========================================
+   CAMPOS E LABELS
+========================================== */
+
+.campo-config {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 8px;
+}
+
+.campo-config label {
+    color: #344256;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+}
+
+.campo-config input {
+    width: 100%;
+    height: 45px;
+    padding: 0 14px;
+    background: #FBFDFE;
+    border: 1px solid #E1E9ED;
+    border-radius: 9px;
+    color: var(--cfg-texto);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.campo-config input:hover {
+    border-color: #B9DCDD;
+}
+
+.campo-config input:focus {
+    background: #FFFFFF;
+    border-color: var(--cfg-ciano);
+    box-shadow: 0 0 0 3px rgba(0, 206, 209, 0.11);
+}
+
+.campo-config input::placeholder {
+    color: #AAB6C1;
+    font-size: 12px;
+}
+
+/* ==========================================
+   BOTÕES DE AÇÃO
+========================================== */
+
+.config-acoes {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 23px;
+    padding-top: 19px;
+    border-top: 1px solid #EEF2F4;
+}
+
+.btn-salvar {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 0 19px;
+    border: 1px solid var(--cfg-ciano);
+    border-radius: 9px;
+    background: var(--cfg-ciano);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-salvar i {
+    font-size: 15px;
+}
+
+.btn-salvar:hover {
+    background: #00B5B9;
+    border-color: #00B5B9;
+    box-shadow: 0 5px 13px rgba(0, 206, 209, 0.2);
+    transform: translateY(-1px);
+}
+
+.btn-salvar:active {
+    transform: translateY(0);
+}
+
+/* ==========================================
+   NOTIFICAÇÕES
+========================================== */
+
+.notificacao-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 17px 2px;
+    border-bottom: 1px solid #EDF1F3;
+}
+
+.notificacao-item:first-of-type {
+    padding-top: 5px;
+}
+
+.notificacao-item:last-of-type {
+    border-bottom: none;
+}
+
+.notificacao-item h3 {
+    color: #263445;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 0 5px;
+}
+
+.notificacao-item p {
+    color: var(--cfg-muted);
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* Switch personalizado */
+
+.notificacao-item .form-check {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    min-height: auto;
+}
+
+.notificacao-item .form-check-input {
+    float: none;
+    width: 43px;
+    height: 23px;
+    margin: 0;
+    border: 1px solid #CBD5DE;
+    background-color: #E7EDF0;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.notificacao-item .form-check-input:checked {
+    background-color: var(--cfg-ciano);
+    border-color: var(--cfg-ciano);
+}
+
+.notificacao-item .form-check-input:focus {
+    box-shadow: 0 0 0 3px rgba(0, 206, 209, 0.13);
+}
+
+/* ==========================================
+   INFORMAÇÕES ORGANIZACIONAIS
+========================================== */
+
+.campo-informativo {
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 13px;
+    background: #F8FBFC;
+    border: 1px solid #E7EEF1;
+    border-radius: 9px;
+    color: var(--cfg-texto);
+    font-size: 12px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.campo-informativo i {
+    color: #00B8BC;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.config-observacao {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 23px 0 0;
+    padding: 14px 16px;
+    background: #F0FAFB;
+    border: 1px solid #DDF1F2;
+    border-radius: 10px;
+    color: #637D87;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.config-observacao i {
+    color: #00AEB2;
+    font-size: 15px;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+/* ==========================================
+   RESPONSIVIDADE
+========================================== */
+
+@media (max-width: 1100px) {
+    .config-container {
+        gap: 17px;
+    }
+
+    .config-card {
+        padding: 23px;
+    }
+
+    .config-card:first-child .config-grid,
+    .config-card:last-child .config-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 850px) {
+    .config-container {
+        grid-template-columns: 1fr;
+    }
+
+    .config-card:first-child,
+    .config-card:last-child {
+        grid-column: auto;
+    }
+
+    .config-card:first-child .config-grid,
+    .config-card:last-child .config-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .conteudo > .topo h1 {
+        font-size: 23px;
+    }
+
+    .conteudo > .topo p {
+        font-size: 12px;
+    }
+
+    .config-container {
+        gap: 15px;
+    }
+
+    .config-card {
+        padding: 20px 17px;
+        border-radius: 13px;
+    }
+
+    .config-card-header {
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .config-icone {
+        width: 41px;
+        height: 41px;
+        min-width: 41px;
+        font-size: 19px;
+    }
+
+    .config-grid,
+    .config-card:first-child .config-grid,
+    .config-card:last-child .config-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .campo-completo {
+        grid-column: auto;
+    }
+
+    .perfil-resumo {
+        padding: 16px;
+        gap: 13px;
+    }
+
+    .perfil-avatar {
+        width: 55px;
+        height: 55px;
+        min-width: 55px;
+        border-radius: 15px;
+    }
+
+    .perfil-resumo h3 {
+        font-size: 15px;
+    }
+
+    .notificacao-item {
+        gap: 12px;
+    }
+
+    .config-acoes {
+        margin-top: 19px;
+    }
+
+    .btn-salvar {
+        width: 100%;
+    }
+}
+
+@media (max-width: 360px) {
+    .config-card {
+        padding: 18px 14px;
+    }
+
+    .config-card-header h2 {
+        font-size: 14px;
+    }
+
+    .notificacao-item p {
+        max-width: 210px;
+    }
+}
+
+
+/* ==========================================
+   CENTRALIZAÇÃO CONSIDERANDO A SIDEBAR
+========================================== */
+
+.conteudo {
+    box-sizing: border-box;
+    width: calc(100% - 270px);
+    margin-left: 270px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--fundo);
+    min-height: 100vh;
+    padding: 35px 40px;
+}
+
+.conteudo > .topo,
+.config-container {
+    width: 100%;
+    max-width: 1120px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Responsividade */
+@media (max-width: 600px) {
+    .conteudo {
+        width: 100%;
+        margin-left: 0;
+        padding: 25px 16px;
+    }
+}

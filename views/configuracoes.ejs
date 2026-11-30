@@ -1,12 +1,14 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Configurações</title>
+    <title>Configurações | Fluxy</title>
 
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
 
@@ -14,12 +16,13 @@
     <link rel="stylesheet" href="/css/inicio.css">
     <link rel="stylesheet" href="/css/configuracoes.css">
     <link rel="stylesheet" href="/css/modal.css">
+
 </head>
 <body>
 
     <div class="layout">
 
-        <!-- Inicio SideBar-->
+        <!-- SIDEBAR -->
         <aside class="sidebar">
 
             <div class="logo">
@@ -57,8 +60,9 @@
 
                     <a href="/Inteligencia" class="menu-item">
                         <i class="bi bi-stars"></i>
-                        <span>FLuxy Intelligence</span>
+                        <span>Fluxy Intelligence</span>
                     </a>
+
                 </div>
 
             </nav>
@@ -78,45 +82,433 @@
             </div>
 
         </aside>
-        <!-- Fim SideBar-->
+        <!-- FIM SIDEBAR -->
 
-        <!-- Início Conteúdo Principal-->
+
+        <!-- CONTEÚDO PRINCIPAL -->
         <main class="conteudo">
 
             <header class="topo">
 
                 <div>
                     <h1>Configurações</h1>
+                    <p>Gerencie suas informações pessoais e preferências da conta.</p>
                 </div>
 
             </header>
 
+
+            <div class="config-container">
+
+
+                <!-- INFORMAÇÕES PESSOAIS -->
+                <section class="config-card">
+
+                    <div class="config-card-header">
+
+                        <div class="config-icone">
+                            <i class="bi bi-person-circle"></i>
+                        </div>
+
+                        <div>
+                            <h2>Informações pessoais</h2>
+                            <p>Visualize e atualize suas informações de perfil.</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="perfil-resumo">
+
+                        <div class="perfil-avatar">
+                            <span><%= usuario.sigla || '?' %></span>
+                        </div>
+
+                        <div>
+                            <h3><%= usuario.nome %></h3>
+                            <span>Informações da sua conta no Fluxy</span>
+                        </div>
+
+                    </div>
+
+
+                    <form id="formPerfil">
+
+                        <div class="config-grid">
+
+                            <div class="campo-config">
+                                <label for="nome">Nome completo</label>
+
+                                <input
+                                    type="text"
+                                    id="nome"
+                                    name="nome"
+                                    value="<%= usuario.nome %>"
+                                    required
+                                >
+                            </div>
+
+
+                            <div class="campo-config">
+                                <label for="usuario">Nome de usuário</label>
+
+                                <input
+                                    type="text"
+                                    id="usuario"
+                                    name="usuario"
+                                    value="<%= usuario.usuario %>"
+                                    required
+                                >
+                            </div>
+
+
+                            <div class="campo-config">
+                                <label for="sigla">Identificação</label>
+
+                                <input
+                                    type="text"
+                                    id="sigla"
+                                    name="sigla"
+                                    value="<%= usuario.sigla || '' %>"
+                                    maxlength="10"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+
+
+                        <div class="config-acoes">
+
+                            <button type="submit" class="btn-salvar">
+                                <i class="bi bi-check2"></i>
+                                Salvar alterações
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+
+
+                <!-- SEGURANÇA E ACESSO -->
+                <section class="config-card">
+
+                    <div class="config-card-header">
+
+                        <div class="config-icone">
+                            <i class="bi bi-shield-lock"></i>
+                        </div>
+
+                        <div>
+                            <h2>Segurança e acesso</h2>
+                            <p>Mantenha sua conta protegida.</p>
+                        </div>
+
+                    </div>
+
+
+                    <form id="formSenha">
+
+                        <div class="config-grid">
+
+                            <div class="campo-config campo-completo">
+
+                                <label for="senhaAtual">Senha atual</label>
+
+                                <input
+                                    type="password"
+                                    id="senhaAtual"
+                                    name="senhaAtual"
+                                    placeholder="Digite sua senha atual"
+                                    autocomplete="current-password"
+                                    required
+                                >
+
+                            </div>
+
+
+                            <div class="campo-config">
+
+                                <label for="novaSenha">Nova senha</label>
+
+                                <input
+                                    type="password"
+                                    id="novaSenha"
+                                    name="novaSenha"
+                                    placeholder="Digite a nova senha"
+                                    autocomplete="new-password"
+                                    required
+                                >
+
+                            </div>
+
+
+                            <div class="campo-config">
+
+                                <label for="confirmarSenha">Confirmar nova senha</label>
+
+                                <input
+                                    type="password"
+                                    id="confirmarSenha"
+                                    name="confirmarSenha"
+                                    placeholder="Confirme sua nova senha"
+                                    autocomplete="new-password"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="config-acoes">
+
+                            <button type="submit" class="btn-salvar">
+                                <i class="bi bi-lock"></i>
+                                Atualizar senha
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+
+
+                <!-- NOTIFICAÇÕES -->
+                <section class="config-card">
+
+                    <div class="config-card-header">
+
+                        <div class="config-icone">
+                            <i class="bi bi-bell"></i>
+                        </div>
+
+                        <div>
+                            <h2>Notificações</h2>
+                            <p>Escolha quais atualizações deseja receber.</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="notificacao-item">
+
+                        <div>
+                            <h3>Publicações</h3>
+                            <p>Receber avisos sobre novas publicações.</p>
+                        </div>
+
+                        <div class="form-check form-switch">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                id="notificacaoPublicacoes"
+                                <%= preferencias.notificacao_publicacoes ? 'checked' : '' %>
+                            >
+                        </div>
+
+                    </div>
+
+
+                    <div class="notificacao-item">
+
+                        <div>
+                            <h3>Eventos e calendário</h3>
+                            <p>Receber atualizações sobre eventos e compromissos.</p>
+                        </div>
+
+                        <div class="form-check form-switch">
+                           <input
+                                class="form-check-input"
+                                type="checkbox"
+                                id="notificacaoEventos"
+                                <%= preferencias.notificacao_eventos ? 'checked' : '' %>
+                            >
+                        </div>
+
+                    </div>
+
+
+                    <div class="notificacao-item">
+
+                        <div>
+                            <h3>Pendências</h3>
+                            <p>Receber avisos sobre novas pendências e atualizações.</p>
+                        </div>
+
+                        <div class="form-check form-switch">
+                          <input
+                                class="form-check-input"
+                                type="checkbox"
+                                id="notificacaoPendencias"
+                                <%= preferencias.notificacao_pendencias ? 'checked' : '' %>
+                            >
+                        </div>
+
+                    </div>
+
+
+                    <div class="config-acoes">
+
+                        <button
+                            type="button"
+                            class="btn-salvar"
+                            id="salvarNotificacoes"
+                        >
+                            <i class="bi bi-check2"></i>
+                            Salvar preferências
+                        </button>
+
+                    </div>
+
+                </section>
+
+
+
+                <!-- INFORMAÇÕES DA CONTA -->
+                <section class="config-card">
+
+                    <div class="config-card-header">
+
+                        <div class="config-icone">
+                            <i class="bi bi-building"></i>
+                        </div>
+
+                        <div>
+                            <h2>Informações da conta</h2>
+                            <p>Consulte os dados da sua vinculação organizacional.</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="config-grid">
+
+                        <div class="campo-config">
+
+                            <label>Empresa</label>
+
+                            <div class="campo-informativo">
+                                <i class="bi bi-buildings"></i>
+
+                                <span>
+                                    <%= usuario.empresa || 'Não vinculada' %>
+                                </span>
+                            </div>
+
+                        </div>
+
+
+                        <div class="campo-config">
+
+                            <label>Setor</label>
+
+                            <div class="campo-informativo">
+                                <i class="bi bi-diagram-3"></i>
+
+                                <span>
+                                    <%= usuario.setor || 'Não vinculado' %>
+                                </span>
+                            </div>
+
+                        </div>
+
+
+                        <div class="campo-config">
+
+                            <label>Perfil de acesso</label>
+
+                            <div class="campo-informativo">
+                                <i class="bi bi-person-badge"></i>
+
+                                <span>
+                                    <%= usuario.perfil === 'admin_empresa'
+                                        ? 'Administrador da empresa'
+                                        : 'Funcionário' %>
+                                </span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <p class="config-observacao">
+
+                        <i class="bi bi-info-circle"></i>
+
+                        Para alterar os dados organizacionais ou o perfil
+                        de acesso, entre em contato com o administrador
+                        da empresa.
+
+                    </p>
+
+                </section>
+
+
+            </div>
+
         </main>
-        <!-- Fim Conteúdo Principal-->
+        <!-- FIM CONTEÚDO PRINCIPAL -->
 
     </div>
 
-    <!-- Modelo de Modal I -->
+    <!-- MODAL FLUXY -->
     <div class="modal-fluxy-overlay" id="modalFluxy" hidden>
-            <section class="modal-fluxy" role="dialog" aria-modal="true" aria-labelledby="modalFluxyTitulo" aria-describedby="modalFluxyMensagem">
-                <div class="modal-fluxy-icone" id="modalFluxyIcone">
-                    <i class="bi bi-check-circle"></i>
-                </div>
 
-                <h2 id="modalFluxyTitulo">Tudo certo!</h2>
-                <p id="modalFluxyMensagem">A ação foi concluída com sucesso.</p>
+        <section
+            class="modal-fluxy"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modalFluxyTitulo"
+            aria-describedby="modalFluxyMensagem"
+        >
 
-                <div class="modal-fluxy-acoes">
-                    <button type="button" id="modalFluxyCancelar" class="modal-fluxy-cancelar" hidden>Cancelar</button>
-                    <button type="button" id="modalFluxyConfirmar" class="modal-fluxy-confirmar">Ok</button>
-                </div>
-            </section>
+            <div class="modal-fluxy-icone" id="modalFluxyIcone">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+            <h2 id="modalFluxyTitulo">Tudo certo!</h2>
+
+            <p id="modalFluxyMensagem">
+                A ação foi concluída com sucesso.
+            </p>
+
+            <div class="modal-fluxy-acoes">
+
+                <button
+                    type="button"
+                    id="modalFluxyCancelar"
+                    class="modal-fluxy-cancelar"
+                    hidden
+                >
+                    Cancelar
+                </button>
+
+                <button
+                    type="button"
+                    id="modalFluxyConfirmar"
+                    class="modal-fluxy-confirmar"
+                >
+                    Ok
+                </button>
+
+            </div>
+
+        </section>
+
     </div>
-    <!-- Modelo de Modal F -->
+    <!-- FIM MODAL FLUXY -->
 
-    <!-- JS -->
+
+    <!-- JAVASCRIPT -->
     <script src="/js/configuracoes.js"></script>
     <script src="/js/logout.js"></script>
-    
+
 </body>
 </html>
