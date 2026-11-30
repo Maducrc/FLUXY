@@ -28,34 +28,40 @@
             </div>
 
             <p class="admin-menu-label">Menu principal</p>
-
+            
             <nav class="admin-nav">
-                <a href="/admin" class="active">
-                    <i class="bi bi-speedometer2"></i>
-                    <span> Visão geral</span>
-                </a>
+                <div class="menu-espacamento">
+                    <a href="/admin" class="active">
+                        <i class="bi bi-speedometer2"></i>
+                        <span> Visão geral</span>
+                    </a>
 
-                <a href="/cadastro-empresa">
-                    <i class="bi bi-building"></i>
-                    <span>Empresas</span>
-                </a>
+                    <a href="/cadastro-empresa">
+                        <i class="bi bi-building"></i>
+                        <span>Empresas</span>
+                    </a>
 
-                <a href="/cadastro-setor">
-                    <i class="bi bi-diagram-3"></i>
-                    <span>Setores</span>
-                </a>
+                    <a href="/cadastro-setor">
+                        <i class="bi bi-diagram-3"></i>
+                        <span>Setores</span>
+                    </a>
 
-                <a href="/cadastro">
-                    <i class="bi bi-people"></i>
-                    <span>Usuários</span>
-                </a>
+                    <a href="/cadastro">
+                        <i class="bi bi-people"></i>
+                        <span>Usuários</span>
+                    </a>
 
-                <a href="/logout" class="menu-item" id="btnLogout">
-                    <i class="bi bi-box-arrow-right"></i>
-                    <span>Sair</span>
-                </a>
+                    <a href="/configuracoes">
+                        <i class="bi bi-gear"></i>
+                        <span>Configurações</span>
+                    </a>
+                    
+                    <a href="/logout" id="btnLogout">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Sair</span>
+                    </a>
+                </div>
             </nav>
-
         </aside>
 
         <!-- CONTEÚDO PRINCIPAL -->
@@ -133,7 +139,7 @@
 
             <!--  TABELA DE EMPRESAS -->
             <section class="admin-section">
-                <h2>Empresas cadastradas</h2>
+                <h2>Empresas, Setores e Usuários</h2>
 
                 <div class="admin-table-container">
                     <table class="table admin-table">
@@ -142,7 +148,6 @@
                                 <th>Empresa</th>
                                 <th>Setores</th>
                                 <th>Usuários</th>
-                                <th>Ações</th>
                             </tr>
                         </thead>
 
@@ -164,16 +169,7 @@
                                             <span class="table-count">
                                                 <%= empresa.total_usuarios %>
                                             </span>
-                                        </td>
-                                        <td>
-                                            <button class="btn btn-sm btn-outline-primary" data-id="<%= empresa.id %>" onclick="abrirModalEditar(this)">
-                                                <i class="bi bi-pencil"></i>
-                                            </button>
-                                            
-                                            <button class="btn btn-sm btn-outline-danger" data-id="<%= empresa.id %>" data-nome="<%= empresa.empresa %>" onclick="excluirEmpresa(this)">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </td>
+                                        </td>                
                                     </tr>
                                 <% }); %>
                             <% } else { %>
