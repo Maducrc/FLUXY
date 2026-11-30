@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Fluxy Intelligence</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="/css/inicio.css">
+    <link rel="stylesheet" href="/css/variaveis.css">
+    <link rel="stylesheet" href="/css/inteligencia.css">
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <img src="/img/logo.png" alt="Fluxy">
+            </div>
+
+            <nav class="menu">
+
+                <a href="/dashboard" class="menu-item">
+                    <i class="bi bi-house-door"></i>
+                    <span>Geral</span>
+                </a>
+
+                <a href="/acompanhamentos" class="menu-item">
+                    <i class="bi bi-chat-square-text"></i>
+                    <span>Acompanhamentos</span>
+                </a>
+
+                <div class="setor">
+
+                    <a href="/calendario" class="menu-item">
+                        <i class="bi bi-calendar3"></i>
+                        <span>Calendário</span>
+                    </a>
+
+                    <a href="/pendencias" class="menu-item">
+                        <i class="bi bi-exclamation-circle"></i>
+                        <span>Pendências</span>
+                    </a>
+
+                    <a href="/inteligencia" class="menu-item ativo">
+                        <i class="bi bi-stars"></i>
+                        <span>Fluxy Intelligence</span>
+                    </a>
+
+                    <a href="/indicadores" class="menu-item">
+                        <i class="bi bi-graph-up-arrow"></i>
+                        <span>Indicadores</span>
+                    </a>
+
+                </div>
+
+            </nav>
+
+            <div class="menu-final">
+
+                <a href="/configuracoes" class="menu-item">
+                    <i class="bi bi-gear"></i>
+                    <span>Configurações</span>
+                </a>
+
+                <a href="/logout" class="menu-item" id="btnLogout">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Sair</span>
+                </a>
+
+            </div>
+
+        </aside>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="inteligencia-main">
+
+            <header class="inteligencia-topo">
+
+                <div>
+                    <span class="inteligencia-identificacao">
+                        <i class="bi bi-stars"></i>
+                        INTELIGÊNCIA ARTIFICIAL
+                    </span>
+
+                    <h1>Fluxy Intelligence</h1>
+
+                    <p>
+                        Transformando problemas em oportunidades
+                        de melhoria.
+                    </p>
+                </div>
+
+                <div class="inteligencia-usuario">
+
+                    <div class="avatar">
+                        <%= usuario.sigla %>
+                    </div>
+
+                    <div>
+                        <strong><%= usuario.nome %></strong>
+                        <small><%= usuario.setor || 'Colaborador' %></small>
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- APRESENTAÇÃO -->
+            <section class="inteligencia-banner">
+
+                <div class="banner-conteudo">
+
+                    <span class="banner-etiqueta">
+                        <i class="bi bi-stars"></i>
+                        ANÁLISE INTELIGENTE
+                    </span>
+
+                    <h2>
+                        Entenda o problema.
+                        <span>Descubra suas possíveis causas.</span>
+                    </h2>
+
+                    <p>
+                        Conte com a inteligência artificial do Fluxy
+                        para investigar incidentes, organizar informações
+                        e identificar possíveis causas utilizando o
+                        Diagrama de Ishikawa.
+                    </p>
+
+                    <div class="banner-status">
+                        <i class="bi bi-clock-history"></i>
+                        Ferramenta em teste
+                    </div>
+
+                </div>
+
+                <div class="banner-icone">
+                    <i class="bi bi-diagram-3"></i>
+                </div>
+
+            </section>
+
+            <!-- COMO FUNCIONA -->
+            <section class="inteligencia-secao" id="sobre">
+
+                <div class="secao-titulo">
+                    <h2>Como funciona?</h2>
+                    <p>
+                        Uma investigação organizada em etapas,
+                        com o auxílio da inteligência artificial.
+                    </p>
+                </div>
+
+                <div class="inteligencia-etapas">
+
+                    <article class="etapa-card">
+
+                        <div class="etapa-icone">
+                            <i class="bi bi-chat-square-text"></i>
+                        </div>
+
+                        <span>ETAPA 01</span>
+
+                        <h3>Descreva o incidente</h3>
+
+                        <p>
+                            Apresente o problema enfrentado pela equipe
+                            e forneça as primeiras informações.
+                        </p>
+
+                    </article>
+
+                    <article class="etapa-card">
+
+                        <div class="etapa-icone">
+                            <i class="bi bi-robot"></i>
+                        </div>
+
+                        <span>ETAPA 02</span>
+
+                        <h3>Investigue com a IA</h3>
+
+                        <p>
+                            Responda às perguntas complementares
+                            para aprofundar a investigação.
+                        </p>
+
+                    </article>
+
+                    <article class="etapa-card">
+
+                        <div class="etapa-icone">
+                            <i class="bi bi-diagram-3"></i>
+                        </div>
+
+                        <span>ETAPA 03</span>
+
+                        <h3>Visualize as causas</h3>
+
+                        <p>
+                            Receba um Diagrama de Ishikawa organizado,
+                            acompanhado de um relatório explicativo.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+            <!-- REGISTRO DE INCIDENTE -->
+            <section class="inteligencia-registro">
+
+                <div class="secao-titulo">
+                    <h2>Vamos começar uma investigação?</h2>
+                    <p>
+                        Descreva o problema para iniciarmos a análise
+                        com o auxílio do Fluxy Intelligence.
+                    </p>
+                </div>
+
+                <form id="formIncidente">
+
+                    <div class="mb-3">
+                        <label for="tituloIncidente" class="form-label">
+                            Título do incidente
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="tituloIncidente"
+                            maxlength="150"
+                            placeholder="Ex.: Atraso na entrega de relatórios"
+                            required
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descricaoIncidente" class="form-label">
+                            Descreva o que aconteceu
+                        </label>
+
+                        <textarea
+                            class="form-control"
+                            id="descricaoIncidente"
+                            rows="5"
+                            placeholder="Conte o que aconteceu, quando o problema foi identificado e quais foram os impactos..."
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div id="mensagemIncidente" class="mb-3"></div>
+
+                    <button type="submit" class="btn-iniciar-investigacao">
+                        <i class="bi bi-stars"></i>
+                        Iniciar investigação
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- METODOLOGIA -->
+            <section class="inteligencia-metodologia">
+
+                <div class="metodologia-cabecalho">
+
+                    <div>
+                        <span>METODOLOGIA UTILIZADA</span>
+                        <h2>Diagrama de Ishikawa</h2>
+                    </div>
+
+                    <i class="bi bi-diagram-3"></i>
+
+                </div>
+
+                <p>
+                    A ferramenta utilizará os 6M para organizar
+                    as possíveis causas de um incidente.
+                </p>
+
+                <div class="metodologia-grid">
+
+                    <div class="metodologia-item">
+                        <i class="bi bi-people"></i>
+                        <strong>Mão de obra</strong>
+                        <small>Pessoas e capacitação</small>
+                    </div>
+
+                    <div class="metodologia-item">
+                        <i class="bi bi-cpu"></i>
+                        <strong>Máquinas</strong>
+                        <small>Equipamentos e sistemas</small>
+                    </div>
+
+                    <div class="metodologia-item">
+                        <i class="bi bi-list-check"></i>
+                        <strong>Métodos</strong>
+                        <small>Processos e procedimentos</small>
+                    </div>
+
+                    <div class="metodologia-item">
+                        <i class="bi bi-box-seam"></i>
+                        <strong>Materiais</strong>
+                        <small>Recursos e insumos</small>
+                    </div>
+
+                    <div class="metodologia-item">
+                        <i class="bi bi-rulers"></i>
+                        <strong>Medidas</strong>
+                        <small>Indicadores e métricas</small>
+                    </div>
+
+                    <div class="metodologia-item">
+                        <i class="bi bi-building"></i>
+                        <strong>Meio ambiente</strong>
+                        <small>Condições externas</small>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="/js/inteligencia.js"></script>
+
+</body>
+</html>

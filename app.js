@@ -1,9 +1,13 @@
+require("dotenv").config();
+console.log("Gemini configurado:", !!process.env.GEMINI_API_KEY);
+
 //requires
 const express = require("express");
 const db = require("./config/database");
 const bcrypt = require("bcrypt");
 const calcularSemaforo = require("./utils/semaforo");
 const session = require("express-session");
+const { gerarResposta } = require("./config/gemini");
 
 //fixo
 const app = express();
@@ -868,7 +872,6 @@ app.delete("/empresas/:id", verificarAdm, async (req, res) => {
         }
     });
 });
-
 
 app.get("/setores-empresa", (req, res) => {
     if (!req.session.usuario) {
@@ -2506,6 +2509,510 @@ app.get("/configuracoes", verificarLogin, (req, res) => {
             usuario: resultados[0]
         });
     });
+});
+
+app.get("/inteligencia", verificarLogin, (req, res) => {
+
+    const usuarioId = req.session.usuario.id;
+
+    const sql = `
+        SELECT
+            usuarios.id,
+            usuarios.nome,
+            usuarios.sigla,
+            usuarios.empresa_id,
+            usuarios.setor_id,
+            usuarios.perfil,
+            empresas.empresa AS empresa,
+            setores.setor AS setor
+
+        FROM usuarios
+
+        LEFT JOIN empresas
+            ON usuarios.empresa_id = empresas.id
+
+        LEFT JOIN setores
+            ON usuarios.setor_id = setores.id
+
+        WHERE usuarios.id = ?
+    `;
+
+    db.query(sql, [usuarioId], (erro, resultados) => {
+
+        if (erro) {
+            console.error("Erro ao carregar Fluxy Intelligence:", erro);
+            return res.status(500).send("Erro ao carregar a ferramenta.");
+        }
+
+        if (resultados.length === 0) {
+            return res.status(404).send("Usuário não encontrado.");
+        }
+
+        res.render("inteligencia/index", {
+            usuario: resultados[0]
+        });
+
+    });
+
+});
+
+app.post("/inteligencia/incidentes", verificarLogin, (req, res) => {
+
+    const { titulo, descricao } = req.body;
+
+    const usuario = req.session.usuario;
+
+    if (
+        typeof titulo !== "string" ||
+        typeof descricao !== "string" ||
+        !titulo.trim() ||
+        !descricao.trim()
+    ) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "Preencha o título e a descrição do incidente."
+        });
+    }
+
+    if (titulo.trim().length > 150) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "O título deve ter no máximo 150 caracteres."
+        });
+    }
+
+    const sql = `
+        INSERT INTO incidentes
+        (empresa_id, usuario_id, setor_id, titulo, descricao)
+        VALUES (?, ?, ?, ?, ?)
+    `;
+
+    const valores = [
+        usuario.empresa_id || null,
+        usuario.id,
+        usuario.setor_id || null,
+        titulo.trim(),
+        descricao.trim()
+    ];
+
+    db.query(sql, valores, (erro, resultado) => {
+
+        if (erro) {
+            console.error("Erro ao registrar incidente:", erro);
+
+            return res.status(500).json({
+                sucesso: false,
+                mensagem: "Não foi possível registrar o incidente."
+            });
+        }
+
+        return res.status(201).json({
+            sucesso: true,
+            mensagem: "Incidente registrado com sucesso!",
+            incidenteId: resultado.insertId
+        });
+
+    });
+
+});
+
+app.post("/inteligencia/incidentes/:id/investigar", verificarLogin, async (req, res) => {
+
+    const incidenteId = Number(req.params.id);
+    const usuario = req.session.usuario;
+
+    if (!Number.isInteger(incidenteId) || incidenteId <= 0) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "Identificador de incidente inválido."
+        });
+    }
+
+    const sql = `
+        SELECT id, titulo, descricao
+        FROM incidentes
+        WHERE id = ? AND empresa_id = ?
+    `;
+
+    db.query(sql, [incidenteId, usuario.empresa_id], async (erro, resultados) => {
+
+        if (erro) {
+            console.error("Erro ao buscar incidente:", erro);
+
+            return res.status(500).json({
+                sucesso: false,
+                mensagem: "Não foi possível localizar o incidente."
+            });
+        }
+
+        if (resultados.length === 0) {
+            return res.status(404).json({
+                sucesso: false,
+                mensagem: "Incidente não encontrado."
+            });
+        }
+
+        const incidente = resultados[0];
+
+        const prompt = `
+            Você é o assistente de investigação do Fluxy Intelligence.
+
+            Sua função é ajudar equipes a investigar problemas organizacionais
+            utilizando perguntas dinâmicas e, posteriormente, a metodologia
+            Diagrama de Ishikawa (6M).
+
+            DADOS DO INCIDENTE:
+
+            Título: ${incidente.titulo}
+
+            Descrição: ${incidente.descricao}
+
+            INSTRUÇÕES:
+
+            1. Analise cuidadosamente as informações fornecidas.
+            2. Não invente causas ou informações que não foram apresentadas.
+            3. Identifique quais informações ainda precisam ser esclarecidas.
+            4. Faça somente UMA pergunta por vez.
+            5. A pergunta deve ser clara, objetiva e relacionada ao incidente.
+            6. Evite perguntas genéricas ou informações que já foram fornecidas.
+            7. Conduza a investigação gradualmente, considerando os 6M:
+            Mão de obra, Máquinas, Métodos, Materiais, Medidas e Meio ambiente.
+
+            Neste momento, apresente apenas a primeira pergunta da investigação.
+
+            Não apresente o relatório nem o diagrama ainda.
+            Não inclua introduções desnecessárias.
+        `;
+
+        try {
+
+            const resultadoIA = await gerarResposta(prompt);
+
+            // Salvar o ID da interação no banco de dados
+            db.query(
+                `UPDATE incidentes
+                SET gemini_interacao_id = ?
+                WHERE id = ? AND empresa_id = ?`,
+                [resultadoIA.id, incidente.id, usuario.empresa_id],
+                (erroAtualizacao) => {
+
+                    if (erroAtualizacao) {
+                        console.error("Erro ao salvar interação:", erroAtualizacao);
+
+                        return res.status(500).json({
+                            sucesso: false,
+                            mensagem: "A investigação foi iniciada, mas não foi possível salvar seu histórico."
+                        });
+                    }
+
+                    return res.status(200).json({
+                        sucesso: true,
+                        pergunta: resultadoIA.texto
+                    });
+
+            });
+
+
+        } catch (erroIA) {
+
+            console.error("Erro ao iniciar investigação:", erroIA);
+
+            return res.status(500).json({
+                sucesso: false,
+                mensagem: "Não foi possível iniciar a investigação com a IA."
+            });
+
+        }
+
+    });
+
+});
+
+app.post("/inteligencia/incidentes/:id/responder", verificarLogin, async (req, res) => {
+
+    const incidenteId = Number(req.params.id);
+    const usuario = req.session.usuario;
+    const respostaColaborador = req.body.resposta;
+
+    if (!Number.isInteger(incidenteId) || incidenteId <= 0) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "Identificador de incidente inválido."
+        });
+    }
+
+    if (
+        typeof respostaColaborador !== "string" ||
+        !respostaColaborador.trim()
+    ) {
+        return res.status(400).json({
+            sucesso: false,
+            mensagem: "Digite uma resposta antes de continuar."
+        });
+    }
+
+    const sql = `
+        SELECT
+            id,
+            titulo,
+            descricao,
+            status,
+            gemini_interacao_id
+        FROM incidentes
+        WHERE id = ? AND empresa_id = ?
+    `;
+
+    db.query(sql, [incidenteId, usuario.empresa_id], async (erro, resultados) => {
+
+        if (erro) {
+            console.error("Erro ao buscar investigação:", erro);
+
+            return res.status(500).json({
+                sucesso: false,
+                mensagem: "Não foi possível consultar a investigação."
+            });
+        }
+
+        if (resultados.length === 0) {
+            return res.status(404).json({
+                sucesso: false,
+                mensagem: "Investigação não encontrada."
+            });
+        }
+
+        const incidente = resultados[0];
+
+        if (!incidente.gemini_interacao_id) {
+            return res.status(400).json({
+                sucesso: false,
+                mensagem: "Esta investigação ainda não foi iniciada."
+            });
+        }
+
+       
+    try {
+
+        const resultadoIA = await gerarResposta(
+            `
+                O colaborador respondeu à sua última pergunta:
+
+                "${respostaColaborador.trim()}"
+
+                Sua tarefa é avaliar o andamento da investigação.
+
+                Analise todo o histórico da conversa e considere os 6M:
+
+                1. Mão de obra
+                2. Máquinas
+                3. Métodos
+                4. Materiais
+                5. Medidas
+                6. Meio ambiente
+
+                REGRAS PARA A DECISÃO:
+
+                - Se ainda faltarem informações importantes para compreender
+                o incidente, faça somente UMA pergunta complementar.
+                - Priorize perguntas que ajudem a identificar possíveis causas.
+                - Não repita perguntas já realizadas.
+                - Não invente informações.
+                - Não é obrigatório encontrar causas em todas as categorias dos 6M.
+                - Considere as informações já fornecidas antes de solicitar novas respostas.
+                - Se já houver informações suficientes para elaborar uma análise
+                fundamentada, encerre a investigação.
+
+                FORMATO OBRIGATÓRIO DA RESPOSTA:
+
+                Retorne somente um objeto JSON válido, sem Markdown.
+
+                Se precisar continuar:
+
+                {
+                    "status": "continuar",
+                    "mensagem": "Escreva aqui somente a próxima pergunta."
+                }
+
+                Se a investigação estiver suficientemente esclarecida:
+
+                {
+                    "status": "concluido",
+                    "mensagem": "Informe brevemente que a investigação foi concluída."
+                }
+
+                Não apresente o relatório nem o Diagrama de Ishikawa nesta etapa.
+            `,
+        incidente.gemini_interacao_id
+    );
+
+    // Interpretar a decisão do Gemini
+    let decisao;
+
+    try {
+
+        const textoJSON = resultadoIA.texto
+            .replace(/```json/gi, "")
+            .replace(/```/g, "")
+            .trim();
+
+        decisao = JSON.parse(textoJSON);
+
+    } 
+    
+    catch (erroJSON) {
+
+        throw new Error(
+            "A IA retornou uma resposta em formato inválido."
+        );
+
+    }
+
+    if (
+        !["continuar", "concluido"].includes(decisao.status) ||
+        typeof decisao.mensagem !== "string" ||
+        !decisao.mensagem.trim()
+    ) {
+        throw new Error("A decisão retornada pela IA é inválida.");
+    }
+
+    
+    // Verificar se a investigação foi concluída
+    const concluida = decisao.status === "concluido";
+
+    let relatorio = null;
+    let idInteracaoFinal = resultadoIA.id;
+
+    // Se concluída, gerar o relatório Ishikawa
+    if (concluida) {
+
+        const resultadoRelatorio = await gerarResposta(
+            `
+                A investigação do incidente foi concluída.
+
+                Elabore agora o relatório final utilizando o histórico
+                completo desta conversa e a metodologia Ishikawa (6M).
+
+                ORGANIZE O RELATÓRIO COM:
+
+                1. Identificação e descrição do incidente.
+                2. Mão de obra.
+                3. Máquinas.
+                4. Métodos.
+                5. Materiais.
+                6. Medidas.
+                7. Meio ambiente.
+                8. Análise da causa mais provável.
+                9. Evidências que sustentam a análise.
+                10. Recomendações e possíveis ações de melhoria.
+
+                REGRAS IMPORTANTES:
+
+                - Utilize somente informações fornecidas durante a investigação.
+                - Não invente causas, evidências ou informações.
+                - Não force o preenchimento das seis categorias.
+                - Quando não houver informações suficientes em uma categoria,
+                informe isso claramente.
+                - Diferencie fatos relatados de hipóteses levantadas.
+                - Não apresente uma causa provável como se fosse comprovada.
+                - Utilize linguagem profissional, clara e objetiva.
+                - Não faça novas perguntas.
+                - Retorne o relatório em Markdown, sem cercas de código.
+            `,
+            resultadoIA.id
+        );
+
+        relatorio = resultadoRelatorio.texto.trim();
+        idInteracaoFinal = resultadoRelatorio.id;
+
+        if (!relatorio) {
+            throw new Error("A IA não conseguiu gerar o relatório.");
+        }
+    }
+
+        // Atualizar os dados da investigação no MySQL
+        const sqlAtualizacao = concluida
+            ? `
+                UPDATE incidentes
+                SET gemini_interacao_id = ?,
+                    status = 'concluido',
+                    relatorio_ishikawa = ?,
+                    atualizado_em = CURRENT_TIMESTAMP
+                WHERE id = ? AND empresa_id = ?
+            `
+            : `
+                UPDATE incidentes
+                SET gemini_interacao_id = ?,
+                    status = 'em_investigacao',
+                    atualizado_em = CURRENT_TIMESTAMP
+                WHERE id = ? AND empresa_id = ?
+            `;
+
+        const parametros = concluida
+            ? [
+                idInteracaoFinal,
+                relatorio,
+                incidenteId,
+                usuario.empresa_id
+            ]
+            : [
+                idInteracaoFinal,
+                incidenteId,
+                usuario.empresa_id
+            ];
+
+        db.query(sqlAtualizacao, parametros, (erroAtualizacao) => {
+
+            if (erroAtualizacao) {
+
+                console.error(
+                    "Erro ao atualizar investigação:",
+                    erroAtualizacao
+                );
+
+                return res.status(500).json({
+                    sucesso: false,
+                    mensagem: "Não foi possível salvar os dados da investigação."
+                });
+
+            }
+
+            return res.status(200).json({
+
+                sucesso: true,
+
+                concluido: concluida,
+
+                pergunta: concluida
+                    ? null
+                    : decisao.mensagem,
+
+                mensagem: concluida
+                    ? "Investigação concluída! O relatório Ishikawa foi gerado."
+                    : decisao.mensagem,
+
+                relatorio
+
+            });
+
+        });
+
+    
+
+    } 
+
+    catch (erroIA) {
+
+        console.error("Erro ao continuar investigação:", erroIA);
+
+        return res.status(500).json({
+            sucesso: false,
+            mensagem: "Não foi possível continuar a investigação."
+    });
+
+}
+
+
+    });
+
 });
 
 app.get("/logout", (req, res) => {
