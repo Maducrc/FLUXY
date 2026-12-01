@@ -9,6 +9,32 @@ const calcularSemaforo = require("./utils/semaforo");
 const session = require("express-session");
 const { gerarResposta } = require("./config/gemini");
 
+const multer = require("multer");
+const path = require("path");
+const fs = require("fs");
+
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        const dir = "public/uploads/projetos";
+        if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+        cb(null, dir);
+    },
+    filename: (req, file, cb) => {
+        const extensao = path.extname(file.originalname);
+        cb(null, `${Date.now()}-${Math.round(Math.random() * 1E9)}${extensao}`);
+    }
+});
+
+const upload = multer({ 
+    storage: storage,
+    limits: { fileSize: 10 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+        const tipos = ['image/jpeg', 'image/png', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+        if (tipos.includes(file.mimetype)) cb(null, true);
+        else cb(new Error("Tipo de arquivo não suportado."));
+    }
+});
+
 //fixo
 const app = express();
 
@@ -1871,40 +1897,208 @@ app.get("/agenda-geral", verificarLogin, (req, res) => {
     });
 });
 
+// Abrir páginas de Modal
 app.get("/acompanhamentos", verificarLogin, (req, res) => {
-    if (req.session.usuario.perfil === 'administrador') {
-        return res.redirect("/admin");
-    }
+    if (req.session.usuario.perfil === 'administrador') return res.redirect("/admin");
 
     const usuarioId = req.session.usuario.id;
+    const empresaId = req.session.usuario.empresa_id;
+    const setorId = req.session.usuario.setor_id;
 
-    const sql = `
-        SELECT 
-            usuarios.id,
-            usuarios.nome,
-            usuarios.usuario,
-            usuarios.sigla,
-            usuarios.perfil,
-            empresas.empresa AS empresa,
-            setores.setor AS setor
+    const sqlUsuario = `
+        SELECT usuarios.id, usuarios.nome, usuarios.sigla, usuarios.perfil, usuarios.setor_id,
+               empresas.empresa AS empresa, setores.setor AS setor
         FROM usuarios
         LEFT JOIN empresas ON usuarios.empresa_id = empresas.id
         LEFT JOIN setores ON usuarios.setor_id = setores.id
         WHERE usuarios.id = ?
     `;
 
-    db.query(sql, [usuarioId], (erro, resultados) => {
-        if (erro) {
-            console.error("Erro ao buscar dados do usuário:", erro);
-            return res.status(500).send("Erro ao carregar acompanhamentos.");
-        }
+    db.query(sqlUsuario, [usuarioId], (erro, resultados) => {
+        if (erro || resultados.length === 0) return res.redirect("/logout");
+        const dadosUsuario = resultados[0];
 
-        if (resultados.length === 0) {
-            return res.redirect("/logout");
-        }
+        const sqlProjetos = `
+            SELECT DISTINCT p.id, p.titulo, p.descricao, p.criado_em, p.status,
+                   u.nome AS criador_nome,
+                   (SELECT GROUP_CONCAT(s.setor SEPARATOR ', ') 
+                    FROM projetos_setores ps 
+                    JOIN setores s ON ps.setor_id = s.id 
+                    WHERE ps.projeto_id = p.id) AS setores_participantes
+            FROM projetos p
+            INNER JOIN usuarios u ON p.usuario_id = u.id
+            LEFT JOIN projetos_setores ps ON p.id = ps.projeto_id
+            WHERE p.empresa_id = ? AND (p.usuario_id = ? OR ps.setor_id = ?)
+            ORDER BY p.status ASC, p.criado_em DESC
+        `;
 
-        res.render("acompanhamentos", {
-            usuario: resultados[0]
+        db.query(sqlProjetos, [empresaId, usuarioId, setorId], (erroP, projetos) => {
+            if (erroP) return res.status(500).send("Erro ao carregar acompanhamentos.");
+
+            db.query("SELECT id, setor FROM setores WHERE empresa_id = ? ORDER BY setor", [empresaId], (erroS, setores) => {
+                if (erroS) return res.status(500).send("Erro ao carregar setores.");
+
+                const projsComArquivos = projetos.map(proj => {
+                    return new Promise((resolve) => {
+                        db.query("SELECT * FROM projetos_arquivos WHERE projeto_id = ?", [proj.id], (erroA, arquivos) => {
+                            proj.arquivos = arquivos || [];
+                            resolve(proj);
+                        });
+                    });
+                });
+
+                Promise.all(projsComArquivos).then(listaFinal => {
+                    res.render("acompanhamentos", { usuario: dadosUsuario, setores, projetos: listaFinal });
+                });
+            });
+        });
+    });
+});
+
+// Criar Projeto
+app.post("/acompanhamentos", verificarLogin, (req, res) => {
+    upload.array("arquivos", 5)(req, res, async (err) => {
+        if (err) return res.status(400).json({ sucesso: false, mensagem: "Erro no upload." });
+
+        const { titulo, descricao, setores } = req.body;
+        const usuarioId = req.session.usuario.id;
+        const empresaId = req.session.usuario.empresa_id;
+        const arquivos = req.files || [];
+
+        if (!titulo) return res.status(400).json({ sucesso: false, mensagem: "Título obrigatório." });
+
+        let listaSetores = setores ? (Array.isArray(setores) ? setores : [setores]).map(Number) : [];
+        const query = (sql, p = []) => new Promise((resolve, reject) => db.query(sql, p, (e, r) => e ? reject(e) : resolve(r)));
+
+        db.beginTransaction(async (erroT) => {
+            if (erroT) return res.status(500).json({ sucesso: false });
+            try {
+                const resProj = await query("INSERT INTO projetos (empresa_id, usuario_id, titulo, descricao) VALUES (?, ?, ?, ?)", [empresaId, usuarioId, titulo.trim(), descricao || ""]);
+                const projId = resProj.insertId;
+
+                if (listaSetores.length > 0) {
+                    await query("INSERT INTO projetos_setores (projeto_id, setor_id) VALUES ?", [listaSetores.map(s => [projId, s])]);
+                }
+
+                if (arquivos.length > 0) {
+                    await query("INSERT INTO projetos_arquivos (projeto_id, nome_original, nome_salvo, tipo) VALUES ?", 
+                        [arquivos.map(a => [projId, a.originalname, a.filename, a.mimetype])]
+                    );
+                }
+
+                db.commit((e) => {
+                    if (e) return db.rollback(() => res.status(500).json({ sucesso: false }));
+                    res.json({ sucesso: true, mensagem: "Projeto criado!" });
+                });
+            } catch (error) {
+                db.rollback(() => res.status(500).json({ sucesso: false, mensagem: "Erro ao criar." }));
+            }
+        });
+    });
+});
+
+// Detalhes para o Modal
+app.get("/acompanhamentos/:id/detalhes", verificarLogin, (req, res) => {
+    const id = Number(req.params.id);
+    const empresaId = req.session.usuario.empresa_id;
+
+    db.query("SELECT * FROM projetos WHERE id = ? AND empresa_id = ?", [id, empresaId], (erro, resultados) => {
+        if (erro || resultados.length === 0) return res.status(404).json({ sucesso: false, mensagem: "Projeto não encontrado." });
+        
+        const projeto = resultados[0];
+        
+        db.query("SELECT setor_id FROM projetos_setores WHERE projeto_id = ?", [id], (erroS, setores) => {
+            projeto.setores = setores.map(s => s.setor_id);
+            
+            db.query("SELECT id, nome_original, nome_salvo FROM projetos_arquivos WHERE projeto_id = ?", [id], (erroA, arquivos) => {
+                projeto.arquivos = arquivos || [];
+                res.json({ sucesso: true, projeto });
+            });
+        });
+    });
+});
+
+// Editar Projeto
+app.put("/acompanhamentos/:id", verificarLogin, (req, res) => {
+    upload.array("arquivos", 5)(req, res, async (err) => {
+        if (err) return res.status(400).json({ sucesso: false, mensagem: "Erro no upload." });
+
+        const projId = Number(req.params.id);
+        const empresaId = req.session.usuario.empresa_id;
+        const { titulo, descricao, setores, arquivosParaExcluir } = req.body;
+        const novosArquivos = req.files || [];
+
+        if (!titulo) return res.status(400).json({ sucesso: false, mensagem: "Título obrigatório." });
+
+        let listaSetores = setores ? (Array.isArray(setores) ? setores : [setores]).map(Number) : [];
+        let listaExcluir = arquivosParaExcluir ? JSON.parse(arquivosParaExcluir) : [];
+
+        const query = (sql, p = []) => new Promise((resolve, reject) => db.query(sql, p, (e, r) => e ? reject(e) : resolve(r)));
+
+        db.beginTransaction(async (erroT) => {
+            if (erroT) return res.status(500).json({ sucesso: false });
+            try {
+                await query("UPDATE projetos SET titulo = ?, descricao = ? WHERE id = ? AND empresa_id = ?", [titulo.trim(), descricao || "", projId, empresaId]);
+                
+                await query("DELETE FROM projetos_setores WHERE projeto_id = ?", [projId]);
+                if (listaSetores.length > 0) {
+                    await query("INSERT INTO projetos_setores (projeto_id, setor_id) VALUES ?", [listaSetores.map(s => [projId, s])]);
+                }
+
+                if (listaExcluir.length > 0) {
+                    const placeholders = listaExcluir.map(() => '?').join(',');
+                    const arquivosAntigos = await query(`SELECT nome_salvo FROM projetos_arquivos WHERE id IN (${placeholders}) AND projeto_id = ?`, [...listaExcluir, projId]);
+                    
+                    await query(`DELETE FROM projetos_arquivos WHERE id IN (${placeholders}) AND projeto_id = ?`, [...listaExcluir, projId]);
+                    
+                    arquivosAntigos.forEach(arq => {
+                        const caminho = path.join(__dirname, "public/uploads/projetos", arq.nome_salvo);
+                        if (fs.existsSync(caminho)) fs.unlinkSync(caminho);
+                    });
+                }
+
+                if (novosArquivos.length > 0) {
+                    await query("INSERT INTO projetos_arquivos (projeto_id, nome_original, nome_salvo, tipo) VALUES ?", 
+                        [novosArquivos.map(a => [projId, a.originalname, a.filename, a.mimetype])]
+                    );
+                }
+
+                db.commit((e) => {
+                    if (e) return db.rollback(() => res.status(500).json({ sucesso: false }));
+                    res.json({ sucesso: true, mensagem: "Projeto atualizado!" });
+                });
+            } catch (error) {
+                console.error(error);
+                db.rollback(() => res.status(500).json({ sucesso: false, mensagem: "Erro ao editar." }));
+            }
+        });
+    });
+});
+
+// Concluir / Reabrir Projeto
+app.patch("/acompanhamentos/:id/concluir", verificarLogin, (req, res) => {
+    const { status } = req.body; 
+    db.query("UPDATE projetos SET status = ? WHERE id = ? AND empresa_id = ?", [status, req.params.id, req.session.usuario.empresa_id], (e) => {
+        if (e) return res.status(500).json({ sucesso: false });
+        res.json({ sucesso: true });
+    });
+});
+
+// Excluir Projeto
+app.delete("/acompanhamentos/:id", verificarLogin, (req, res) => {
+    const projId = req.params.id;
+    const empresaId = req.session.usuario.empresa_id;
+    
+    db.query("SELECT nome_salvo FROM projetos_arquivos WHERE projeto_id = ?", [projId], (e, arquivos) => {
+        db.query("DELETE FROM projetos WHERE id = ? AND empresa_id = ?", [projId, empresaId], (eD) => {
+            if (eD) return res.status(500).json({ sucesso: false });
+            if (arquivos) {
+                arquivos.forEach(a => {
+                    const caminho = path.join(__dirname, "public/uploads/projetos", a.nome_salvo);
+                    if (fs.existsSync(caminho)) fs.unlinkSync(caminho);
+                });
+            }
+            res.json({ sucesso: true, mensagem: "Projeto excluído!" });
         });
     });
 });
