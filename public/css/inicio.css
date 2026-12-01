@@ -101,10 +101,11 @@ body {
 
 /* Navegação */
 .sidebar .menu {
-    display: block;
+    display: flex;
+    flex-direction: column;
 
     width: 100%;
-    flex: 0 0 auto;
+    flex: 1;
 
     margin: 0;
     padding: 0;
@@ -221,6 +222,8 @@ body {
 
     margin-top: auto;
     padding: 0;
+
+    flex-shrink: 0;
 }
 
 /* ==========================================
@@ -1189,3 +1192,6 @@ body {
     }
 }
 
+.sidebar .menu-final {
+    border-top: 1px solid rgba(103, 232, 249, 0.15);
+}
