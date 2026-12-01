@@ -6,7 +6,7 @@ const pesquisaProjeto = document.getElementById("pesquisaProjeto");
 const filtroStatus = document.getElementById("filtroStatus");
 const listaProjetos = document.getElementById("listaProjetos");
 
-// ===== CRIAR PROJETO =====
+// cria projeto
 formProjeto.addEventListener("submit", async (e) => {
     e.preventDefault();
     btnCriarProjeto.disabled = true;
@@ -36,7 +36,6 @@ formProjeto.addEventListener("submit", async (e) => {
     }
 });
 
-// ===== FILTROS (Pesquisa e Status) =====
 function filtrarProjetos() {
     const termo = pesquisaProjeto.value.toLowerCase();
     const statusFiltro = filtroStatus.value;
@@ -52,12 +51,11 @@ function filtrarProjetos() {
             card.style.display = "none";
         }
     });
-}
+};
 
 pesquisaProjeto.addEventListener("input", filtrarProjetos);
 filtroStatus.addEventListener("change", filtrarProjetos);
 
-// ===== AÇÕES DOS PROJETOS =====
 async function toggleStatus(botao) {
     const id = botao.dataset.id;
     const statusAtual = botao.dataset.status;
@@ -80,7 +78,7 @@ async function toggleStatus(botao) {
         console.error(e); 
         alert("Erro ao alterar status.");
     }
-}
+};
 
 async function excluirProjeto(botao) {
     const id = botao.dataset.id;
@@ -100,9 +98,8 @@ async function excluirProjeto(botao) {
         console.error(e); 
         alert("Erro ao excluir.");
     }
-}
+};
 
-// ===== MODAL DE EDIÇÃO =====
 async function abrirModalEditar(botao) {
     const id = botao.dataset.id;
     const arquivosParaExcluir = document.getElementById("editArquivosParaExcluir");
@@ -130,6 +127,28 @@ async function abrirModalEditar(botao) {
             `;
         });
 
+        const areaVinculados = document.getElementById("areaVinculados");
+        const listaPend = document.getElementById("listaPendenciasProjeto");
+        const listaEvt = document.getElementById("listaEventosProjeto");
+
+        listaPend.innerHTML = "";
+        listaEvt.innerHTML = "";
+
+        if (dados.projeto.pendencias && dados.projeto.pendencias.length > 0) {
+            dados.projeto.pendencias.forEach(p => {
+                listaPend.innerHTML += `<li>- ${p.titulo} (${p.status})</li>`;
+            });
+        }
+
+        if (dados.projeto.eventos && dados.projeto.eventos.length > 0) {
+            dados.projeto.eventos.forEach(e => {
+                const dataFormatada = new Date(e.data_inicio).toLocaleDateString('pt-BR');
+                listaEvt.innerHTML += `<li>- ${e.titulo} (${dataFormatada})</li>`;
+            });
+        }
+
+        areaVinculados.style.display = "flex"; // Mostra a área
+
         const listaArquivos = document.getElementById("editArquivosList");
         listaArquivos.innerHTML = "";
         
@@ -153,7 +172,7 @@ async function abrirModalEditar(botao) {
         console.error(e); 
         alert("Erro ao carregar dados.");
     }
-}
+};
 
 function marcarExclusaoArquivo(idArquivo) {
     document.getElementById(`li_arq_${idArquivo}`).style.display = "none";
@@ -161,7 +180,7 @@ function marcarExclusaoArquivo(idArquivo) {
     let lista = JSON.parse(inputExcluir.value);
     lista.push(idArquivo);
     inputExcluir.value = JSON.stringify(lista);
-}
+};
 
 async function salvarEdicao() {
     const id = document.getElementById("editProjetoId").value;
@@ -201,4 +220,4 @@ async function salvarEdicao() {
         console.error(e); 
         alert("Erro ao salvar.");
     }
-}
+};

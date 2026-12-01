@@ -74,7 +74,7 @@
         </aside>
         <!-- Fim SideBar-->
 
-        <!-- Início Conteúdo Principal (AQUI ESTÁ A MÁGICA PARA O VS CODE PARAR DE RECLAMAR) -->
+        <!-- Início Conteúdo Principal -->
         <main class="conteudo" id="paginaAcompanhamentos" data-setores='<%- JSON.stringify(setores || []) %>' style="margin-right: 0;">
             
             <header class="topo">
@@ -111,6 +111,30 @@
                     <div class="mb-3">
                         <label class="form-label text-white">Anexar Arquivos (Até 5 arquivos, máx 10MB cada)</label>
                         <input type="file" id="arquivosProjeto" name="arquivos" class="form-control" multiple accept=".pdf, .doc, .docx, image/*">
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-white">Vincular Pendências</label>
+                            <div style="max-height: 120px; overflow-y: auto; border: 1px solid #333; padding: 10px; border-radius: 8px;">
+                                <% (pendenciasDisponiveis || []).forEach(p => { %>
+                                    <div class="form-check text-white">
+                                        <input class="form-check-input" type="checkbox" name="pendencias" value="<%= p.id %>" id="pend_<%= p.id %>">
+                                        <label class="form-check-label" for="pend_<%= p.id %>"><%= p.titulo %></label>
+                                    </div>
+                                <% }); %>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white">Vincular Eventos</label>
+                            <div style="max-height: 120px; overflow-y: auto; border: 1px solid #333; padding: 10px; border-radius: 8px;">
+                                <% (eventosDisponiveis || []).forEach(e => { %>
+                                    <div class="form-check text-white">
+                                        <input class="form-check-input" type="checkbox" name="eventos" value="<%= e.id %>" id="evt_<%= e.id %>">
+                                        <label class="form-check-label" for="evt_<%= e.id %>"><%= e.titulo %></label>
+                                    </div>
+                                <% }); %>
+                            </div>
+                        </div>
                     </div>
                     <button type="submit" class="btn-publicar" id="btnCriarProjeto">Criar Projeto</button>
                 </form>
@@ -170,7 +194,20 @@
                                 </div>
                             <% } %>
 
-                            <!-- BOTÕES DE AÇÃO (SEM ERROS NO VS CODE) -->
+                            <% if (proj.pendencias_count > 0 || proj.eventos_count > 0) { %>
+                                <div class="mt-2 d-flex gap-3">
+                                    <span class="badge bg-info text-dark">
+                                        <i class="bi bi-exclamation-circle"></i>
+                                        <%= proj.pendencias_count %> Pendências
+                                    </span>
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="bi bi-calendar-event"></i>
+                                        <%= proj.eventos_count %> Eventos
+                                    </span>
+                                </div>
+                            <% } %>
+
+                            <!-- BOTÕES DE AÇÃO -->
                             <div class="acoes-projeto mt-3 d-flex gap-2 border-top pt-3" style="border-color: rgba(255,255,255,0.1) !important;">
                                 <button class="btn btn-sm btn-outline-info" 
                                         data-id="<%= proj.id %>" 
@@ -223,6 +260,16 @@
                     <div class="mb-3">
                         <label class="form-label">Setores Participantes</label>
                         <div class="d-flex flex-wrap gap-3" id="editSetoresContainer"></div>
+                    </div>
+                    <div class="row mt-3" id="areaVinculados" style="display: none;">
+                        <div class="col-md-6 border-end" style="border-color: rgba(255,255,255,0.1) !important;">
+                            <h6 class="text-info"><i class="bi bi-exclamation-circle"></i> Pendências do Projeto</h6>
+                            <ul class="list-unstyled small text-muted" id="listaPendenciasProjeto"></ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-warning"><i class="bi bi-calendar-event"></i> Eventos do Projeto</h6>
+                            <ul class="list-unstyled small text-muted" id="listaEventosProjeto"></ul>
+                        </div>
                     </div>
 
                     <!-- ÁREA DE ARQUIVOS -->

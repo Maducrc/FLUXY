@@ -1,4 +1,3 @@
-
 function confirmarCadastroEmpresa(nomeEmpresa) {
     return new Promise((resolve) => {
         const modal = document.getElementById("modalFluxy");
@@ -32,7 +31,7 @@ function confirmarCadastroEmpresa(nomeEmpresa) {
             resolve(true);
         };
     });
-}
+};
 
 const formulario = document.getElementById("cadastroEmpresaForm");
 

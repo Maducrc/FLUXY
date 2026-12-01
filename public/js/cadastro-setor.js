@@ -32,7 +32,7 @@ function confirmarCadastroSetor(dadosSetor) {
             resolve(true);
         };
     });
-}
+};
 
 document.getElementById('formSetor').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -101,7 +101,7 @@ async function abrirModalEditarSetor(botao) {
         console.error(e);
         alert("Erro ao carregar dados do setor.");
     }
-}
+};
 
 async function salvarSetor() {
     const id = document.getElementById("editSetorId").value;
@@ -127,7 +127,7 @@ async function salvarSetor() {
         console.error(e);
         alert("Erro ao salvar setor.");
     }
-}
+};
 
 function confirmarExclusaoSetor(nome) {
     return new Promise((resolve) => {
@@ -160,7 +160,7 @@ function confirmarExclusaoSetor(nome) {
             resolve(true);
         };
     });
-}
+};
 
 async function excluirSetor(botao) {
     const id = botao.dataset.id;
@@ -187,4 +187,4 @@ async function excluirSetor(botao) {
         console.error(e);
         alert("Erro ao excluir setor.");
     }
-}
+};

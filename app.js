@@ -1560,36 +1560,21 @@ app.delete("/publicacoes/:id", (req, res) => {
 });
 
 app.get("/calendario", verificarLogin, (req, res) => {
-    if (req.session.usuario.perfil === 'administrador') {
-        return res.redirect("/admin");
-    }
+    if (req.session.usuario.perfil === 'administrador') return res.redirect("/admin");
     const usuarioId = req.session.usuario.id;
-    const perfil = req.session.usuario.perfil;
 
-    const sqlUsuario = `
-        SELECT usuarios.*, empresas.empresa AS empresa, setores.setor AS setor
-        FROM usuarios
-        LEFT JOIN empresas ON usuarios.empresa_id = empresas.id
-        LEFT JOIN setores ON usuarios.setor_id = setores.id
-        WHERE usuarios.id = ?
-    `;
+    const sqlUsuario = `SELECT usuarios.*, empresas.empresa AS empresa, setores.setor AS setor FROM usuarios LEFT JOIN empresas ON usuarios.empresa_id = empresas.id LEFT JOIN setores ON usuarios.setor_id = setores.id WHERE usuarios.id = ?`;
 
     db.query(sqlUsuario, [usuarioId], (erro, resultados) => {
         if (erro || resultados.length === 0) return res.redirect("/logout");
         const dadosUsuario = resultados[0];
 
-        let sqlSetores = "SELECT id, setor FROM setores WHERE empresa_id = ?";
-        let paramsSetores = [dadosUsuario.empresa_id];
+        db.query("SELECT id, setor FROM setores WHERE empresa_id = ?", [dadosUsuario.empresa_id], (erroS, setores) => {
+            if (erroS) return res.status(500).send("Erro ao carregar setores.");
 
-        db.query(sqlSetores, paramsSetores, (erroSetores, setores) => {
-            if (erroSetores) {
-                console.error("Erro ao buscar setores:", erroSetores);
-                return res.status(500).send("Erro ao carregar setores.");
-            }
-            res.render("calendario", {
-                usuario: dadosUsuario,
-                setores: setores,
-                perfil: perfil
+            db.query("SELECT id, titulo FROM projetos WHERE empresa_id = ? ORDER BY titulo", [dadosUsuario.empresa_id], (erroProj, projetos) => {
+                if (erroProj) return res.status(500).send("Erro ao carregar projetos.");
+                res.render("calendario", { usuario: dadosUsuario, setores: setores, perfil: req.session.usuario.perfil, projetos: projetos || [] });
             });
         });
     });
@@ -1601,137 +1586,62 @@ app.get("/eventos", verificarLogin, (req, res) => {
     const usuarioId = req.session.usuario.id;
     const perfil = req.session.usuario.perfil;
 
-    let sql;
-    let params = [];
+    let sql = `
+        SELECT e.id, e.titulo AS title, REPLACE(e.data_inicio, ' ', 'T') AS start, REPLACE(e.data_fim, ' ', 'T') AS end,
+        e.descricao, e.usuario_id, e.concluido, e.projeto_id, p.titulo AS projeto_titulo,
+        (SELECT GROUP_CONCAT(setor_id) FROM eventos_setores WHERE evento_id = e.id) AS setores_ids
+        FROM eventos e
+        LEFT JOIN projetos p ON e.projeto_id = p.id
+        WHERE e.empresa_id = ?
+    `;
+    let params = [empresaId];
 
-    if (perfil === 'admin_empresa') {
-        sql = `
-            SELECT
-                e.id,
-                e.titulo AS title,
-                REPLACE(e.data_inicio, ' ', 'T') AS start,
-                REPLACE(e.data_fim, ' ', 'T') AS end,
-                e.descricao,
-                e.usuario_id,
-                e.concluido,
-                (
-                    SELECT GROUP_CONCAT(setor_id)
-                    FROM eventos_setores
-                    WHERE evento_id = e.id
-                ) AS setores_ids
-            FROM eventos e
-            WHERE e.empresa_id = ?
-        `;
-
-        params = [empresaId];
-
-    } else {
-        sql = `
-            SELECT
-                e.id,
-                e.titulo AS title,
-                REPLACE(e.data_inicio, ' ', 'T') AS start,
-                REPLACE(e.data_fim, ' ', 'T') AS end,
-                e.descricao,
-                e.usuario_id,
-                e.concluido,
-                (
-                    SELECT GROUP_CONCAT(setor_id)
-                    FROM eventos_setores
-                    WHERE evento_id = e.id
-                ) AS setores_ids
-            FROM eventos e
-            WHERE e.empresa_id = ?
-            AND (
-                e.usuario_id = ?
-                OR e.id IN (
-                    SELECT evento_id
-                    FROM eventos_setores
-                    WHERE setor_id = ?
-                )
-                OR e.id NOT IN (
-                    SELECT evento_id
-                    FROM eventos_setores
-                )
-            )
-        `;
-
-        params = [empresaId, usuarioId, setorId];
+    if (perfil !== 'admin_empresa') {
+        sql += ` AND (e.usuario_id = ? OR e.id IN (SELECT evento_id FROM eventos_setores WHERE setor_id = ?) OR e.id NOT IN (SELECT evento_id FROM eventos_setores))`;
+        params.push(usuarioId, setorId);
     }
 
     db.query(sql, params, (erro, resultados) => {
-        if (erro) {
-            console.error("Erro ao buscar eventos:", erro);
-
-            return res.status(500).json({
-                erro: "Erro ao buscar eventos."
-            });
-        }
+        if (erro) return res.status(500).json({ erro: "Erro ao buscar eventos." });
 
         const eventosFormatados = resultados.map(evento => ({
-            id: evento.id,
-            title: evento.title,
-            start: evento.start,
-            end: evento.end,
-
+            id: evento.id, title: evento.title, start: evento.start, end: evento.end,
             extendedProps: {
-                descricao: evento.descricao,
-                usuario_id: evento.usuario_id,
-                concluido: Boolean(evento.concluido),
-                setores: evento.setores_ids
-                    ? evento.setores_ids.split(',')
-                    : []
+                descricao: evento.descricao, usuario_id: evento.usuario_id, concluido: Boolean(evento.concluido),
+                setores: evento.setores_ids ? evento.setores_ids.split(',') : [],
+                projeto_id: evento.projeto_id,
+                projeto_titulo: evento.projeto_titulo
             }
         }));
-
         res.json(eventosFormatados);
     });
 });
 
 app.post("/eventos", verificarLogin, (req, res) => {
-    const { titulo, data_inicio, data_fim, descricao, setores } = req.body;
+    const { titulo, data_inicio, data_fim, descricao, setores, projeto_id } = req.body;
     const usuarioId = req.session.usuario.id;
     const empresaId = req.session.usuario.empresa_id;
     const setorUsuarioLogado = req.session.usuario.setor_id;
     const perfil = req.session.usuario.perfil;
+    const projId = projeto_id ? Number(projeto_id) : null;
 
-    if (!titulo || !data_inicio || !data_fim) {
-        return res.status(400).json({ sucesso: false, mensagem: "Preencha o título e a data." });
-    }
+    if (!titulo || !data_inicio || !data_fim) return res.status(400).json({ sucesso: false });
 
     let setoresEscolhidos = setores || [];
-    if (perfil === 'funcionario' && setoresEscolhidos.length === 0) {
-        setoresEscolhidos.push(setorUsuarioLogado);
-    }
+    if (perfil === 'funcionario' && setoresEscolhidos.length === 0) setoresEscolhidos.push(setorUsuarioLogado);
 
-    const sqlEvento = `
-        INSERT INTO eventos 
-        (usuario_id, empresa_id, titulo, data_inicio, data_fim, descricao) 
-        VALUES (?, ?, ?, ?, ?, ?)
-    `;
+    const sqlEvento = `INSERT INTO eventos (usuario_id, empresa_id, titulo, data_inicio, data_fim, descricao, projeto_id) VALUES (?, ?, ?, ?, ?, ?, ?)`;
 
-    db.query(sqlEvento, [usuarioId, empresaId, titulo, data_inicio, data_fim, descricao], (erro, resultado) => {
-        if (erro) {
-            console.error("Erro ao salvar evento:", erro);
-            return res.status(500).json({ sucesso: false, mensagem: "Erro ao salvar evento." });
-        }
+    db.query(sqlEvento, [usuarioId, empresaId, titulo, data_inicio, data_fim, descricao, projId], (erro, resultado) => {
+        if (erro) return res.status(500).json({ sucesso: false });
 
         const eventoId = resultado.insertId;
-
         if (setoresEscolhidos.length > 0) {
-            const sqlSetores = "INSERT INTO eventos_setores (evento_id, setor_id) VALUES ?";
-            const valores = setoresEscolhidos.map(setorId => [eventoId, setorId]);
-
-            db.query(sqlSetores, [valores], (erroSetores) => {
-                if (erroSetores) {
-                    console.error("Erro ao vincular setores ao evento:", erroSetores);
-                    return res.status(500).json({ sucesso: false, mensagem: "Evento criado, mas erro ao vincular setores." });
-                }
+            db.query("INSERT INTO eventos_setores (evento_id, setor_id) VALUES ?", [setoresEscolhidos.map(s => [eventoId, s])], (erroS) => {
+                if (erroS) return res.status(500).json({ sucesso: false });
                 res.json({ sucesso: true });
             });
-        } else {
-            res.json({ sucesso: true });
-        }
+        } else res.json({ sucesso: true });
     });
 });
 
@@ -1758,31 +1668,23 @@ app.delete("/eventos/:id", verificarLogin, (req, res) => {
 
 app.put("/eventos/:id", verificarLogin, (req, res) => {
     const eventoId = req.params.id;
-    const { titulo, data_inicio, data_fim, descricao, setores } = req.body;
+    const { titulo, data_inicio, data_fim, descricao, setores, projeto_id } = req.body;
     const usuarioId = req.session.usuario.id;
     const perfil = req.session.usuario.perfil;
+    const projId = projeto_id ? Number(projeto_id) : null;
 
-    const sqlVerifica = "SELECT usuario_id FROM eventos WHERE id = ?";
-    db.query(sqlVerifica, [eventoId], (erro, resultados) => {
+    db.query("SELECT usuario_id FROM eventos WHERE id = ?", [eventoId], (erro, resultados) => {
         if (erro || resultados.length === 0) return res.status(404).json({ sucesso: false });
+        if (perfil !== 'admin_empresa' && resultados[0].usuario_id !== usuarioId) return res.status(403).json({ sucesso: false });
 
-        if (perfil !== 'admin_empresa' && resultados[0].usuario_id !== usuarioId) {
-            return res.status(403).json({ sucesso: false, mensagem: "Sem permissão para alterar." });
-        }
-
-        const sqlUpdate = "UPDATE eventos SET titulo = ?, data_inicio = ?, data_fim = ?, descricao = ? WHERE id = ?";
-        db.query(sqlUpdate, [titulo, data_inicio, data_fim, descricao, eventoId], (erroUpdate) => {
+        const sqlUpdate = "UPDATE eventos SET titulo = ?, data_inicio = ?, data_fim = ?, descricao = ?, projeto_id = ? WHERE id = ?";
+        db.query(sqlUpdate, [titulo, data_inicio, data_fim, descricao, projId, eventoId], (erroUpdate) => {
             if (erroUpdate) return res.status(500).json({ sucesso: false });
 
             db.query("DELETE FROM eventos_setores WHERE evento_id = ?", [eventoId], () => {
                 if (setores && setores.length > 0) {
-                    const valores = setores.map(setorId => [eventoId, setorId]);
-                    db.query("INSERT INTO eventos_setores (evento_id, setor_id) VALUES ?", [valores], () => {
-                        res.json({ sucesso: true });
-                    });
-                } else {
-                    res.json({ sucesso: true });
-                }
+                    db.query("INSERT INTO eventos_setores (evento_id, setor_id) VALUES ?", [setores.map(s => [eventoId, s])], () => res.json({ sucesso: true }));
+                } else res.json({ sucesso: true });
             });
         });
     });
@@ -1905,26 +1807,17 @@ app.get("/acompanhamentos", verificarLogin, (req, res) => {
     const empresaId = req.session.usuario.empresa_id;
     const setorId = req.session.usuario.setor_id;
 
-    const sqlUsuario = `
-        SELECT usuarios.id, usuarios.nome, usuarios.sigla, usuarios.perfil, usuarios.setor_id,
-               empresas.empresa AS empresa, setores.setor AS setor
-        FROM usuarios
-        LEFT JOIN empresas ON usuarios.empresa_id = empresas.id
-        LEFT JOIN setores ON usuarios.setor_id = setores.id
-        WHERE usuarios.id = ?
-    `;
+    const sqlUsuario = `SELECT usuarios.id, usuarios.nome, usuarios.sigla, usuarios.perfil, usuarios.setor_id, empresas.empresa AS empresa, setores.setor AS setor FROM usuarios LEFT JOIN empresas ON usuarios.empresa_id = empresas.id LEFT JOIN setores ON usuarios.setor_id = setores.id WHERE usuarios.id = ?`;
 
     db.query(sqlUsuario, [usuarioId], (erro, resultados) => {
         if (erro || resultados.length === 0) return res.redirect("/logout");
         const dadosUsuario = resultados[0];
 
         const sqlProjetos = `
-            SELECT DISTINCT p.id, p.titulo, p.descricao, p.criado_em, p.status,
-                   u.nome AS criador_nome,
-                   (SELECT GROUP_CONCAT(s.setor SEPARATOR ', ') 
-                    FROM projetos_setores ps 
-                    JOIN setores s ON ps.setor_id = s.id 
-                    WHERE ps.projeto_id = p.id) AS setores_participantes
+            SELECT DISTINCT p.id, p.titulo, p.descricao, p.criado_em, p.status, u.nome AS criador_nome,
+                   (SELECT GROUP_CONCAT(s.setor SEPARATOR ', ') FROM projetos_setores ps JOIN setores s ON ps.setor_id = s.id WHERE ps.projeto_id = p.id) AS setores_participantes,
+                   (SELECT COUNT(*) FROM pendencias WHERE projeto_id = p.id) AS pendencias_count,
+                   (SELECT COUNT(*) FROM eventos WHERE projeto_id = p.id) AS eventos_count
             FROM projetos p
             INNER JOIN usuarios u ON p.usuario_id = u.id
             LEFT JOIN projetos_setores ps ON p.id = ps.projeto_id
@@ -1938,17 +1831,28 @@ app.get("/acompanhamentos", verificarLogin, (req, res) => {
             db.query("SELECT id, setor FROM setores WHERE empresa_id = ? ORDER BY setor", [empresaId], (erroS, setores) => {
                 if (erroS) return res.status(500).send("Erro ao carregar setores.");
 
-                const projsComArquivos = projetos.map(proj => {
-                    return new Promise((resolve) => {
-                        db.query("SELECT * FROM projetos_arquivos WHERE projeto_id = ?", [proj.id], (erroA, arquivos) => {
-                            proj.arquivos = arquivos || [];
-                            resolve(proj);
+                // Busca pendências e eventos disponíveis para vincular (que não estão em outros projetos ou estão neste)
+                db.query("SELECT id, titulo FROM pendencias WHERE empresa_id = ? AND status = 'pendente'", [empresaId], (erroPend, pendenciasDisponiveis) => {
+                    db.query("SELECT id, titulo FROM eventos WHERE empresa_id = ?", [empresaId], (erroEvt, eventosDisponiveis) => {
+                        const projsComArquivos = projetos.map(proj => {
+                            return new Promise((resolve) => {
+                                db.query("SELECT * FROM projetos_arquivos WHERE projeto_id = ?", [proj.id], (erroA, arquivos) => {
+                                    proj.arquivos = arquivos || [];
+                                    resolve(proj);
+                                });
+                            });
+                        });
+
+                        Promise.all(projsComArquivos).then(listaFinal => {
+                            res.render("acompanhamentos", { 
+                                usuario: dadosUsuario, 
+                                setores, 
+                                projetos: listaFinal,
+                                pendenciasDisponiveis: pendenciasDisponiveis || [],
+                                eventosDisponiveis: eventosDisponiveis || []
+                            });
                         });
                     });
-                });
-
-                Promise.all(projsComArquivos).then(listaFinal => {
-                    res.render("acompanhamentos", { usuario: dadosUsuario, setores, projetos: listaFinal });
                 });
             });
         });
@@ -1958,9 +1862,9 @@ app.get("/acompanhamentos", verificarLogin, (req, res) => {
 // Criar Projeto
 app.post("/acompanhamentos", verificarLogin, (req, res) => {
     upload.array("arquivos", 5)(req, res, async (err) => {
-        if (err) return res.status(400).json({ sucesso: false, mensagem: "Erro no upload." });
+        if (err) return res.status(400).json({ sucesso: false });
 
-        const { titulo, descricao, setores } = req.body;
+        const { titulo, descricao, setores, pendencias, eventos } = req.body;
         const usuarioId = req.session.usuario.id;
         const empresaId = req.session.usuario.empresa_id;
         const arquivos = req.files || [];
@@ -1968,6 +1872,9 @@ app.post("/acompanhamentos", verificarLogin, (req, res) => {
         if (!titulo) return res.status(400).json({ sucesso: false, mensagem: "Título obrigatório." });
 
         let listaSetores = setores ? (Array.isArray(setores) ? setores : [setores]).map(Number) : [];
+        let listaPends = pendencias ? (Array.isArray(pendencias) ? pendencias : [pendencias]).map(Number) : [];
+        let listaEvts = eventos ? (Array.isArray(eventos) ? eventos : [eventos]).map(Number) : [];
+        
         const query = (sql, p = []) => new Promise((resolve, reject) => db.query(sql, p, (e, r) => e ? reject(e) : resolve(r)));
 
         db.beginTransaction(async (erroT) => {
@@ -1976,21 +1883,18 @@ app.post("/acompanhamentos", verificarLogin, (req, res) => {
                 const resProj = await query("INSERT INTO projetos (empresa_id, usuario_id, titulo, descricao) VALUES (?, ?, ?, ?)", [empresaId, usuarioId, titulo.trim(), descricao || ""]);
                 const projId = resProj.insertId;
 
-                if (listaSetores.length > 0) {
-                    await query("INSERT INTO projetos_setores (projeto_id, setor_id) VALUES ?", [listaSetores.map(s => [projId, s])]);
-                }
-
-                if (arquivos.length > 0) {
-                    await query("INSERT INTO projetos_arquivos (projeto_id, nome_original, nome_salvo, tipo) VALUES ?", 
-                        [arquivos.map(a => [projId, a.originalname, a.filename, a.mimetype])]
-                    );
-                }
+                if (listaSetores.length > 0) await query("INSERT INTO projetos_setores (projeto_id, setor_id) VALUES ?", [listaSetores.map(s => [projId, s])]);
+                if (arquivos.length > 0) await query("INSERT INTO projetos_arquivos (projeto_id, nome_original, nome_salvo, tipo) VALUES ?", [arquivos.map(a => [projId, a.originalname, a.filename, a.mimetype])]);
+                
+                if (listaPends.length > 0) await query(`UPDATE pendencias SET projeto_id = ? WHERE id IN (${listaPends.map(() => '?').join(',')}) AND empresa_id = ?`, [projId, ...listaPends, empresaId]);
+                if (listaEvts.length > 0) await query(`UPDATE eventos SET projeto_id = ? WHERE id IN (${listaEvts.map(() => '?').join(',')}) AND empresa_id = ?`, [projId, ...listaEvts, empresaId]);
 
                 db.commit((e) => {
                     if (e) return db.rollback(() => res.status(500).json({ sucesso: false }));
                     res.json({ sucesso: true, mensagem: "Projeto criado!" });
                 });
             } catch (error) {
+                console.error(error);
                 db.rollback(() => res.status(500).json({ sucesso: false, mensagem: "Erro ao criar." }));
             }
         });
@@ -2003,8 +1907,7 @@ app.get("/acompanhamentos/:id/detalhes", verificarLogin, (req, res) => {
     const empresaId = req.session.usuario.empresa_id;
 
     db.query("SELECT * FROM projetos WHERE id = ? AND empresa_id = ?", [id, empresaId], (erro, resultados) => {
-        if (erro || resultados.length === 0) return res.status(404).json({ sucesso: false, mensagem: "Projeto não encontrado." });
-        
+        if (erro || resultados.length === 0) return res.status(404).json({ sucesso: false });
         const projeto = resultados[0];
         
         db.query("SELECT setor_id FROM projetos_setores WHERE projeto_id = ?", [id], (erroS, setores) => {
@@ -2012,7 +1915,14 @@ app.get("/acompanhamentos/:id/detalhes", verificarLogin, (req, res) => {
             
             db.query("SELECT id, nome_original, nome_salvo FROM projetos_arquivos WHERE projeto_id = ?", [id], (erroA, arquivos) => {
                 projeto.arquivos = arquivos || [];
-                res.json({ sucesso: true, projeto });
+                
+                db.query("SELECT id, titulo FROM pendencias WHERE projeto_id = ?", [id], (erroP, pendencias) => {
+                    projeto.pendencias = pendencias || [];
+                    db.query("SELECT id, titulo FROM eventos WHERE projeto_id = ?", [id], (erroE, eventos) => {
+                        projeto.eventos = eventos || [];
+                        res.json({ sucesso: true, projeto });
+                    });
+                });
             });
         });
     });
@@ -2021,17 +1931,19 @@ app.get("/acompanhamentos/:id/detalhes", verificarLogin, (req, res) => {
 // Editar Projeto
 app.put("/acompanhamentos/:id", verificarLogin, (req, res) => {
     upload.array("arquivos", 5)(req, res, async (err) => {
-        if (err) return res.status(400).json({ sucesso: false, mensagem: "Erro no upload." });
+        if (err) return res.status(400).json({ sucesso: false });
 
         const projId = Number(req.params.id);
         const empresaId = req.session.usuario.empresa_id;
-        const { titulo, descricao, setores, arquivosParaExcluir } = req.body;
+        const { titulo, descricao, setores, arquivosParaExcluir, pendencias, eventos } = req.body;
         const novosArquivos = req.files || [];
 
-        if (!titulo) return res.status(400).json({ sucesso: false, mensagem: "Título obrigatório." });
+        if (!titulo) return res.status(400).json({ sucesso: false });
 
         let listaSetores = setores ? (Array.isArray(setores) ? setores : [setores]).map(Number) : [];
         let listaExcluir = arquivosParaExcluir ? JSON.parse(arquivosParaExcluir) : [];
+        let listaPends = pendencias ? (Array.isArray(pendencias) ? pendencias : [pendencias]).map(Number) : [];
+        let listaEvts = eventos ? (Array.isArray(eventos) ? eventos : [eventos]).map(Number) : [];
 
         const query = (sql, p = []) => new Promise((resolve, reject) => db.query(sql, p, (e, r) => e ? reject(e) : resolve(r)));
 
@@ -2039,18 +1951,20 @@ app.put("/acompanhamentos/:id", verificarLogin, (req, res) => {
             if (erroT) return res.status(500).json({ sucesso: false });
             try {
                 await query("UPDATE projetos SET titulo = ?, descricao = ? WHERE id = ? AND empresa_id = ?", [titulo.trim(), descricao || "", projId, empresaId]);
-                
                 await query("DELETE FROM projetos_setores WHERE projeto_id = ?", [projId]);
-                if (listaSetores.length > 0) {
-                    await query("INSERT INTO projetos_setores (projeto_id, setor_id) VALUES ?", [listaSetores.map(s => [projId, s])]);
-                }
+                if (listaSetores.length > 0) await query("INSERT INTO projetos_setores (projeto_id, setor_id) VALUES ?", [listaSetores.map(s => [projId, s])]);
 
+                // Atualiza vínculos de pendências e eventos
+                await query("UPDATE pendencias SET projeto_id = NULL WHERE projeto_id = ?", [projId]);
+                await query("UPDATE eventos SET projeto_id = NULL WHERE projeto_id = ?", [projId]);
+                if (listaPends.length > 0) await query(`UPDATE pendencias SET projeto_id = ? WHERE id IN (${listaPends.map(() => '?').join(',')})`, [projId, ...listaPends]);
+                if (listaEvts.length > 0) await query(`UPDATE eventos SET projeto_id = ? WHERE id IN (${listaEvts.map(() => '?').join(',')})`, [projId, ...listaEvts]);
+
+                // Arquivos
                 if (listaExcluir.length > 0) {
                     const placeholders = listaExcluir.map(() => '?').join(',');
                     const arquivosAntigos = await query(`SELECT nome_salvo FROM projetos_arquivos WHERE id IN (${placeholders}) AND projeto_id = ?`, [...listaExcluir, projId]);
-                    
                     await query(`DELETE FROM projetos_arquivos WHERE id IN (${placeholders}) AND projeto_id = ?`, [...listaExcluir, projId]);
-                    
                     arquivosAntigos.forEach(arq => {
                         const caminho = path.join(__dirname, "public/uploads/projetos", arq.nome_salvo);
                         if (fs.existsSync(caminho)) fs.unlinkSync(caminho);
@@ -2058,9 +1972,7 @@ app.put("/acompanhamentos/:id", verificarLogin, (req, res) => {
                 }
 
                 if (novosArquivos.length > 0) {
-                    await query("INSERT INTO projetos_arquivos (projeto_id, nome_original, nome_salvo, tipo) VALUES ?", 
-                        [novosArquivos.map(a => [projId, a.originalname, a.filename, a.mimetype])]
-                    );
+                    await query("INSERT INTO projetos_arquivos (projeto_id, nome_original, nome_salvo, tipo) VALUES ?", [novosArquivos.map(a => [projId, a.originalname, a.filename, a.mimetype])]);
                 }
 
                 db.commit((e) => {
@@ -2153,23 +2065,14 @@ app.get("/setor", verificarLogin, (req, res) => {
 });
 
 app.get("/pendencias", verificarLogin, (req, res) => {
-    if (req.session.usuario.perfil === 'administrador') {
-        return res.redirect("/admin");
-    }
+    if (req.session.usuario.perfil === 'administrador') return res.redirect("/admin");
 
     const usuarioId = req.session.usuario.id;
     const empresaId = req.session.usuario.empresa_id;
 
     const sqlUsuario = `
-        SELECT 
-            usuarios.id,
-            usuarios.nome,
-            usuarios.usuario,
-            usuarios.sigla,
-            usuarios.perfil,
-            usuarios.setor_id,
-            empresas.empresa AS empresa,
-            setores.setor AS setor
+        SELECT usuarios.id, usuarios.nome, usuarios.sigla, usuarios.perfil, usuarios.setor_id,
+               empresas.empresa AS empresa, setores.setor AS setor
         FROM usuarios
         LEFT JOIN empresas ON usuarios.empresa_id = empresas.id
         LEFT JOIN setores ON usuarios.setor_id = setores.id
@@ -2177,385 +2080,126 @@ app.get("/pendencias", verificarLogin, (req, res) => {
     `;
 
     db.query(sqlUsuario, [usuarioId], (erro, resultados) => {
-        if (erro) {
-            console.error("Erro ao buscar dados do usuário:", erro);
-            return res.status(500).send("Erro ao carregar pendências.");
-        }
-        if (resultados.length === 0) {
-            return res.redirect("/logout");
-        }
-
+        if (erro || resultados.length === 0) return res.redirect("/logout");
         const dadosUsuario = resultados[0];
 
         const sqlPendencias = `
             SELECT 
-                p.id,
-                p.titulo,
-                p.descricao,
-                p.prazo,
-                p.impacto,
-                p.status,
-                p.criado_em,
-                u.nome  AS autor_nome,
-                u.sigla AS autor_sigla,
-                (
-                    SELECT COUNT(*)
-                    FROM pendencias_bloqueadas pb
-                    INNER JOIN pendencias bl ON pb.pendencia_bloqueada_id = bl.id
-                    WHERE pb.pendencia_id = p.id
-                    AND bl.status = 'pendente'
-                ) AS bloqueadas_count,
-                (
-                    SELECT GROUP_CONCAT(bl.titulo SEPARATOR ', ')
-                    FROM pendencias_bloqueadas pb
-                    INNER JOIN pendencias bl ON pb.pendencia_bloqueada_id = bl.id
-                    WHERE pb.pendencia_id = p.id
-                    AND bl.status = 'pendente'
-                ) AS bloqueadas_titulos,
-                (
-                    SELECT COUNT(*)
-                    FROM pendencias_bloqueadas pbk
-                    INNER JOIN pendencias bloq ON pbk.pendencia_id = bloq.id
-                    WHERE pbk.pendencia_bloqueada_id = p.id
-                    AND bloq.status = 'pendente'
-                ) AS bloqueadores_count,
-                (
-                    SELECT GROUP_CONCAT(bloq.titulo SEPARATOR ', ')
-                    FROM pendencias_bloqueadas pbk
-                    INNER JOIN pendencias bloq ON pbk.pendencia_id = bloq.id
-                    WHERE pbk.pendencia_bloqueada_id = p.id
-                    AND bloq.status = 'pendente'
-                ) AS bloqueadores_titulos
+                p.id, p.titulo, p.descricao, p.prazo, p.impacto, p.status, p.criado_em, p.projeto_id,
+                proj.titulo AS projeto_titulo,
+                u.nome AS autor_nome, u.sigla AS autor_sigla,
+                (SELECT COUNT(*) FROM pendencias_bloqueadas pb INNER JOIN pendencias bl ON pb.pendencia_bloqueada_id = bl.id WHERE pb.pendencia_id = p.id AND bl.status = 'pendente') AS bloqueadas_count,
+                (SELECT GROUP_CONCAT(bl.titulo SEPARATOR ', ') FROM pendencias_bloqueadas pb INNER JOIN pendencias bl ON pb.pendencia_bloqueada_id = bl.id WHERE pb.pendencia_id = p.id AND bl.status = 'pendente') AS bloqueadas_titulos,
+                (SELECT COUNT(*) FROM pendencias_bloqueadas pbk INNER JOIN pendencias bloq ON pbk.pendencia_id = bloq.id WHERE pbk.pendencia_bloqueada_id = p.id AND bloq.status = 'pendente') AS bloqueadores_count,
+                (SELECT GROUP_CONCAT(bloq.titulo SEPARATOR ', ') FROM pendencias_bloqueadas pbk INNER JOIN pendencias bloq ON pbk.pendencia_id = bloq.id WHERE pbk.pendencia_bloqueada_id = p.id AND bloq.status = 'pendente') AS bloqueadores_titulos
             FROM pendencias p
             INNER JOIN usuarios u ON p.usuario_id = u.id
-            WHERE p.empresa_id = ?
-            AND p.status = 'pendente'
+            LEFT JOIN projetos proj ON p.projeto_id = proj.id
+            WHERE p.empresa_id = ? AND p.status = 'pendente'
             AND (
-                ? = 'admin_empresa'
-                OR p.usuario_id = ? 
-                OR NOT EXISTS (
-                    SELECT 1 
-                    FROM pendencias_setores ps
-                    WHERE ps.pendencia_id = p.id
-                )
-                OR EXISTS (
-                    SELECT 1 
-                    FROM pendencias_setores ps 
-                    WHERE ps.pendencia_id = p.id
-                    AND ps.setor_id = ? 
-                )
+                ? = 'admin_empresa' OR p.usuario_id = ? 
+                OR NOT EXISTS (SELECT 1 FROM pendencias_setores ps WHERE ps.pendencia_id = p.id)
+                OR EXISTS (SELECT 1 FROM pendencias_setores ps WHERE ps.pendencia_id = p.id AND ps.setor_id = ?)
             )
-
             ORDER BY p.prazo ASC
         `;
 
         db.query(sqlPendencias, [empresaId, dadosUsuario.perfil, usuarioId, dadosUsuario.setor_id], (erroP, pendencias) => {
-            if (erroP) {
-                console.error("Erro ao buscar pendências:", erroP);
-                return res.status(500).send("Erro ao carregar pendências.");
-            }
+            if (erroP) return res.status(500).send("Erro ao carregar pendências.");
 
-            const lista = pendencias.map(item => ({
-                ...item,
-                ...calcularSemaforo(item)  
-            }));
-
+            const lista = pendencias.map(item => ({ ...item, ...calcularSemaforo(item) }));
             const ordem = { vermelho: 0, amarelo: 1, verde: 2 };
-            lista.sort((a, b) => {
-                const diffCor = ordem[a.cor] - ordem[b.cor];
-                if (diffCor !== 0) return diffCor;
-                return new Date(a.prazo) - new Date(b.prazo);
-            });
+            lista.sort((a, b) => (ordem[a.cor] - ordem[b.cor]) || (new Date(a.prazo) - new Date(b.prazo)));
 
-            const sqlSetores = `
-                SELECT id, setor
-                FROM setores
-                WHERE empresa_id = ?
-                ORDER BY setor ASC
-            `;
+            db.query("SELECT id, setor FROM setores WHERE empresa_id = ? ORDER BY setor ASC", [empresaId], (erroS, setores) => {
+                if (erroS) return res.status(500).send("Erro ao carregar setores.");
 
-            db.query(sqlSetores, [empresaId], (erroS, setores) => {
-                if (erroS) {
-                    console.error("Erro ao buscar setores:", erroS);
-                    return res.status(500).send("Erro ao carregar setores.");
-                }
+                db.query("SELECT id, titulo FROM projetos WHERE empresa_id = ? ORDER BY titulo", [empresaId], (erroProj, projetos) => {
+                    if (erroProj) return res.status(500).send("Erro ao carregar projetos.");
 
-            res.render("pendencias", {
-                usuario: dadosUsuario,
-                pendencias: lista, 
-                setores: setores
+                    res.render("pendencias", { usuario: dadosUsuario, pendencias: lista, setores: setores, projetos: projetos || [] });
+                });
             });
         });
     });
 });
-});
 
 app.post("/pendencias", verificarLogin, (req, res) => {
     if (req.session.usuario.perfil === 'administrador') {
-        return res.status(403).json({
-            sucesso: false,
-            mensagem: "Acesso não autorizado."
-        });
+        return res.status(403).json({ sucesso: false });
     }
 
-    const {
-        titulo,
-        descricao,
-        prazo,
-        impacto,
-        bloqueadas,
-        setores
-    } = req.body;
-
+    const { titulo, descricao, prazo, impacto, bloqueadas, setores, projeto_id } = req.body;
     const usuarioId = req.session.usuario.id;
     const empresaId = req.session.usuario.empresa_id;
     const notaImpacto = Number(impacto);
 
-    // Validação dos dados principais
-    if (
-        typeof titulo !== 'string' || !titulo.trim() ||
-        titulo.trim().length > 150 ||
-        typeof prazo !== 'string' ||
-        !/^\d{4}-\d{2}-\d{2}$/.test(prazo) ||
-        !Number.isFinite(Date.parse(prazo + 'T00:00:00')) ||
-        !Number.isInteger(notaImpacto) ||
-        notaImpacto < 0 || notaImpacto > 10 ||
-        (descricao != null && typeof descricao !== 'string')
-    ) {
-        return res.status(400).json({
-            sucesso: false,
-            mensagem: "Verifique os dados informados."
-        });
+    if (!titulo || !prazo || !Number.isInteger(notaImpacto)) {
+        return res.status(400).json({ sucesso: false });
     }
 
-    // Validação das pendências bloqueadas
-    let listaBloqueadas = [];
+    let listaBloqueadas = bloqueadas ? (Array.isArray(bloqueadas) ? bloqueadas : [bloqueadas]).map(Number) : [];
+    let listaSetores = setores ? (Array.isArray(setores) ? setores : [setores]).map(Number) : [];
+    const projId = projeto_id ? Number(projeto_id) : null;
 
-    if (bloqueadas != null && bloqueadas !== '') {
-        const raw = Array.isArray(bloqueadas)
-            ? bloqueadas
-            : [bloqueadas];
+    const query = (sql, params = []) => new Promise((resolve, reject) => db.query(sql, params, (e, r) => e ? reject(e) : resolve(r)));
 
-        listaBloqueadas = [...new Set(raw.map(Number))];
-
-        for (const id of listaBloqueadas) {
-            if (!Number.isInteger(id) || id <= 0) {
-                return res.status(400).json({
-                    sucesso: false,
-                    mensagem: "IDs de pendências inválidos."
-                });
-            }
-        }
-    }
-
-    // Validação dos setores selecionados
-    let listaSetores = [];
-
-    if (setores != null && setores !== '') {
-        const raw = Array.isArray(setores)
-            ? setores
-            : [setores];
-
-        listaSetores = [...new Set(raw.map(Number))];
-
-        for (const id of listaSetores) {
-            if (!Number.isInteger(id) || id <= 0) {
-                return res.status(400).json({
-                    sucesso: false,
-                    mensagem: "IDs de setores inválidos."
-                });
-            }
-        }
-    }
-
-    const query = (sql, params = []) =>
-        new Promise((resolve, reject) => {
-            db.query(sql, params, (erro, resultado) => {
-                if (erro) return reject(erro);
-                resolve(resultado);
-            });
-        });
-
-    db.beginTransaction(async (erroTransacao) => {
-        if (erroTransacao) {
-            console.error("Erro ao iniciar transação:", erroTransacao);
-
-            return res.status(500).json({
-                sucesso: false,
-                mensagem: "Erro ao cadastrar pendência."
-            });
-        }
+    db.beginTransaction(async (erroT) => {
+        if (erroT) return res.status(500).json({ sucesso: false });
 
         try {
-            // Verifica se as pendências bloqueadas existem
-            if (listaBloqueadas.length > 0) {
-                const placeholders = listaBloqueadas
-                    .map(() => '?')
-                    .join(',');
-
-                const existentes = await query(
-                    `SELECT id FROM pendencias
-                     WHERE id IN (${placeholders})
-                       AND empresa_id = ?
-                       AND status = 'pendente'`,
-                    [...listaBloqueadas, empresaId]
-                );
-
-                if (existentes.length !== listaBloqueadas.length) {
-                    throw Object.assign(
-                        new Error(
-                            "Uma ou mais pendências selecionadas não existem ou já foram resolvidas."
-                        ),
-                        { status: 400 }
-                    );
-                }
-            }
-
-            // Verifica se todos os setores pertencem à empresa
-            if (listaSetores.length > 0) {
-                const placeholders = listaSetores
-                    .map(() => '?')
-                    .join(',');
-
-                const existentes = await query(
-                    `SELECT id FROM setores
-                     WHERE id IN (${placeholders})
-                       AND empresa_id = ?`,
-                    [...listaSetores, empresaId]
-                );
-
-                if (existentes.length !== listaSetores.length) {
-                    throw Object.assign(
-                        new Error(
-                            "Um ou mais setores selecionados são inválidos."
-                        ),
-                        { status: 400 }
-                    );
-                }
-            }
-
-            // Cadastra a pendência
             const resultado = await query(
-                `INSERT INTO pendencias
-                    (empresa_id, usuario_id, titulo, descricao, prazo, impacto)
-                 VALUES (?, ?, ?, ?, ?, ?)`,
-                [
-                    empresaId,
-                    usuarioId,
-                    titulo.trim(),
-                    (descricao || '').trim(),
-                    prazo,
-                    notaImpacto
-                ]
+                `INSERT INTO pendencias (empresa_id, usuario_id, titulo, descricao, prazo, impacto, projeto_id) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+                [empresaId, usuarioId, titulo.trim(), (descricao || '').trim(), prazo, notaImpacto, projId]
             );
+            const novaId = resultado.insertId;
 
-            const novaPendenciaId = resultado.insertId;
-            if (listaBloqueadas.includes(novaPendenciaId)) {
-                throw Object.assign(
-                    new Error("Uma pendência não pode bloquear a si mesma."),
-                    { status: 400 }
-                );
-            }
-            if (listaBloqueadas.length > 0) {
-                const detectarCiclo = async (bloqueadorId) => {
-                    const visitados = new Set();
-                    const fila = [bloqueadorId];
+            if (listaSetores.length > 0) await query(`INSERT INTO pendencias_setores (pendencia_id, setor_id) VALUES ?`, [listaSetores.map(s => [novaId, s])]);
+            if (listaBloqueadas.length > 0) await query(`INSERT INTO pendencias_bloqueadas (pendencia_id, pendencia_bloqueada_id) VALUES ?`, [listaBloqueadas.map(b => [novaId, b])]);
 
-                    while (fila.length > 0) {
-                        const atual = fila.shift();
-                        if (visitados.has(atual)) continue;
-                        visitados.add(atual);
-
-                        if (atual === novaPendenciaId) return true;
-
-                        const filhos = await query(
-                            `SELECT pendencia_bloqueada_id
-                             FROM pendencias_bloqueadas
-                             WHERE pendencia_id = ?`,
-                            [atual]
-                        );
-
-                        for (const f of filhos) fila.push(f.pendencia_bloqueada_id);
-                    }
-
-                    return false;
-                };
-
-                for (const bloqueadorId of listaBloqueadas) {
-                    if (await detectarCiclo(bloqueadorId)) {
-                        throw Object.assign(
-                            new Error("Não é possível criar essa dependência: geraria um ciclo entre pendências."),
-                            { status: 409 }
-                        );
-                    }
-                }
-            }
-
-            // Registra os setores associados
-            if (listaSetores.length > 0) {
-                const valoresSetores = listaSetores.map(setorId => [
-                    novaPendenciaId,
-                    setorId
-                ]);
-
-                await query(
-                    `INSERT INTO pendencias_setores
-                        (pendencia_id, setor_id)
-                     VALUES ?`,
-                    [valoresSetores]
-                );
-            }
-
-            // Registra os bloqueios
-            if (listaBloqueadas.length > 0) {
-                const valoresBloqueadas = listaBloqueadas.map(id => [
-                    novaPendenciaId,
-                    id
-                ]);
-
-                await query(
-                    `INSERT INTO pendencias_bloqueadas
-                        (pendencia_id, pendencia_bloqueada_id)
-                     VALUES ?`,
-                    [valoresBloqueadas]
-                );
-            }
-
-            // Confirma a transação
-            db.commit((erroCommit) => {
-                if (erroCommit) {
-                    return db.rollback(() => {
-                        console.error(
-                            "Erro ao confirmar cadastro:",
-                            erroCommit
-                        );
-
-                        res.status(500).json({
-                            sucesso: false,
-                            mensagem: "Erro ao cadastrar pendência."
-                        });
-                    });
-                }
-
-                res.json({
-                    sucesso: true,
-                    mensagem: "Pendência cadastrada com sucesso!",
-                    id: novaPendenciaId
-                });
+            db.commit((e) => {
+                if (e) return db.rollback(() => res.status(500).json({ sucesso: false }));
+                res.json({ sucesso: true, mensagem: "Pendência cadastrada!" });
             });
-
         } catch (erro) {
-            db.rollback(() => {
-                console.error("Erro ao cadastrar pendência:", erro);
-
-                res.status(erro.status || 500).json({
-                    sucesso: false,
-                    mensagem: erro.status
-                        ? erro.message
-                        : "Erro ao cadastrar pendência."
-                });
-            });
+            db.rollback(() => res.status(500).json({ sucesso: false, mensagem: "Erro ao cadastrar." }));
         }
+    });
+});
+
+app.get("/pendencias/:id/detalhes", verificarLogin, (req, res) => {
+    const id = Number(req.params.id);
+    const empresaId = req.session.usuario.empresa_id;
+
+    db.query("SELECT * FROM pendencias WHERE id = ? AND empresa_id = ?", [id, empresaId], (e, r) => {
+        if (e || r.length === 0) {
+            return res.status(404).json({ sucesso: false, mensagem: "Pendência não encontrada." });
+        }
+        
+        const pendencia = r[0];
+        db.query("SELECT setor_id FROM pendencias_setores WHERE pendencia_id = ?", [pendencia.id], (eS, setores) => {
+            pendencia.setores = setores.map(s => s.setor_id);
+            res.json({ sucesso: true, pendencia });
+        });
+    });
+});
+
+app.put("/pendencias/:id", verificarLogin, (req, res) => {
+    const { titulo, descricao, prazo, impacto, projeto_id } = req.body;
+    const id = req.params.id;
+    const empresaId = req.session.usuario.empresa_id;
+
+    if (!titulo || !prazo || !impacto) {
+        return res.status(400).json({ sucesso: false, mensagem: "Título, prazo e impacto são obrigatórios." });
+    }
+
+    db.query("UPDATE pendencias SET titulo = ?, descricao = ?, prazo = ?, impacto = ?, projeto_id = ? WHERE id = ? AND empresa_id = ?", 
+        [titulo, descricao, prazo, impacto, projeto_id || null, id, empresaId], (e) => {
+        if (e) {
+            console.error("Erro ao editar pendência:", e);
+            return res.status(500).json({ sucesso: false, mensagem: "Erro interno ao atualizar." });
+        }
+        res.json({ sucesso: true, mensagem: "Pendência atualizada!" });
     });
 });
 
@@ -2631,6 +2275,26 @@ app.patch("/pendencias/:id/resolver", verificarLogin, (req, res) => {
                 res.json({ sucesso: true, mensagem: "Pendência resolvida!" });
             });
         });
+    });
+});
+
+app.delete("/pendencias/:id", verificarLogin, (req, res) => {
+    const pendenciaId = Number(req.params.id);
+    const empresaId = req.session.usuario.empresa_id;
+
+    if (!Number.isInteger(pendenciaId) || pendenciaId <= 0) {
+        return res.status(400).json({ sucesso: false, mensagem: "ID inválido." });
+    }
+
+    db.query("DELETE FROM pendencias WHERE id = ? AND empresa_id = ?", [pendenciaId, empresaId], (erro, resultado) => {
+        if (erro) {
+            console.error("Erro ao excluir pendência:", erro);
+            return res.status(500).json({ sucesso: false, mensagem: "Erro ao excluir pendência." });
+        }
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({ sucesso: false, mensagem: "Pendência não encontrada." });
+        }
+        res.json({ sucesso: true, mensagem: "Pendência excluída com sucesso!" });
     });
 });
 

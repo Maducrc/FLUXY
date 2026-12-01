@@ -9,14 +9,12 @@ async function abrirModalEditar(botao) {
 
     document.getElementById('editNomeEmpresa').value = dados.empresa;
     
-    // Preenche Setores
     const listaSetores = document.getElementById('listaSetoresModal');
     listaSetores.innerHTML = dados.setores.length ? '' : '<li class="list-group-item text-muted">Nenhum setor</li>';
     dados.setores.forEach(s => {
         listaSetores.innerHTML += `<li class="list-group-item d-flex justify-content-between align-items-center px-0">${s.setor} <a href="/cadastro-setor" class="btn btn-sm btn-outline-secondary">Ir para Setores</a></li>`;
     });
 
-    // Preenche Funcionários
     const listaFunc = document.getElementById('listaFuncionariosModal');
     listaFunc.innerHTML = dados.usuarios.length ? '' : '<li class="list-group-item text-muted">Nenhum funcionário</li>';
     dados.usuarios.forEach(u => {

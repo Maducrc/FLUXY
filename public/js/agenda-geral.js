@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", async () => {
     const listaAgenda = document.getElementById("listaAgendaGeral");
 

@@ -57,7 +57,7 @@
 
                     <a href="/Inteligencia" class="menu-item">
                         <i class="bi bi-stars"></i>
-                        <span>FLuxy Intelligence</span>
+                        <span>Fluxy Intelligence</span>
                     </a>
 
                 </div>
@@ -112,6 +112,17 @@
                         <label for="impacto" class="form-label">Impacto (0 a 10)</label>
                         <input id="impacto" name="impacto" type="number" min="0" max="10" step="1"
                                value="5" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="projeto_id" class="form-label">Projeto (Opcional)</label>
+                        <select id="projeto_id" name="projeto_id" class="form-select">
+                            <option value="">Nenhum projeto</option>
+                            <% if (typeof projetos !== 'undefined') { %>
+                                <% projetos.forEach(p => { %>
+                                    <option value="<%= p.id %>"><%= p.titulo %></option>
+                                <% }); %>
+                            <% } %>
+                        </select>
                     </div>
 
                     <div class="col-12">
@@ -226,6 +237,13 @@
                                             </p>
                                         <% } %>
 
+                                        <% if (item.projeto_titulo) { %>
+                                            <p class="small mb-1 text-info">
+                                                <strong><i class="bi bi-folder"></i> Projeto:</strong> 
+                                                <%= item.projeto_titulo %>
+                                            </p>
+                                        <% } %>
+
                                         <p class="small mb-3">
                                             <strong>Pontuação:</strong> <%= item.pontuacao.toFixed(2) %>
                                         </p>
@@ -234,6 +252,14 @@
                                             <span class="badge-prioridade <%= item.cor %>">
                                                 <%= item.prioridade %> prioridade
                                             </span>
+
+                                            <button class="btn btn-sm btn-outline-warning" type="button" data-id="<%= item.id %>" onclick="abrirModalEditarPendencia(this)">
+                                                <i class="bi bi-pencil"></i> Editar
+                                            </button>
+
+                                            <button class="btn btn-sm btn-outline-danger" type="button" data-id="<%= item.id %>" onclick="excluirPendencia(this)">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
 
                                             <% if (item.bloqueadores_count > 0) { %>
                                                 <button class="btn btn-sm btn-resolver-bloqueado"
@@ -258,9 +284,57 @@
                 <% } %>
             </section>
 
+            <!-- Modal de Editar Pendência -->
+            <div class="modal fade" id="modalEditarPendencia" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content" style="background-color: #191B1F; color: white; border: 1px solid #00CED1;">
+                        <div class="modal-header border-0">
+                            <h5 class="modal-title">Editar Pendência</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="editPendId">
+                            <div class="mb-3">
+                                <label class="form-label">Título</label>
+                                <input type="text" id="editPendTitulo" class="form-control">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Descrição</label>
+                                <textarea id="editPendDescricao" class="form-control" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Prazo</label>
+                                    <input type="date" id="editPendPrazo" class="form-control">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Impacto (0 a 10)</label>
+                                    <input type="number" id="editPendImpacto" class="form-control" min="0" max="10">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Projeto Vinculado</label>
+                                <select id="editPendProjeto" class="form-select">
+                                    <option value="">Nenhum projeto</option>
+                                    <% if (typeof projetos !== 'undefined') { %>
+                                        <% projetos.forEach(p => { %>
+                                            <option value="<%= p.id %>"><%= p.titulo %></option>
+                                        <% }); %>
+                                    <% } %>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0">
+                            <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button class="btn btn-primary" onclick="salvarEdicaoPendencia()">Salvar Alterações</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </main>
         <!-- Fim Conteúdo Principal -->
-
     </div>
 
     <!-- Modelo de Modal I -->
@@ -282,6 +356,7 @@
     <!-- Modelo de Modal F -->
 
     <!-- JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/js/pendencias.js"></script>
     <script src="/js/logout.js"></script>
 

@@ -61,7 +61,7 @@
 
                     <a href="/Inteligencia" class="menu-item">
                         <i class="bi bi-stars"></i>
-                        <span>FLuxy Intelligence</span>
+                        <span>Fluxy Intelligence</span>
                     </a>
 
                 </div>
@@ -144,6 +144,17 @@
                                 <label>Descrição</label>
                                 <textarea id="eventoDescricao"></textarea>
                         </div>
+                        <div class="projeto-evento mt-3">
+                            <label>Vincular a um Projeto (Opcional)</label>
+                            <select id="eventoProjeto" class="form-select">
+                                <option value="">Nenhum projeto</option>
+                                <% if (typeof projetos !== 'undefined') { %>
+                                    <% projetos.forEach(p => { %>
+                                        <option value="<%= p.id %>"><%= p.titulo %></option>
+                                    <% }); %>
+                                <% } %>
+                            </select>
+                        </div>
 
                         <div class="setores-evento mt-3">
 
@@ -201,6 +212,11 @@
                     </p>
 
                     <p id="vizDescricao" class="text-muted bg-light p-2 rounded"></p>
+                    
+                    <p id="vizProjetoContainer" style="display: none;">
+                        <strong><i class="bi bi-folder"></i> Projeto:</strong>
+                        <span id="vizProjeto"></span>
+                    </p>
 
                     <p class="mb-0">
                         <strong>Status:</strong>
