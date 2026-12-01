@@ -1589,7 +1589,10 @@ app.get("/eventos", verificarLogin, (req, res) => {
     let sql = `
         SELECT e.id, e.titulo AS title, REPLACE(e.data_inicio, ' ', 'T') AS start, REPLACE(e.data_fim, ' ', 'T') AS end,
         e.descricao, e.usuario_id, e.concluido, e.projeto_id, p.titulo AS projeto_titulo,
-        (SELECT GROUP_CONCAT(setor_id) FROM eventos_setores WHERE evento_id = e.id) AS setores_ids
+        (SELECT GROUP_CONCAT(s.setor SEPARATOR ', ') 
+         FROM eventos_setores es 
+         JOIN setores s ON es.setor_id = s.id 
+         WHERE es.evento_id = e.id) AS setores_nomes
         FROM eventos e
         LEFT JOIN projetos p ON e.projeto_id = p.id
         WHERE e.empresa_id = ?
@@ -1608,9 +1611,8 @@ app.get("/eventos", verificarLogin, (req, res) => {
             id: evento.id, title: evento.title, start: evento.start, end: evento.end,
             extendedProps: {
                 descricao: evento.descricao, usuario_id: evento.usuario_id, concluido: Boolean(evento.concluido),
-                setores: evento.setores_ids ? evento.setores_ids.split(',') : [],
-                projeto_id: evento.projeto_id,
-                projeto_titulo: evento.projeto_titulo
+                projeto_id: evento.projeto_id, projeto_titulo: evento.projeto_titulo,
+                setores_nomes: evento.setores_nomes || 'Todos os setores'
             }
         }));
         res.json(eventosFormatados);

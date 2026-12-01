@@ -162,12 +162,12 @@
                         
                             <div class="d-flex flex-column gap-2" style="max-height: 150px; overflow-y: auto;">
                                 <% setores.forEach(function(setor) { %>
-                                    <div class="form-check">
-                                        <input class="form-check-input setor-checkbox" type="checkbox" value="<%= setor.id %>" id="setor_<%= setor.id %>">
-                                        <label class="form-check-label" for="setor_<%= setor.id %>">
-                                                <%= setor.setor %>
-                                        </label>        
-                                    </div>
+                                    <% if (!usuario.setor_id || usuario.setor_id != setor.id) { %>
+                                        <div class="form-check">
+                                            <input class="form-check-input setor-checkbox" type="checkbox" value="<%= setor.id %>" id="setor_<%= setor.id %>">
+                                            <label class="form-check-label" for="setor_<%= setor.id %>"><%= setor.setor %></label>        
+                                        </div>
+                                    <% } %>
                                 <% }); %>
                             </div>
 
@@ -216,6 +216,11 @@
                     <p id="vizProjetoContainer" style="display: none;">
                         <strong><i class="bi bi-folder"></i> Projeto:</strong>
                         <span id="vizProjeto"></span>
+                    </p>
+
+                    <p>
+                        <strong><i class="bi bi-people"></i> Visível para:</strong>
+                        <span id="vizSetores"></span>
                     </p>
 
                     <p class="mb-0">

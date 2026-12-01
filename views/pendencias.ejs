@@ -141,14 +141,12 @@
                         <% } else { %>
                             <div class="setores-lista">
                                 <% setores.forEach(setor => { %>
-                                    <label class="setor-item">
-                                        <input
-                                            type="checkbox"
-                                            name="setores"
-                                            value="<%= setor.id %>"
-                                        >
-                                        <span><%= setor.setor %></span>
-                                    </label>
+                                    <% if (!usuario.setor_id || usuario.setor_id != setor.id) { %>
+                                        <label class="setor-item">
+                                            <input type="checkbox" name="setores" value="<%= setor.id %>">
+                                            <span><%= setor.setor %></span>
+                                        </label>
+                                    <% } %>
                                 <% }) %>
                             </div>
                         <% } %>

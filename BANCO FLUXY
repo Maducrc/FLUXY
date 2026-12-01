@@ -129,6 +129,14 @@ CREATE TABLE pendencias_setores (
     FOREIGN KEY (setor_id) REFERENCES setores(id) ON DELETE CASCADE
 );
 
+CREATE TABLE preferencias_usuario (
+    usuario_id INT NOT NULL PRIMARY KEY,
+    notificacao_publicacoes BOOLEAN DEFAULT TRUE,
+    notificacao_eventos BOOLEAN DEFAULT TRUE,
+    notificacao_pendencias BOOLEAN DEFAULT TRUE,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+);
+
 CREATE TABLE incidentes (
     id INT AUTO_INCREMENT PRIMARY KEY,
 

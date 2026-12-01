@@ -75,7 +75,9 @@
         <!-- Fim SideBar-->
 
         <!-- Início Conteúdo Principal -->
-        <main class="conteudo" id="paginaAcompanhamentos" data-setores='<%- JSON.stringify(setores || []) %>' style="margin-right: 0;">
+        <main class="conteudo" id="paginaAcompanhamentos" 
+        data-setores='<%- JSON.stringify(setores || []) %>' 
+        data-setor-usuario="<%= usuario.setor_id || '' %>"  style="margin-right: 0;">
             
             <header class="topo">
                 <div>
@@ -99,12 +101,13 @@
                     <div class="mb-3">
                         <label class="form-label text-white">Setores Participantes</label>
                         <div class="d-flex flex-wrap gap-3">
-                            <% (setores || []).forEach(setor => { %>
-                                <div class="form-check text-white">
-                                    <input class="form-check-input" type="checkbox" name="setores" value="<%= setor.id %>" 
-                                        id="setor_<%= setor.id %>" <%= (usuario && usuario.setor_id == setor.id) ? 'checked' : '' %>>
-                                    <label class="form-check-label" for="setor_<%= setor.id %>"><%= setor.setor %></label>
-                                </div>
+                            <% setores.forEach(function(setor) { %>
+                                <% if (!usuario.setor_id || usuario.setor_id != setor.id) { %>
+                                    <div class="form-check">
+                                        <input class="form-check-input setor-checkbox" type="checkbox" value="<%= setor.id %>" id="setor_<%= setor.id %>">
+                                        <label class="form-check-label" for="setor_<%= setor.id %>"><%= setor.setor %></label>        
+                                    </div>
+                                <% } %>
                             <% }); %>
                         </div>
                     </div>

@@ -95,8 +95,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const projetoVinculado = info.event.extendedProps.projeto_titulo;
             const vizProjetoContainer = document.getElementById("vizProjetoContainer");
             const vizProjeto = document.getElementById("vizProjeto");
+            document.getElementById('vizSetores').innerText = evento.extendedProps.setores_nomes || 'Todos os setores';
 
-            // Mostra ou esconde o projeto no modal de visualização
             if (projetoVinculado) {
                 vizProjetoContainer.style.display = "block";
                 vizProjeto.textContent = projetoVinculado;
@@ -125,7 +125,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
             atualizarStatus(evento.extendedProps.concluido);
 
-            // --- MARCAR COMO CONCLUÍDO ---
             btnConcluir.onclick = async () => {
                 const novoStatus = !evento.extendedProps.concluido;
                 try {
@@ -150,7 +149,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             };
 
-            // --- EXCLUIR EVENTO ---
             document.getElementById('btnExcluirEvento').onclick = async () => {
                 const confirmou = await confirmarAcaoCalendario(
                     "Excluir evento?",
@@ -178,7 +176,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             };
 
-            // --- EDITAR EVENTO ---
             document.getElementById('btnEditarEvento').onclick = () => {
                 eventoEditandoId = evento.id;
 
@@ -189,10 +186,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('eventoDataFim').value = evento.end ? evento.end.toISOString().slice(0, 16) : '';
                 document.getElementById('eventoDescricao').value = evento.extendedProps.descricao || '';
 
-                // ADICIONADO: Puxa o projeto vinculado para o select
                 document.getElementById('eventoProjeto').value = evento.extendedProps.projeto_id || "";
 
-                // Marca os setores
                 document.querySelectorAll('.setor-checkbox').forEach(caixa => {
                     caixa.checked = evento.extendedProps.setores && evento.extendedProps.setores.includes(caixa.value);
                 });
@@ -220,14 +215,12 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('eventoProjeto').value = "";
     });
 
-    // --- SALVAR (CRIAR OU EDITAR) EVENTO ---
     document.getElementById('botaoSalvarEvento').addEventListener('click', async () => {
         const titulo = document.getElementById('eventoTitulo').value.trim();
         const data_inicio = document.getElementById('eventoDataInicio').value;
         const data_fim = document.getElementById('eventoDataFim').value;
         const descricao = document.getElementById('eventoDescricao').value;
-        
-        // ADICIONADO: Pega o valor do projeto selecionado
+
         const projeto_id = document.getElementById('eventoProjeto').value;
 
         const checkboxesMarcados = document.querySelectorAll('.setor-checkbox:checked');
@@ -248,7 +241,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 })
                 .join(", ");
 
-            // ADICIONADO: Pega o nome do projeto para mostrar na confirmação
             const projetoTexto = document.getElementById('eventoProjeto').selectedOptions[0]?.text || "Nenhum";
 
             const mensagemEdicao =
@@ -258,7 +250,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 `Fim: ${data_fim.replace("T", " ")}\n\n` +
                 `Descrição: ${descricao || "Sem descrição"}\n\n` +
                 `Setores: ${setoresTexto || "Nenhum setor selecionado"}\n\n` +
-                `Projeto: ${projetoTexto}`; // <-- Mostra na confirmação
+                `Projeto: ${projetoTexto}`;
 
             const confirmou = await confirmarAcaoCalendario(
                 "Confirmar edição?",
@@ -283,7 +275,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     data_fim,
                     descricao,
                     setores: setoresSelecionados,
-                    projeto_id: projeto_id // <-- ENVIA O PROJETO PARA O BACKEND
+                    projeto_id: projeto_id
                 })
             });
 

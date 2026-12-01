@@ -218,18 +218,17 @@
                                         <span class="prazo-pendencia">
                                             <i class="bi bi-calendar-event"></i>
 
-                                            <%= pendencia.prazo
-                                                ? String(pendencia.prazo).slice(0, 10).split('-').reverse().join('/')
-                                                : 'Sem prazo' %>
+                                            <%= pendencia.prazo ? new Date(pendencia.prazo).toLocaleDateString('pt-BR', 
+                                            { timeZone: 'UTC' }) : 'Sem prazo' %>
                                         </span>
 
                                         <span class="impacto-pendencia
-                                            <%= pendencia.impacto >= 7 ? 'impacto-alto' :
-                                                pendencia.impacto >= 4 ? 'impacto-medio' :
+                                            <%= pendencia.impacto >= 7.5 ? 'impacto-alto' :
+                                                pendencia.impacto >= 4.5 ? 'impacto-medio' :
                                                 'impacto-baixo' %>">
 
-                                            <%= pendencia.impacto >= 7 ? 'Alto impacto' :
-                                                pendencia.impacto >= 4 ? 'Médio impacto' :
+                                            <%= pendencia.impacto >= 7.5 ? 'Alto impacto' :
+                                                pendencia.impacto >= 4.5 ? 'Médio impacto' :
                                                 'Baixo impacto' %>
 
                                         </span>

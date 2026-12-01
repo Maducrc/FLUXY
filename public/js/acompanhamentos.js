@@ -1,12 +1,14 @@
 const pagina = document.getElementById("paginaAcompanhamentos");
 const setoresGlobais = JSON.parse(pagina.dataset.setores || "[]");
+const usuarioSetorId = pagina.dataset.setorUsuario ? 
+Number(pagina.dataset.setorUsuario) : null;
+
 const formProjeto = document.getElementById("formProjeto");
 const btnCriarProjeto = document.getElementById("btnCriarProjeto");
 const pesquisaProjeto = document.getElementById("pesquisaProjeto");
 const filtroStatus = document.getElementById("filtroStatus");
 const listaProjetos = document.getElementById("listaProjetos");
 
-// cria projeto
 formProjeto.addEventListener("submit", async (e) => {
     e.preventDefault();
     btnCriarProjeto.disabled = true;
@@ -117,14 +119,17 @@ async function abrirModalEditar(botao) {
 
         const containerSetores = document.getElementById("editSetoresContainer");
         containerSetores.innerHTML = "";
+        
         setoresGlobais.forEach(setor => {
-            const isChecked = dados.projeto.setores.includes(setor.id) ? "checked" : "";
-            containerSetores.innerHTML += `
-                <div class="form-check text-white">
-                    <input class="form-check-input setor-edit" type="checkbox" value="${setor.id}" id="editSetor_${setor.id}" ${isChecked}>
-                    <label class="form-check-label" for="editSetor_${setor.id}">${setor.setor}</label>
-                </div>
-            `;
+            if (usuarioSetorId === null || setor.id !== usuarioSetorId) { 
+                const isChecked = dados.projeto.setores.includes(setor.id) ? "checked" : "";
+                containerSetores.innerHTML += `
+                    <div class="form-check text-white">
+                        <input class="form-check-input setor-edit" type="checkbox" value="${setor.id}" id="editSetor_${setor.id}" ${isChecked}>
+                        <label class="form-check-label" for="editSetor_${setor.id}">${setor.setor}</label>
+                    </div>
+                `;
+            }
         });
 
         const areaVinculados = document.getElementById("areaVinculados");
@@ -136,18 +141,22 @@ async function abrirModalEditar(botao) {
 
         if (dados.projeto.pendencias && dados.projeto.pendencias.length > 0) {
             dados.projeto.pendencias.forEach(p => {
-                listaPend.innerHTML += `<li>- ${p.titulo} (${p.status})</li>`;
+                listaPend.innerHTML += `<li>- ${p.titulo}</li>`;
             });
+        } else {
+            listaPend.innerHTML = `<li class="text-muted">Nenhuma pendência.</li>`;
         }
 
         if (dados.projeto.eventos && dados.projeto.eventos.length > 0) {
             dados.projeto.eventos.forEach(e => {
                 const dataFormatada = new Date(e.data_inicio).toLocaleDateString('pt-BR');
-                listaEvt.innerHTML += `<li>- ${e.titulo} (${dataFormatada})</li>`;
+                listaEvt.innerHTML += `<li>- ${e.titulo}</li>`;
             });
+        } else {
+            listaEvt.innerHTML = `<li class="text-muted">Nenhum evento.</li>`;
         }
 
-        areaVinculados.style.display = "flex"; // Mostra a área
+        areaVinculados.style.display = "flex";
 
         const listaArquivos = document.getElementById("editArquivosList");
         listaArquivos.innerHTML = "";
