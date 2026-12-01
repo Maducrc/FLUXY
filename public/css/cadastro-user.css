@@ -227,3 +227,174 @@ body {
     background-color: #DC2626;
     transform: translateY(-2px);
 }
+
+
+/* =====================================
+   MODAL EDITAR USUÁRIO - FLUXY
+===================================== */
+
+#modalEditarUsuario .modal-dialog {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 820px;
+    min-height: calc(100% - 1rem);
+    margin: 0.5rem auto;
+}
+
+#modalEditarUsuario .modal-content {
+    width: 100%;
+    background: #191B1F;
+    color: #F8FAFC;
+    border: 1px solid rgba(0, 206, 209, 0.3);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+/* CABEÇALHO */
+
+#modalEditarUsuario .modal-header {
+    padding: 24px 30px;
+    background: #1D2025;
+    border-bottom: 1px solid rgba(103, 232, 249, 0.12);
+}
+
+#modalEditarUsuario .modal-title {
+    color: #00CED1;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+}
+
+#modalEditarUsuario .btn-close {
+    filter: invert(1);
+    opacity: 0.6;
+    transition: 0.2s;
+}
+
+#modalEditarUsuario .btn-close:hover {
+    opacity: 1;
+    transform: rotate(90deg);
+}
+
+/* CORPO */
+
+#modalEditarUsuario .modal-body {
+    padding: 28px 30px;
+}
+
+#modalEditarUsuario .modal-body .row {
+    row-gap: 20px;
+}
+
+/* RÓTULOS */
+
+#modalEditarUsuario .form-label {
+    display: block;
+    color: #67E8F9;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+/* CAMPOS */
+
+#modalEditarUsuario .form-control,
+#modalEditarUsuario .form-select {
+    min-height: 46px;
+    padding: 10px 14px;
+    background-color: #F8FAFC;
+    color: #0F172A;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    font-size: 14px;
+    transition: 0.2s ease;
+}
+
+#modalEditarUsuario .form-control:focus,
+#modalEditarUsuario .form-select:focus {
+    border-color: #00CED1;
+    box-shadow: 0 0 0 3px rgba(0, 206, 209, 0.13);
+}
+
+/* RODAPÉ */
+
+#modalEditarUsuario .modal-footer {
+    display: flex;
+    gap: 10px;
+    padding: 18px 30px 26px;
+    border-top: 1px solid rgba(103, 232, 249, 0.12);
+}
+
+/* BOTÕES */
+
+#modalEditarUsuario .modal-footer .btn {
+    min-height: 42px;
+    min-width: 110px;
+    padding: 9px 20px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.25s ease;
+}
+
+/* CANCELAR */
+
+#modalEditarUsuario .btn-secondary {
+    background: rgba(0, 206, 209, 0.08);
+    color: #67E8F9;
+    border: 1px solid rgba(0, 206, 209, 0.35);
+}
+
+#modalEditarUsuario .btn-secondary:hover {
+    background: rgba(0, 206, 209, 0.18);
+    color: #67E8F9;
+    border-color: #00CED1;
+}
+
+/* SALVAR */
+
+#modalEditarUsuario .btn-primary {
+    background: #00CED1;
+    color: #0F172A;
+    border: 1px solid #00CED1;
+}
+
+#modalEditarUsuario .btn-primary:hover {
+    background: #67E8F9;
+    border-color: #67E8F9;
+    color: #0F172A;
+    transform: translateY(-1px);
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 576px) {
+
+    #modalEditarUsuario .modal-dialog {
+        min-height: calc(100% - 1rem);
+        margin: 0.5rem auto;
+    }
+
+    #modalEditarUsuario .modal-header {
+        padding: 20px;
+    }
+
+    #modalEditarUsuario .modal-body {
+        padding: 20px;
+    }
+
+    #modalEditarUsuario .modal-body .row {
+        row-gap: 16px;
+    }
+
+    #modalEditarUsuario .modal-footer {
+        padding: 16px 20px 20px;
+        flex-wrap: wrap;
+    }
+
+    #modalEditarUsuario .modal-footer .btn {
+        flex: 1;
+    }
+}

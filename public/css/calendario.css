@@ -362,6 +362,8 @@
     border-radius: 8px;
     color: var(--cal-texto-secundario);
     transition: 0.2s ease;
+
+    margin-left: 350px;
 }
 
 #novoEvento #fecharModal:hover,
@@ -731,4 +733,3 @@
         left: 0;
     }
 }
-

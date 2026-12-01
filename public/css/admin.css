@@ -336,3 +336,253 @@ body {
         font-size: 13px;
     }
 }
+
+
+/* =====================================
+   MODAL GERENCIAR EMPRESA - FLUXY
+===================================== */
+
+#modalEditarEmpresa .modal-dialog {
+    max-width: 920px;
+}
+
+#modalEditarEmpresa .modal-content {
+    background: #191B1F;
+    color: #F8FAFC;
+    border: 1px solid rgba(0, 206, 209, 0.3);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+/* CABEÇALHO */
+
+#modalEditarEmpresa .modal-header {
+    padding: 24px 30px;
+    background: #1D2025;
+    border-bottom: 1px solid rgba(103, 232, 249, 0.12);
+}
+
+#modalEditarEmpresa .modal-title {
+    color: #00CED1;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+}
+
+#modalEditarEmpresa .btn-close {
+    filter: invert(1);
+    opacity: 0.6;
+    transition: 0.2s;
+}
+
+#modalEditarEmpresa .btn-close:hover {
+    opacity: 1;
+    transform: rotate(90deg);
+}
+
+/* CORPO */
+
+#modalEditarEmpresa .modal-body {
+    padding: 28px 30px 32px;
+}
+
+/* CAMPO EMPRESA */
+
+#modalEditarEmpresa .form-label {
+    color: #67E8F9;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+#modalEditarEmpresa .input-group {
+    gap: 10px;
+}
+
+#modalEditarEmpresa .form-control {
+    min-height: 46px;
+    background: #F8FAFC;
+    color: #0F172A;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px !important;
+    padding: 10px 14px;
+    font-size: 14px;
+}
+
+#modalEditarEmpresa .form-control:focus {
+    border-color: #00CED1;
+    box-shadow: 0 0 0 3px rgba(0, 206, 209, 0.13);
+}
+
+#modalEditarEmpresa .btn-success {
+    min-height: 46px;
+    padding: 0 20px;
+    background: #00CED1;
+    color: #0F172A;
+    border: none;
+    border-radius: 10px !important;
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.25s;
+    white-space: nowrap;
+}
+
+#modalEditarEmpresa .btn-success:hover {
+    background: #67E8F9;
+    transform: translateY(-1px);
+}
+
+/* SEÇÕES */
+
+#modalEditarEmpresa .modal-body > .row {
+    margin-top: 26px;
+}
+
+#modalEditarEmpresa h6 {
+    color: #00CED1;
+    font-size: 15px;
+    font-weight: 700;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(103, 232, 249, 0.2) !important;
+}
+
+/* LISTAS */
+
+#modalEditarEmpresa .list-group {
+    gap: 10px;
+}
+
+#modalEditarEmpresa .list-group-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 66px;
+    padding: 12px 14px !important;
+
+    background: #22262C;
+    color: #F8FAFC;
+
+    border: 1px solid rgba(148, 163, 184, 0.10) !important;
+    border-radius: 11px !important;
+
+    font-size: 13px;
+    transition: 0.2s ease;
+}
+
+#modalEditarEmpresa .list-group-item:hover {
+    background: #282E35;
+    border-color: rgba(0, 206, 209, 0.3) !important;
+    transform: translateY(-1px);
+}
+
+/* FUNCIONÁRIOS */
+
+#modalEditarEmpresa .list-group-item strong {
+    display: block;
+    color: #F8FAFC;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#modalEditarEmpresa .list-group-item small {
+    display: inline-block;
+    margin-top: 5px;
+    color: #94A3B8 !important;
+    font-size: 11px;
+}
+
+/* BOTÕES DE NAVEGAÇÃO */
+
+#modalEditarEmpresa .list-group-item a {
+    flex-shrink: 0;
+    min-width: 116px;
+    padding: 9px 10px;
+
+    background: rgba(0, 206, 209, 0.08);
+    color: #67E8F9;
+
+    border: 1px solid rgba(0, 206, 209, 0.35);
+    border-radius: 8px;
+
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+
+    transition: 0.2s ease;
+}
+
+#modalEditarEmpresa .list-group-item a::after {
+    content: " →";
+}
+
+#modalEditarEmpresa .list-group-item a:hover {
+    background: #00CED1;
+    color: #0F172A;
+    border-color: #00CED1;
+}
+
+/* LISTA VAZIA */
+
+#modalEditarEmpresa .list-group-item.text-muted {
+    justify-content: center;
+    color: #94A3B8 !important;
+    font-size: 12px;
+    background: rgba(148, 163, 184, 0.04);
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 576px) {
+
+    #modalEditarEmpresa .modal-header {
+        padding: 20px;
+    }
+
+    #modalEditarEmpresa .modal-body {
+        padding: 20px;
+    }
+
+    #modalEditarEmpresa .input-group {
+        flex-direction: column;
+    }
+
+    #modalEditarEmpresa .input-group .form-control,
+    #modalEditarEmpresa .input-group .btn {
+        width: 100%;
+    }
+
+    #modalEditarEmpresa .modal-body > .row {
+        row-gap: 24px;
+    }
+
+    #modalEditarEmpresa .list-group-item {
+        padding: 10px !important;
+    }
+
+    #modalEditarEmpresa .list-group-item a {
+        min-width: 100px;
+        font-size: 10px;
+    }
+}
+
+/* CENTRALIZAR MODAL NA TELA */
+
+#modalEditarEmpresa .modal-dialog {
+    display: flex;
+    align-items: center;
+    min-height: calc(100% - 1rem);
+    margin: 0.5rem auto;
+}
+
+@media (min-width: 576px) {
+    #modalEditarEmpresa .modal-dialog {
+        min-height: calc(100% - 3.5rem);
+        margin: 1.75rem auto;
+    }
+}

@@ -41,15 +41,64 @@ async function salvarNomeEmpresa() {
     else { alert("Erro: " + dados.mensagem); }
 }
 
+function confirmarExclusaoEmpresa(nome) {
+    return new Promise((resolve) => {
+        const modal = document.getElementById("modalFluxy");
+        const titulo = document.getElementById("modalFluxyTitulo");
+        const mensagem = document.getElementById("modalFluxyMensagem");
+        const icone = document.getElementById("modalFluxyIcone");
+        const btnCancelar = document.getElementById("modalFluxyCancelar");
+        const btnConfirmar = document.getElementById("modalFluxyConfirmar");
+
+        titulo.textContent = "Excluir empresa?";
+        mensagem.textContent =
+            `Tem certeza que deseja excluir a empresa "${nome}"? ` +
+            "Atenção: todos os setores e usuários vinculados a ela também serão excluídos!";
+
+        icone.innerHTML = '<i class="bi bi-exclamation-triangle"></i>';
+
+        btnCancelar.textContent = "Cancelar";
+        btnConfirmar.textContent = "Excluir empresa";
+
+        btnCancelar.hidden = false;
+        modal.hidden = false;
+
+        btnCancelar.onclick = () => {
+            modal.hidden = true;
+            resolve(false);
+        };
+
+        btnConfirmar.onclick = () => {
+            modal.hidden = true;
+            resolve(true);
+        };
+    });
+}
+
+
 async function excluirEmpresa(botao) {
     const id = botao.dataset.id;
     const nome = botao.dataset.nome;
 
-    if (confirm(`Tem certeza que deseja excluir a empresa "${nome}"?\n\nAtenção: Todos os setores e usuários vinculados a ela também serão excluídos!`)) {
-        const resp = await fetch(`/empresas/${id}`, {method: 'DELETE'});
+    const confirmou = await confirmarExclusaoEmpresa(nome);
+
+    if (!confirmou) return;
+
+    try {
+        const resp = await fetch(`/empresas/${id}`, {
+            method: "DELETE"
+        });
+
         const dados = await resp.json();
-        
-        if (dados.sucesso) { alert("Empresa excluída!"); location.reload(); } 
-        else { alert("Erro: " + dados.mensagem); }
+
+        if (dados.sucesso) {
+            location.reload();
+        } else {
+            console.log("Deu erro")
+        }
+
+    } catch (e) {
+        console.error(e);
+        alert("Erro ao excluir empresa.");
     }
 }

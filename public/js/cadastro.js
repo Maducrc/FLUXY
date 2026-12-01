@@ -71,6 +71,49 @@ campoEmpresa.addEventListener("change", async () => {
     }
 });
 
+function confirmarCadastroUsuario(dadosUsuario) {
+    return new Promise((resolve) => {
+        const modal = document.getElementById("modalFluxy");
+        const titulo = document.getElementById("modalFluxyTitulo");
+        const mensagem = document.getElementById("modalFluxyMensagem");
+        const icone = document.getElementById("modalFluxyIcone");
+        const btnCancelar = document.getElementById("modalFluxyCancelar");
+        const btnConfirmar = document.getElementById("modalFluxyConfirmar");
+
+        const empresaTexto = dadosUsuario.empresa || "Não se aplica";
+        const setorTexto = dadosUsuario.setor || "Não se aplica";
+
+        titulo.textContent = "Confirmar cadastro?";
+
+        mensagem.textContent =
+            `Confira as informações antes de cadastrar:\n\n` +
+            `Nome: ${dadosUsuario.nome}\n\n` +
+            `Usuário: ${dadosUsuario.usuario}\n\n` +
+            `Sigla: ${dadosUsuario.sigla}\n\n` +
+            `Perfil: ${dadosUsuario.perfil}\n\n` +
+            `Empresa: ${empresaTexto}\n\n` +
+            `Setor: ${setorTexto}`;
+
+        icone.innerHTML = '<i class="bi bi-person-check"></i>';
+
+        btnCancelar.textContent = "Voltar e corrigir";
+        btnConfirmar.textContent = "Confirmar cadastro";
+
+        btnCancelar.hidden = false;
+        modal.hidden = false;
+
+        btnCancelar.onclick = () => {
+            modal.hidden = true;
+            resolve(false);
+        };
+
+        btnConfirmar.onclick = () => {
+            modal.hidden = true;
+            resolve(true);
+        };
+    });
+}
+
 formulario.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -83,14 +126,47 @@ formulario.addEventListener("submit", async (event) => {
     const perfil = perfilSelecionado.value;
 
     if (!perfil) return alert("Selecione um perfil.");
-    if (perfil === "funcionario" && (!empresa || !setor)) return alert("Selecione uma empresa e um setor.");
-    if (perfil === "admin_empresa" && !empresa) return alert("Selecione uma empresa.");
+
+    if (perfil === "funcionario" && (!empresa || !setor)) {
+        return alert("Selecione uma empresa e um setor.");
+    }
+
+    if (perfil === "admin_empresa" && !empresa) {
+        return alert("Selecione uma empresa.");
+    }
+
+    const dadosUsuario = {
+        nome,
+        usuario,
+        sigla,
+        perfil: perfilSelecionado.selectedOptions[0].text,
+        empresa: perfil !== "administrador"
+            ? campoEmpresa.selectedOptions[0].text
+            : null,
+        setor: perfil === "funcionario"
+            ? campoSetor.selectedOptions[0].text
+            : null
+    };
+
+    const confirmou = await confirmarCadastroUsuario(dadosUsuario);
+
+    if (!confirmou) return;
 
     try {
         const resposta = await fetch("/cadastro", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ nome, usuario, senha, sigla, empresa, setor, perfil })
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                nome,
+                usuario,
+                senha,
+                sigla,
+                empresa,
+                setor,
+                perfil
+            })
         });
 
         const dados = await resposta.json();
@@ -100,20 +176,8 @@ formulario.addEventListener("submit", async (event) => {
             return;
         }
 
-        const confirmar = window.confirm(
-            `${dados.mensagem}\n\n` +
-            `Nome: ${nome}\n` +
-            `Usuário: ${usuario}\n` +
-            `Empresa: ${campoEmpresa.selectedOptions[0].text}\n` +
-            `Setor: ${campoSetor.selectedOptions[0].text}\n` +
-            `Sigla: ${sigla}\n\n` +
-            `Perfil: ${perfilSelecionado.selectedOptions[0].text}\n\n` +
-            `Confirma as informações e deseja voltar ao painel administrativo?`
-        );
+        window.location.href = "/admin";
 
-        if (confirmar) {
-            window.location.href = "/admin";
-        }
     } catch (erro) {
         console.error("Erro ao cadastrar usuário:", erro);
         alert("Não foi possível comunicar com o servidor.");
@@ -242,7 +306,6 @@ async function salvarUsuario() {
         const dados = await resp.json();
 
         if (dados.sucesso) {
-            alert(dados.mensagem);
             location.reload();
         } else {
             alert("Erro: " + dados.mensagem);
@@ -253,22 +316,61 @@ async function salvarUsuario() {
     }
 }
 
+function confirmarExclusaoUsuario(nome) {
+    return new Promise((resolve) => {
+        const modal = document.getElementById("modalFluxy");
+        const titulo = document.getElementById("modalFluxyTitulo");
+        const mensagem = document.getElementById("modalFluxyMensagem");
+        const icone = document.getElementById("modalFluxyIcone");
+        const btnCancelar = document.getElementById("modalFluxyCancelar");
+        const btnConfirmar = document.getElementById("modalFluxyConfirmar");
+
+        titulo.textContent = "Excluir usuário?";
+        mensagem.textContent =
+            `Tem certeza que deseja excluir "${nome}"? ` +
+            "Atenção: eventos, publicações e pendências vinculados a ele também serão removidos.";
+
+        icone.innerHTML = '<i class="bi bi-exclamation-triangle"></i>';
+
+        btnCancelar.textContent = "Cancelar";
+        btnConfirmar.textContent = "Excluir usuário";
+
+        btnCancelar.hidden = false;
+        modal.hidden = false;
+
+        btnCancelar.onclick = () => {
+            modal.hidden = true;
+            resolve(false);
+        };
+
+        btnConfirmar.onclick = () => {
+            modal.hidden = true;
+            resolve(true);
+        };
+    });
+}
+
 async function excluirUsuario(botao) {
     const id = botao.dataset.id;
     const nome = botao.dataset.nome;
 
-    if (!confirm(`Tem certeza que deseja excluir o usuário "${nome}"?\n\nAtenção: eventos, publicações e pendências vinculados a ele também serão removidos.`)) return;
+    const confirmou = await confirmarExclusaoUsuario(nome);
+
+    if (!confirmou) return;
 
     try {
-        const resp = await fetch(`/usuarios/${id}`, { method: "DELETE" });
+        const resp = await fetch(`/usuarios/${id}`, {
+            method: "DELETE"
+        });
+
         const dados = await resp.json();
 
         if (dados.sucesso) {
-            alert(dados.mensagem);
             location.reload();
         } else {
-            alert("Erro: " + dados.mensagem);
+            console.log("Deu erro");
         }
+
     } catch (e) {
         console.error(e);
         alert("Erro ao excluir usuário.");

@@ -5,6 +5,37 @@ document.addEventListener('DOMContentLoaded', function() {
 
     let eventoEditandoId = null;
 
+    function confirmarAcaoCalendario(tituloTexto, mensagemTexto, iconeHtml, textoConfirmar) {
+    return new Promise((resolve) => {
+        const modal = document.getElementById("modalFluxy");
+        const titulo = document.getElementById("modalFluxyTitulo");
+        const mensagem = document.getElementById("modalFluxyMensagem");
+        const icone = document.getElementById("modalFluxyIcone");
+        const btnCancelar = document.getElementById("modalFluxyCancelar");
+        const btnConfirmar = document.getElementById("modalFluxyConfirmar");
+
+        titulo.textContent = tituloTexto;
+        mensagem.textContent = mensagemTexto;
+        icone.innerHTML = iconeHtml;
+
+        btnCancelar.textContent = "Voltar";
+        btnConfirmar.textContent = textoConfirmar;
+
+        btnCancelar.hidden = false;
+        modal.hidden = false;
+
+        btnCancelar.onclick = () => {
+            modal.hidden = true;
+            resolve(false);
+        };
+
+        btnConfirmar.onclick = () => {
+            modal.hidden = true;
+            resolve(true);
+        };
+    });
+    }
+
     const calendarioVizu = new FullCalendar.Calendar(calendario, {
         initialView: 'dayGridMonth', 
         locale: 'pt-br',             
@@ -124,23 +155,34 @@ document.addEventListener('DOMContentLoaded', function() {
             };
 
             document.getElementById('btnExcluirEvento').onclick = async () => {
-                if (confirm('Tem certeza que deseja excluir este evento?')) {
-                    try {
-                        const resp = await fetch(`/eventos/${evento.id}`, {
-                            method: 'DELETE'
-                        });
 
-                        const dados = await resp.json();
+                const confirmou = await confirmarAcaoCalendario(
+                    "Excluir evento?",
+                    `Tem certeza que deseja excluir o evento "${evento.title}"?\n\nEssa ação não poderá ser desfeita.`,
+                    '<i class="bi bi-exclamation-triangle"></i>',
+                    "Excluir evento"
+                );
 
-                        if (dados.sucesso) {
-                            modalVisualizar.hide();
-                            calendarioVizu.refetchEvents();
-                        } else {
-                            alert(dados.mensagem);
-                        }
-                    } catch (erro) {
-                        alert('Erro ao excluir.');
+                if (!confirmou) return;
+
+                try {
+                    const resp = await fetch(`/eventos/${evento.id}`, {
+                        method: 'DELETE'
+                    });
+
+                    const dados = await resp.json();
+
+                    if (!resp.ok || !dados.sucesso) {
+                        alert(dados.mensagem || "Não foi possível excluir o evento.");
+                        return;
                     }
+
+                    modalVisualizar.hide();
+                    calendarioVizu.refetchEvents();
+
+                } catch (erro) {
+                    console.error("Erro ao excluir evento:", erro);
+                    alert("Erro ao excluir evento.");
                 }
             };
 
@@ -209,6 +251,32 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const editando = eventoEditandoId !== null;
 
+        if (editando) {
+    const setoresTexto = Array.from(checkboxesMarcados)
+        .map(checkbox => {
+            const label = document.querySelector(`label[for="${checkbox.id}"]`);
+            return label ? label.textContent.trim() : checkbox.value;
+        })
+        .join(", ");
+
+    const mensagemEdicao =
+        `Confira as alterações antes de salvar:\n\n` +
+        `Título: ${titulo}\n\n` +
+        `Início: ${data_inicio.replace("T", " ")}\n\n` +
+        `Fim: ${data_fim.replace("T", " ")}\n\n` +
+        `Descrição: ${descricao || "Sem descrição"}\n\n` +
+        `Setores: ${setoresTexto || "Nenhum setor selecionado"}`;
+
+    const confirmou = await confirmarAcaoCalendario(
+        "Confirmar edição?",
+        mensagemEdicao,
+        '<i class="bi bi-calendar-check"></i>',
+        "Salvar alterações"
+    );
+
+    if (!confirmou) return;
+    }
+
         const url = editando
             ? `/eventos/${eventoEditandoId}`
             : '/eventos';
@@ -253,4 +321,36 @@ document.addEventListener('DOMContentLoaded', function() {
             alert("Erro ao conectar com o servidor.");
         }
     });
+
+    document.getElementById('btnExcluirEvento').onclick = async () => {
+
+    const confirmou = await confirmarAcaoCalendario(
+        "Excluir evento?",
+        `Tem certeza que deseja excluir o evento "${evento.title}"?\n\nEssa ação não poderá ser desfeita.`,
+        '<i class="bi bi-exclamation-triangle"></i>',
+        "Excluir evento"
+    );
+
+    if (!confirmou) return;
+
+    try {
+        const resp = await fetch(`/eventos/${evento.id}`, {
+            method: 'DELETE'
+        });
+
+        const dados = await resp.json();
+
+        if (dados.sucesso) {
+            modalVisualizar.hide();
+            calendarioVizu.refetchEvents();
+        } else {
+            alert(dados.mensagem);
+        }
+
+    } catch (erro) {
+        console.error("Erro ao excluir evento:", erro);
+        alert('Erro ao excluir evento.');
+    }
+    };
+
 });
