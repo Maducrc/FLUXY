@@ -1,4 +1,3 @@
-
 const pagina = document.getElementById("paginaAcompanhamentos");
 
 const setoresGlobais = JSON.parse(pagina.dataset.setores || "[]");

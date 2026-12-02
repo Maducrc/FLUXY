@@ -1,6 +1,7 @@
 let empresaEditandoId = null;
 
 async function abrirModalEditar(botao) {
+
     const id = botao.dataset.id; 
     empresaEditandoId = id;
     
@@ -10,21 +11,31 @@ async function abrirModalEditar(botao) {
     document.getElementById('editNomeEmpresa').value = dados.empresa;
     
     const listaSetores = document.getElementById('listaSetoresModal');
-    listaSetores.innerHTML = dados.setores.length ? '' : '<li class="list-group-item text-muted">Nenhum setor</li>';
+    listaSetores.innerHTML = dados.setores.length ? '' : 
+    '<li class="list-group-item text-muted">Nenhum setor</li>';
     dados.setores.forEach(s => {
-        listaSetores.innerHTML += `<li class="list-group-item d-flex justify-content-between align-items-center px-0">${s.setor} <a href="/cadastro-setor" class="btn btn-sm btn-outline-secondary">Ir para Setores</a></li>`;
+        listaSetores.innerHTML += 
+        `<li class="list-group-item d-flex justify-content-between 
+        align-items-center px-0">${s.setor} <a href="/cadastro-setor" 
+        class="btn btn-sm btn-outline-secondary">Ir para Setores</a></li>`;
     });
 
     const listaFunc = document.getElementById('listaFuncionariosModal');
-    listaFunc.innerHTML = dados.usuarios.length ? '' : '<li class="list-group-item text-muted">Nenhum funcionário</li>';
+    listaFunc.innerHTML = dados.usuarios.length ? '' : 
+    '<li class="list-group-item text-muted">Nenhum funcionário</li>';
     dados.usuarios.forEach(u => {
-        listaFunc.innerHTML += `<li class="list-group-item d-flex justify-content-between align-items-center px-0"><div><strong>${u.nome}</strong><br><small class="text-muted">${u.perfil}</small></div><a href="/cadastro" class="btn btn-sm btn-outline-secondary">Ir para Usuários</a></li>`;
+        listaFunc.innerHTML += 
+        `<li class="list-group-item d-flex justify-content-between
+        align-items-center px-0"><div><strong>${u.nome}</strong><br><small 
+        class="text-muted">${u.perfil}</small></div><a href="/cadastro" 
+        class="btn btn-sm btn-outline-secondary">Ir para Usuários</a></li>`;
     });
 
     new bootstrap.Modal(document.getElementById('modalEditarEmpresa')).show();
-}
+};
 
 async function salvarNomeEmpresa() {
+
     const novoNome = document.getElementById('editNomeEmpresa').value;
     if (!novoNome) return alert("O nome não pode ficar vazio.");
 
@@ -33,14 +44,18 @@ async function salvarNomeEmpresa() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ empresa: novoNome })
     });
+
     const dados = await resp.json();
     
     if(dados.sucesso) { alert("Nome atualizado!"); location.reload(); } 
     else { alert("Erro: " + dados.mensagem); }
-}
+
+};
 
 function confirmarExclusaoEmpresa(nome) {
+
     return new Promise((resolve) => {
+
         const modal = document.getElementById("modalFluxy");
         const titulo = document.getElementById("modalFluxyTitulo");
         const mensagem = document.getElementById("modalFluxyMensagem");
@@ -70,11 +85,13 @@ function confirmarExclusaoEmpresa(nome) {
             modal.hidden = true;
             resolve(true);
         };
-    });
-}
 
+    });
+
+};
 
 async function excluirEmpresa(botao) {
+
     const id = botao.dataset.id;
     const nome = botao.dataset.nome;
 
@@ -99,4 +116,5 @@ async function excluirEmpresa(botao) {
         console.error(e);
         alert("Erro ao excluir empresa.");
     }
-}
+    
+};

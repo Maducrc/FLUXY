@@ -349,6 +349,17 @@
     font-size: 12px;
 }
 
+.pendencia-resolvida {
+    opacity: 0.6;
+    filter: grayscale(0.8);
+    background-color: #f1f5f9; 
+}
+
+.pendencia-resolvida h3 {
+    text-decoration: line-through; 
+    color: #64748b;
+}
+
 /* ==========================================
    LISTA DE PRIORIDADES
 ========================================== */

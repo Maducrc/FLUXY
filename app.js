@@ -2101,7 +2101,7 @@ app.get("/pendencias", verificarLogin, (req, res) => {
             FROM pendencias p
             INNER JOIN usuarios u ON p.usuario_id = u.id
             LEFT JOIN projetos proj ON p.projeto_id = proj.id
-            WHERE p.empresa_id = ? AND p.status = 'pendente'
+            WHERE p.empresa_id = ?
             AND (
                 ? = 'admin_empresa' OR p.usuario_id = ? 
                 OR NOT EXISTS (SELECT 1 FROM pendencias_setores ps WHERE ps.pendencia_id = p.id)
@@ -2115,8 +2115,14 @@ app.get("/pendencias", verificarLogin, (req, res) => {
 
             const lista = pendencias.map(item => ({ ...item, ...calcularSemaforo(item) }));
             const ordem = { vermelho: 0, amarelo: 1, verde: 2 };
-            lista.sort((a, b) => (ordem[a.cor] - ordem[b.cor]) || (new Date(a.prazo) - new Date(b.prazo)));
+            lista.sort((a, b) => {
 
+                if (a.status !== b.status) return a.status === 'pendente' ? -1 : 1;
+                
+                const diffCor = ordem[a.cor] - ordem[b.cor];
+                if (diffCor !== 0) return diffCor;
+                return new Date(a.prazo) - new Date(b.prazo);
+            });
             db.query("SELECT id, setor FROM setores WHERE empresa_id = ? ORDER BY setor ASC", [empresaId], (erroS, setores) => {
                 if (erroS) return res.status(500).send("Erro ao carregar setores.");
 
@@ -2321,11 +2327,11 @@ app.get("/indicadores", verificarLogin, (req, res) => {
 app.get("/indicadores/dados", verificarLogin, async (req, res) => {
     const empresaId = req.session.usuario.empresa_id;
     const setorId = req.session.usuario.setor_id;
+    const usuarioId = req.session.usuario.id; 
     const perfil = req.session.usuario.perfil;
 
     const isFuncionario = perfil === 'funcionario';
 
-    // Prepara as variáveis para os filtros
     let condPendencia = "";
     let paramsPendencia = [empresaId];
     let condEvento = "";
@@ -2333,43 +2339,35 @@ app.get("/indicadores/dados", verificarLogin, async (req, res) => {
     let condProjeto = "";
     let paramsProjeto = [empresaId];
 
-    // Se for funcionário, aplica o filtro do setor dele
     if (isFuncionario) {
-        condPendencia = " AND id IN (SELECT pendencia_id FROM pendencias_setores WHERE setor_id = ?)";
-        paramsPendencia.push(setorId);
+        condPendencia = " AND (usuario_id = ? OR id IN (SELECT pendencia_id FROM pendencias_setores WHERE setor_id = ?))";
+        paramsPendencia.push(usuarioId, setorId);
 
-        condEvento = " AND id IN (SELECT evento_id FROM eventos_setores WHERE setor_id = ?)";
-        paramsEvento.push(setorId);
+        condEvento = " AND (usuario_id = ? OR id IN (SELECT evento_id FROM eventos_setores WHERE setor_id = ?))";
+        paramsEvento.push(usuarioId, setorId);
 
-        condProjeto = " AND id IN (SELECT projeto_id FROM projetos_setores WHERE setor_id = ?)";
-        paramsProjeto.push(setorId);
+        condProjeto = " AND (usuario_id = ? OR id IN (SELECT projeto_id FROM projetos_setores WHERE setor_id = ?))";
+        paramsProjeto.push(usuarioId, setorId);
     }
 
     const query = (sql, params = []) => new Promise((resolve, reject) => db.query(sql, params, (e, r) => e ? reject(e) : resolve(r)));
 
     try {
-        // 1. Pendências Abertas vs Resolvidas
         const pendenciasMes = await query(`
-            SELECT 
-                DATE_FORMAT(criado_em, '%Y-%m') AS mes,
-                COUNT(*) AS abertas,
-                SUM(CASE WHEN status = 'resolvida' THEN 1 ELSE 0 END) AS resolvidas
+            SELECT DATE_FORMAT(criado_em, '%Y-%m') AS mes, COUNT(*) AS abertas, SUM(CASE WHEN status = 'resolvida' THEN 1 ELSE 0 END) AS resolvidas
             FROM pendencias WHERE empresa_id = ? ${condPendencia}
             GROUP BY mes ORDER BY mes ASC LIMIT 6
         `, paramsPendencia);
 
-        // 2. MTTR (Tempo Médio de Resolução)
         const mttr = await query(`
             SELECT AVG(DATEDIFF(resolvida_em, criado_em)) AS media_dias 
             FROM pendencias WHERE empresa_id = ? AND status = 'resolvida' ${condPendencia}
         `, paramsPendencia);
 
-        // 3. Eventos (Taxa de Conclusão)
         const eventosStatus = await query(`
             SELECT concluido, COUNT(*) AS total FROM eventos WHERE empresa_id = ? ${condEvento} GROUP BY concluido
         `, paramsEvento);
 
-        // 4. Eventos por Setor
         let sqlEventosSetor = `
             SELECT s.setor, COUNT(es.evento_id) AS total 
             FROM setores s
@@ -2378,7 +2376,6 @@ app.get("/indicadores/dados", verificarLogin, async (req, res) => {
         `;
         let paramsEventosSetor = [empresaId];
         
-        // Se for funcionário, mostra apenas a barra do setor dele
         if (isFuncionario) {
             sqlEventosSetor += ` WHERE s.id = ?`;
             paramsEventosSetor.push(setorId);
@@ -2387,24 +2384,20 @@ app.get("/indicadores/dados", verificarLogin, async (req, res) => {
         sqlEventosSetor += ` GROUP BY s.id HAVING total > 0`;
         const eventosSetor = await query(sqlEventosSetor, paramsEventosSetor);
 
-        // 5. Duração Média dos Eventos
         const eventosDuracao = await query(`
             SELECT AVG(TIMESTAMPDIFF(HOUR, data_inicio, data_fim)) AS media_horas 
             FROM eventos WHERE empresa_id = ? ${condEvento}
         `, paramsEvento);
 
-        // 6. Projetos (Status)
         const projetosStatus = await query(`
             SELECT status, COUNT(*) AS total FROM projetos WHERE empresa_id = ? ${condProjeto} GROUP BY status
         `, paramsProjeto);
 
-        // 7. Projetos (Lead Time Médio)
         const projetosLeadTime = await query(`
             SELECT AVG(DATEDIFF(concluido_em, criado_em)) AS media_dias 
             FROM projetos WHERE empresa_id = ? AND status = 'concluido' ${condProjeto}
         `, paramsProjeto);
 
-        // Monta o JSON final
         res.json({
             sucesso: true,
             pendenciasMes,
