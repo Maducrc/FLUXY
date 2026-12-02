@@ -9,114 +9,142 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <!-- CSS -->
     <link rel="stylesheet" href="/css/inicio.css">
+    <link rel="stylesheet" href="/css/calendario.css">
     <link rel="stylesheet" href="/css/modal.css">
+    <link rel="stylesheet" href="/css/indicadores.css">
 </head>
 <body>
-
     <div class="layout">
-
-        <!-- Inicio SideBar-->
         <aside class="sidebar">
-
             <div class="logo">
                 <img src="/img/logo.png" alt="Fluxy">
             </div>
-
             <nav class="menu">
-
                 <a href="/dashboard" class="menu-item">
                     <i class="bi bi-house-door"></i>
                     <span>Geral</span>
                 </a>
-
                 <a href="/acompanhamentos" class="menu-item">
                     <i class="bi bi-chat-square-text"></i>
                     <span>Acompanhamentos</span>
                 </a>
-
                 <div class="setor">
-
                     <a href="/calendario" class="menu-item">
                         <i class="bi bi-calendar3"></i>
                         <span>Calendário</span>
                     </a>
-
                     <a href="/pendencias" class="menu-item">
                         <i class="bi bi-exclamation-circle"></i>
                         <span>Pendências</span>
                     </a>
-
                     <a href="/indicadores" class="menu-item ativo">
                         <i class="bi bi-graph-up-arrow"></i>
                         <span>Indicadores</span>
                     </a>
-
                     <a href="/Inteligencia" class="menu-item">
                         <i class="bi bi-stars"></i>
                         <span>Fluxy Intelligence</span>
                     </a>
-
                 </div>
-
                 <div class="menu-final">
-
                     <a href="/configuracoes" class="menu-item">
                         <i class="bi bi-gear"></i>
                         <span>Configurações</span>
                     </a>
-
                     <a href="/logout" class="menu-item" id="btnLogout">
                         <i class="bi bi-box-arrow-right"></i>
                         <span>Sair</span>
                     </a>
-
                 </div>
-
             </nav>
-
         </aside>
-        <!-- Fim SideBar-->
 
-        <!-- Início Conteúdo Principal-->
-        <main class="conteudo">
+                <main class="conteudo" style="margin-right: 0;">
+            
+            <!-- CONTAINER QUE LIMITA A LARGURA E CENTRALIZA TUDO -->
+            <div style="width: 100%; max-width: 1150px; margin: 0 auto;">
+                
+                <!-- CABEÇALHO DENTRO DO CONTAINER -->
+                <header class="calendario-header">
+                    <div class="calendario-intro">
+                        <span class="calendario-subtitulo">VISÃO GERAL E MÉTRICAS</span>
+                        <h1>Indicadores ITIL 4</h1>
+                        <p>Visão estratégica e acompanhamento de métricas da sua operação.</p>
+                    </div>
+                </header>
 
-            <header class="topo">
-
-                <div>
-                    <h1>Indicadores</h1>
+                <!-- CARDS RESUMO -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="card-indicador">
+                            <h5>MTTR Médio (Pendências)</h5>
+                            <h2 class="card-valor">
+                                <span id="cardMttr">0</span> 
+                                <span class="card-unidade">dias</span>
+                            </h2>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card-indicador">
+                            <h5>Duração Média de Eventos</h5>
+                            <h2 class="card-valor">
+                                <span id="cardDuracaoEvento">0</span> 
+                                <span class="card-unidade">horas</span>
+                            </h2>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card-indicador">
+                            <h5>Lead Time Médio (Projetos)</h5>
+                            <h2 class="card-valor">
+                                <span id="cardLeadTime">0</span> 
+                                <span class="card-unidade">dias</span>
+                            </h2>
+                        </div>
+                    </div>
                 </div>
 
-            </header>
+                <!-- GRÁFICOS -->
+                <div class="row g-4">
+                    <div class="col-md-8">
+                        <div class="grafico-container">
+                            <h4 class="grafico-titulo">Pendências: Abertas vs Resolvidas</h4>
+                            <canvas id="chartPendencias"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="grafico-container">
+                            <h4 class="grafico-titulo">Eventos: Taxa de Conclusão</h4>
+                            <canvas id="chartEventosStatus"></canvas>
+                        </div>
+                    </div>
 
+                    <div class="col-md-6">
+                        <div class="grafico-container">
+                            <h4 class="grafico-titulo">Distribuição de Eventos por Setor</h4>
+                            <canvas id="chartEventosSetor"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="grafico-container">
+                            <h4 class="grafico-titulo">Status dos Projetos</h4>
+                            <canvas id="chartProjetosStatus"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
         </main>
-        <!-- Fim Conteúdo Principal-->
-
     </div>
 
-    <!-- Modelo de Modal I -->
-    <div class="modal-fluxy-overlay" id="modalFluxy" hidden>
-            <section class="modal-fluxy" role="dialog" aria-modal="true" aria-labelledby="modalFluxyTitulo" aria-describedby="modalFluxyMensagem">
-                <div class="modal-fluxy-icone" id="modalFluxyIcone">
-                    <i class="bi bi-check-circle"></i>
-                </div>
-
-                <h2 id="modalFluxyTitulo">Tudo certo!</h2>
-                <p id="modalFluxyMensagem">A ação foi concluída com sucesso.</p>
-
-                <div class="modal-fluxy-acoes">
-                    <button type="button" id="modalFluxyCancelar" class="modal-fluxy-cancelar" hidden>Cancelar</button>
-                    <button type="button" id="modalFluxyConfirmar" class="modal-fluxy-confirmar">Ok</button>
-                </div>
-            </section>
-    </div>
-    <!-- Modelo de Modal F -->
-
-    <!-- JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/js/indicadores.js"></script>
     <script src="/js/logout.js"></script>
-
 </body>
 </html>

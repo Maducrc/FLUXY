@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', function() {
+    const userIdLogado = Number(document.getElementById('userIdLogado').value);
+    const perfilLogado = document.getElementById('perfilLogado').value;
     const calendario = document.getElementById('calendario');
     const modalNovo = new bootstrap.Modal(document.getElementById('novoEvento'));
     const modalVisualizar = new bootstrap.Modal(document.getElementById('modalVisualizarEvento'));
@@ -93,9 +95,17 @@ document.addEventListener('DOMContentLoaded', function() {
         eventClick: function(info) {
             const evento = info.event;
             const projetoVinculado = info.event.extendedProps.projeto_titulo;
+
             const vizProjetoContainer = document.getElementById("vizProjetoContainer");
             const vizProjeto = document.getElementById("vizProjeto");
             document.getElementById('vizSetores').innerText = evento.extendedProps.setores_nomes || 'Todos os setores';
+
+            const isCriador = evento.extendedProps.usuario_id === userIdLogado;
+            const isAdmin = perfilLogado === 'admin_empresa';
+            const podeGerenciar = isCriador || isAdmin;
+
+            document.getElementById('btnEditarEvento').style.display = podeGerenciar ? 'inline-block' : 'none';
+            document.getElementById('btnExcluirEvento').style.display = podeGerenciar ? 'inline-block' : 'none';
 
             if (projetoVinculado) {
                 vizProjetoContainer.style.display = "block";

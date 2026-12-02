@@ -1992,7 +1992,11 @@ app.put("/acompanhamentos/:id", verificarLogin, (req, res) => {
 // Concluir / Reabrir Projeto
 app.patch("/acompanhamentos/:id/concluir", verificarLogin, (req, res) => {
     const { status } = req.body; 
-    db.query("UPDATE projetos SET status = ? WHERE id = ? AND empresa_id = ?", [status, req.params.id, req.session.usuario.empresa_id], (e) => {
+    const dataConclusao = status === 'concluido' ? 'CURRENT_TIMESTAMP' : 'NULL';
+    
+    const sql = `UPDATE projetos SET status = ?, concluido_em = ${dataConclusao} WHERE id = ? AND empresa_id = ?`;
+    
+    db.query(sql, [status, req.params.id, req.session.usuario.empresa_id], (e) => {
         if (e) return res.status(500).json({ sucesso: false });
         res.json({ sucesso: true });
     });
@@ -2087,7 +2091,7 @@ app.get("/pendencias", verificarLogin, (req, res) => {
 
         const sqlPendencias = `
             SELECT 
-                p.id, p.titulo, p.descricao, p.prazo, p.impacto, p.status, p.criado_em, p.projeto_id,
+                p.id, p.titulo, p.descricao, p.prazo, p.impacto, p.status, p.criado_em, p.projeto_id, p.usuario_id,
                 proj.titulo AS projeto_titulo,
                 u.nome AS autor_nome, u.sigla AS autor_sigla,
                 (SELECT COUNT(*) FROM pendencias_bloqueadas pb INNER JOIN pendencias bl ON pb.pendencia_bloqueada_id = bl.id WHERE pb.pendencia_id = p.id AND bl.status = 'pendente') AS bloqueadas_count,
@@ -2190,18 +2194,32 @@ app.put("/pendencias/:id", verificarLogin, (req, res) => {
     const { titulo, descricao, prazo, impacto, projeto_id } = req.body;
     const id = req.params.id;
     const empresaId = req.session.usuario.empresa_id;
+    const usuarioId = req.session.usuario.id;
+    const perfil = req.session.usuario.perfil;
 
     if (!titulo || !prazo || !impacto) {
         return res.status(400).json({ sucesso: false, mensagem: "Título, prazo e impacto são obrigatórios." });
     }
 
-    db.query("UPDATE pendencias SET titulo = ?, descricao = ?, prazo = ?, impacto = ?, projeto_id = ? WHERE id = ? AND empresa_id = ?", 
-        [titulo, descricao, prazo, impacto, projeto_id || null, id, empresaId], (e) => {
-        if (e) {
-            console.error("Erro ao editar pendência:", e);
-            return res.status(500).json({ sucesso: false, mensagem: "Erro interno ao atualizar." });
+    // Verifica quem é o criador
+    db.query("SELECT usuario_id FROM pendencias WHERE id = ? AND empresa_id = ?", [id, empresaId], (e, r) => {
+        if (e || r.length === 0) {
+            return res.status(404).json({ sucesso: false, mensagem: "Pendência não encontrada." });
         }
-        res.json({ sucesso: true, mensagem: "Pendência atualizada!" });
+
+        // Se não for o criador e não for o admin da empresa, bloqueia
+        if (r[0].usuario_id !== usuarioId && perfil !== 'admin_empresa') {
+            return res.status(403).json({ sucesso: false, mensagem: "Apenas o criador da pendência pode editá-la." });
+        }
+
+        db.query("UPDATE pendencias SET titulo = ?, descricao = ?, prazo = ?, impacto = ?, projeto_id = ? WHERE id = ? AND empresa_id = ?", 
+            [titulo, descricao, prazo, impacto, projeto_id || null, id, empresaId], (erroUpdate) => {
+            if (erroUpdate) {
+                console.error("Erro ao editar pendência:", erroUpdate);
+                return res.status(500).json({ sucesso: false, mensagem: "Erro interno ao atualizar." });
+            }
+            res.json({ sucesso: true, mensagem: "Pendência atualizada!" });
+        });
     });
 });
 
@@ -2213,90 +2231,52 @@ app.patch("/pendencias/:id/resolver", verificarLogin, (req, res) => {
     const pendenciaId = Number(req.params.id);
     const empresaId   = req.session.usuario.empresa_id;
 
-    if (!Number.isInteger(pendenciaId) || pendenciaId <= 0) {
-        return res.status(400).json({ sucesso: false, mensagem: "Pendência inválida." });
-    }
-
-    const sqlVerifica = `
-        SELECT id FROM pendencias
+    const sqlUpdate = `
+        UPDATE pendencias
+        SET status = 'resolvida', resolvida_em = CURRENT_TIMESTAMP
         WHERE id = ? AND empresa_id = ? AND status = 'pendente'
     `;
 
-    db.query(sqlVerifica, [pendenciaId, empresaId], (erro, resultados) => {
-        if (erro) {
-            console.error("Erro ao verificar pendência:", erro);
-            return res.status(500).json({ sucesso: false, mensagem: "Erro ao resolver pendência." });
+    db.query(sqlUpdate, [pendenciaId, empresaId], (erroU, resultadoU) => {
+        if (erroU) {
+            console.error("Erro ao resolver pendência:", erroU);
+            return res.status(500).json({ sucesso: false, mensagem: "Erro ao resolver." });
         }
-
-        if (resultados.length === 0) {
-            return res.status(404).json({
-                sucesso: false,
-                mensagem: "Pendência não encontrada ou já resolvida."
-            });
+        if (resultadoU.affectedRows === 0) {
+            return res.status(404).json({ sucesso: false, mensagem: "Pendência não encontrada." });
         }
-
-        const sqlBloqueadores = `
-            SELECT p.titulo
-            FROM pendencias_bloqueadas pb
-            INNER JOIN pendencias p ON pb.pendencia_id = p.id
-            WHERE pb.pendencia_bloqueada_id = ?
-              AND p.status = 'pendente'
-        `;
-
-        db.query(sqlBloqueadores, [pendenciaId], (erroB, bloqueadores) => {
-            if (erroB) {
-                console.error("Erro ao verificar bloqueadores:", erroB);
-                return res.status(500).json({ sucesso: false, mensagem: "Erro ao resolver pendência." });
-            }
-
-            if (bloqueadores.length > 0) {
-                return res.status(409).json({
-                    sucesso: false,
-                    mensagem: "Não é possível resolver esta pendência ainda. Resolva primeiro:",
-                    bloqueadores: bloqueadores.map(b => b.titulo)
-                });
-            }
-
-            const sqlUpdate = `
-                UPDATE pendencias
-                SET status = 'resolvida'
-                WHERE id = ? AND empresa_id = ? AND status = 'pendente'
-            `;
-
-            db.query(sqlUpdate, [pendenciaId, empresaId], (erroU, resultadoU) => {
-                if (erroU) {
-                    console.error("Erro ao resolver pendência:", erroU);
-                    return res.status(500).json({ sucesso: false, mensagem: "Erro ao resolver pendência." });
-                }
-                if (resultadoU.affectedRows === 0) {
-                    return res.status(404).json({
-                        sucesso: false,
-                        mensagem: "Pendência não encontrada ou já resolvida."
-                    });
-                }
-                res.json({ sucesso: true, mensagem: "Pendência resolvida!" });
-            });
-        });
+        res.json({ sucesso: true, mensagem: "Pendência resolvida!" });
     });
 });
 
 app.delete("/pendencias/:id", verificarLogin, (req, res) => {
     const pendenciaId = Number(req.params.id);
     const empresaId = req.session.usuario.empresa_id;
+    const usuarioId = req.session.usuario.id;
+    const perfil = req.session.usuario.perfil;
 
     if (!Number.isInteger(pendenciaId) || pendenciaId <= 0) {
         return res.status(400).json({ sucesso: false, mensagem: "ID inválido." });
     }
 
-    db.query("DELETE FROM pendencias WHERE id = ? AND empresa_id = ?", [pendenciaId, empresaId], (erro, resultado) => {
-        if (erro) {
-            console.error("Erro ao excluir pendência:", erro);
-            return res.status(500).json({ sucesso: false, mensagem: "Erro ao excluir pendência." });
-        }
-        if (resultado.affectedRows === 0) {
+    // Verifica quem é o criador
+    db.query("SELECT usuario_id FROM pendencias WHERE id = ? AND empresa_id = ?", [pendenciaId, empresaId], (e, r) => {
+        if (e || r.length === 0) {
             return res.status(404).json({ sucesso: false, mensagem: "Pendência não encontrada." });
         }
-        res.json({ sucesso: true, mensagem: "Pendência excluída com sucesso!" });
+
+        // Se não for o criador e não for o admin da empresa, bloqueia
+        if (r[0].usuario_id !== usuarioId && perfil !== 'admin_empresa') {
+            return res.status(403).json({ sucesso: false, mensagem: "Apenas o criador da pendência pode excluí-la." });
+        }
+
+        db.query("DELETE FROM pendencias WHERE id = ? AND empresa_id = ?", [pendenciaId, empresaId], (erro, resultado) => {
+            if (erro) {
+                console.error("Erro ao excluir pendência:", erro);
+                return res.status(500).json({ sucesso: false, mensagem: "Erro ao excluir pendência." });
+            }
+            res.json({ sucesso: true, mensagem: "Pendência excluída com sucesso!" });
+        });
     });
 });
 
@@ -2336,6 +2316,110 @@ app.get("/indicadores", verificarLogin, (req, res) => {
             usuario: resultados[0]
         });
     });
+});
+
+app.get("/indicadores/dados", verificarLogin, async (req, res) => {
+    const empresaId = req.session.usuario.empresa_id;
+    const setorId = req.session.usuario.setor_id;
+    const perfil = req.session.usuario.perfil;
+
+    const isFuncionario = perfil === 'funcionario';
+
+    // Prepara as variáveis para os filtros
+    let condPendencia = "";
+    let paramsPendencia = [empresaId];
+    let condEvento = "";
+    let paramsEvento = [empresaId];
+    let condProjeto = "";
+    let paramsProjeto = [empresaId];
+
+    // Se for funcionário, aplica o filtro do setor dele
+    if (isFuncionario) {
+        condPendencia = " AND id IN (SELECT pendencia_id FROM pendencias_setores WHERE setor_id = ?)";
+        paramsPendencia.push(setorId);
+
+        condEvento = " AND id IN (SELECT evento_id FROM eventos_setores WHERE setor_id = ?)";
+        paramsEvento.push(setorId);
+
+        condProjeto = " AND id IN (SELECT projeto_id FROM projetos_setores WHERE setor_id = ?)";
+        paramsProjeto.push(setorId);
+    }
+
+    const query = (sql, params = []) => new Promise((resolve, reject) => db.query(sql, params, (e, r) => e ? reject(e) : resolve(r)));
+
+    try {
+        // 1. Pendências Abertas vs Resolvidas
+        const pendenciasMes = await query(`
+            SELECT 
+                DATE_FORMAT(criado_em, '%Y-%m') AS mes,
+                COUNT(*) AS abertas,
+                SUM(CASE WHEN status = 'resolvida' THEN 1 ELSE 0 END) AS resolvidas
+            FROM pendencias WHERE empresa_id = ? ${condPendencia}
+            GROUP BY mes ORDER BY mes ASC LIMIT 6
+        `, paramsPendencia);
+
+        // 2. MTTR (Tempo Médio de Resolução)
+        const mttr = await query(`
+            SELECT AVG(DATEDIFF(resolvida_em, criado_em)) AS media_dias 
+            FROM pendencias WHERE empresa_id = ? AND status = 'resolvida' ${condPendencia}
+        `, paramsPendencia);
+
+        // 3. Eventos (Taxa de Conclusão)
+        const eventosStatus = await query(`
+            SELECT concluido, COUNT(*) AS total FROM eventos WHERE empresa_id = ? ${condEvento} GROUP BY concluido
+        `, paramsEvento);
+
+        // 4. Eventos por Setor
+        let sqlEventosSetor = `
+            SELECT s.setor, COUNT(es.evento_id) AS total 
+            FROM setores s
+            LEFT JOIN eventos_setores es ON s.id = es.setor_id
+            LEFT JOIN eventos e ON es.evento_id = e.id AND e.empresa_id = ?
+        `;
+        let paramsEventosSetor = [empresaId];
+        
+        // Se for funcionário, mostra apenas a barra do setor dele
+        if (isFuncionario) {
+            sqlEventosSetor += ` WHERE s.id = ?`;
+            paramsEventosSetor.push(setorId);
+        }
+        
+        sqlEventosSetor += ` GROUP BY s.id HAVING total > 0`;
+        const eventosSetor = await query(sqlEventosSetor, paramsEventosSetor);
+
+        // 5. Duração Média dos Eventos
+        const eventosDuracao = await query(`
+            SELECT AVG(TIMESTAMPDIFF(HOUR, data_inicio, data_fim)) AS media_horas 
+            FROM eventos WHERE empresa_id = ? ${condEvento}
+        `, paramsEvento);
+
+        // 6. Projetos (Status)
+        const projetosStatus = await query(`
+            SELECT status, COUNT(*) AS total FROM projetos WHERE empresa_id = ? ${condProjeto} GROUP BY status
+        `, paramsProjeto);
+
+        // 7. Projetos (Lead Time Médio)
+        const projetosLeadTime = await query(`
+            SELECT AVG(DATEDIFF(concluido_em, criado_em)) AS media_dias 
+            FROM projetos WHERE empresa_id = ? AND status = 'concluido' ${condProjeto}
+        `, paramsProjeto);
+
+        // Monta o JSON final
+        res.json({
+            sucesso: true,
+            pendenciasMes,
+            mttr: mttr[0].media_dias ? Number(mttr[0].media_dias).toFixed(1) : 0,
+            eventosStatus,
+            eventosSetor,
+            eventosDuracao: eventosDuracao[0].media_horas ? Number(eventosDuracao[0].media_horas).toFixed(1) : 0,
+            projetosStatus,
+            projetosLeadTime: projetosLeadTime[0].media_dias ? Number(projetosLeadTime[0].media_dias).toFixed(1) : 0
+        });
+
+    } catch (erro) {
+        console.error("Erro ao carregar indicadores:", erro);
+        res.status(500).json({ sucesso: false, mensagem: "Erro ao buscar dados." });
+    }
 });
 
 app.get("/configuracoes", verificarLogin, (req, res) => {

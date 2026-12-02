@@ -1,0 +1,69 @@
+/* ==========================================
+   FLUXY — CARDS E GRÁFICOS DE INDICADORES
+========================================== */
+
+/* ===== CARDS DE RESUMO  ===== */
+.card-indicador {
+    background: #172337;
+    border: 1px solid rgba(103, 232, 249, 0.16);
+    border-radius: 18px;
+    padding: 25px;
+    height: 100%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    position: relative;
+    overflow: hidden;
+}
+
+.card-indicador::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, #00CED1, transparent);
+}
+
+.card-indicador h5 {
+    color: #67E8F9;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.card-valor {
+    font-size: 2.8rem;
+    margin: 0;
+    font-weight: 800;
+    color: #F8FAFC;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.card-unidade {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #A8B7C9;
+}
+
+/* ===== CONTAINERS DOS GRÁFICOS ===== */
+.grafico-container {
+    background: #172337;
+    border: 1px solid rgba(103, 232, 249, 0.16);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    padding: 25px;
+    height: 100%;
+}
+
+.grafico-titulo {
+    color: #67E8F9;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(103, 232, 249, 0.16);
+}

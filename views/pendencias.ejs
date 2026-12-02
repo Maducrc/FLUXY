@@ -251,28 +251,27 @@
                                                 <%= item.prioridade %> prioridade
                                             </span>
 
-                                            <button class="btn btn-sm btn-outline-warning" type="button" data-id="<%= item.id %>" onclick="abrirModalEditarPendencia(this)">
-                                                <i class="bi bi-pencil"></i> Editar
-                                            </button>
+                                            <div class="d-flex gap-2">
+                                                <% if (item.usuario_id === usuario.id || usuario.perfil === 'admin_empresa') { %>
+                                                    <button class="btn btn-sm btn-outline-warning" type="button" data-id="<%= item.id %>" onclick="abrirModalEditarPendencia(this)">
+                                                        <i class="bi bi-pencil"></i> Editar
+                                                    </button>
 
-                                            <button class="btn btn-sm btn-outline-danger" type="button" data-id="<%= item.id %>" onclick="excluirPendencia(this)">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
+                                                    <button class="btn btn-sm btn-outline-danger" type="button" data-id="<%= item.id %>" onclick="excluirPendencia(this)">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                <% } %>
 
-                                            <% if (item.bloqueadores_count > 0) { %>
-                                                <button class="btn btn-sm btn-resolver-bloqueado"
-                                                        type="button"
-                                                        disabled
-                                                        title="Resolva primeiro: <%= item.bloqueadores_titulos %>">
-                                                    <i class="bi bi-lock"></i> Bloqueada
-                                                </button>
-                                            <% } else { %>
-                                                <button class="btn btn-sm btn-resolver"
-                                                        type="button"
-                                                        data-id="<%= item.id %>">
-                                                    <i class="bi bi-check2-circle"></i> Resolver
-                                                </button>
-                                            <% } %>
+                                                <% if (item.bloqueadores_count > 0) { %>
+                                                    <button class="btn btn-sm btn-resolver-bloqueado" type="button" disabled title="Resolva primeiro: <%= item.bloqueadores_titulos %>">
+                                                        <i class="bi bi-lock"></i> Bloqueada
+                                                    </button>
+                                                <% } else { %>
+                                                    <button class="btn btn-sm btn-resolver" type="button" data-id="<%= item.id %>">
+                                                        <i class="bi bi-check2-circle"></i> Resolver
+                                                    </button>
+                                                <% } %>
+                                            </div>
                                         </div>
                                     </div>
                                 </article>
