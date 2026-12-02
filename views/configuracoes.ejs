@@ -63,6 +63,19 @@
                         <span>Fluxy Intelligence</span>
                     </a>
 
+                    <!-- Adição exclusiva na Sidebar para o Administrador da Empresa -->
+                    <% if (usuario.perfil === 'admin_empresa') { %>
+                        <div class="dropdown-divider my-2"></div>
+                        <a href="/cadastro-setor" class="menu-item">
+                            <i class="bi bi-diagram-3"></i>
+                            <span>Setores</span>
+                        </a>
+                        <a href="/cadastro" class="menu-item">
+                            <i class="bi bi-people"></i>
+                            <span>Usuários</span>
+                        </a>
+                    <% } %>
+
                 </div>
 
                 <div class="menu-final">

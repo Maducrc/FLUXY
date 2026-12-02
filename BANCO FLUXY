@@ -184,16 +184,3 @@ INSERT INTO usuarios
 (nome, usuario, senha, empresa_id, setor_id, sigla, perfil)
 VALUES
 ('Funcionário', 'fun', '$2b$10$8VQtm1ILTS8Xz063FrxdmuyguJ3jw8kuDc85YdTTYc3ZhS.y8QPTC', 1, 1, 'FUN', 'funcionario');
-
-/* nao acho nescessario
-ALTER TABLE incidentes
-ADD COLUMN gemini_interacao_id VARCHAR(255) NULL;
-
-ALTER TABLE incidentes
-ADD COLUMN relatorio_ishikawa LONGTEXT NULL;
-
-ALTER TABLE publicacoes
-ADD COLUMN criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
-
-ALTER TABLE eventos
-ADD COLUMN concluido BOOLEAN NOT NULL DEFAULT FALSE;

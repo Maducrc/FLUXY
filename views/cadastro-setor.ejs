@@ -13,6 +13,7 @@
    
    <!-- CSS -->
    <link rel="stylesheet" href="/css/admin.css">
+   <link rel="stylesheet" href="/css/inicio.css">
    <link rel="stylesheet" href="/css/cadastro-setor.css">
    <link rel="stylesheet" href="/css/modal.css">
 </head>
@@ -22,44 +23,93 @@
 
    <aside class="admin-sidebar">
 
-       <div class="admin-brand">
-           <div class="logo">
-               <img src="/img/logo.png" alt="Fluxy">
-           </div>
-       </div>
-
-       <p class="admin-menu-label">Menu principal</p>
-
-       <nav class="admin-nav">
-
-           <div class="menu-espacamento">
-               <a href="/admin">
-                   <i class="bi bi-speedometer2"></i>
-                   <span> Visão geral</span>
-               </a>
-
-               <a href="/cadastro-empresa">
-                   <i class="bi bi-building"></i>
-                   <span>Empresas</span>
-               </a>
-
-               <a href="/cadastro-setor" class="active">
-                   <i class="bi bi-diagram-3"></i>
-                   <span>Setores</span>
-               </a>
-
-               <a href="/cadastro">
-                   <i class="bi bi-people"></i>
-                   <span>Usuários</span>
-               </a>
-
-               <a href="/logout" id="btnLogout">
-                   <i class="bi bi-box-arrow-right"></i>
-                   <span>Sair</span>
-               </a>
-           </div>
-
-       </nav>
+        <% if (usuario.perfil === 'administrador') { %>
+        <!-- Sidebar do Administrador Geral -->
+        <div class="admin-brand">
+            <div class="logo">
+                <img src="/img/logo.png" alt="Fluxy">
+            </div>
+        </div>
+        <p class="admin-menu-label">Menu principal</p>
+        <nav class="admin-nav">
+            <div class="menu-espacamento">
+                <a href="/admin">
+                    <i class="bi bi-speedometer2"></i>
+                    <span> Visão geral</span>
+                </a>
+                <a href="/cadastro-empresa">
+                    <i class="bi bi-building"></i>
+                    <span>Empresas</span>
+                </a>
+                <a href="/cadastro-setor" class="<%= typeof paginaAtual !== 'undefined' && req?.path === '/cadastro-setor' ? 'active' : '' %>">
+                    <i class="bi bi-diagram-3"></i>
+                    <span>Setores</span>
+                </a>
+                <a href="/cadastro" class="<%= typeof paginaAtual !== 'undefined' && req?.path === '/cadastro' ? 'active' : '' %>">
+                    <i class="bi bi-people"></i>
+                    <span>Usuários</span>
+                </a>
+                <a href="/logout" id="btnLogout">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Sair</span>
+                </a>
+            </div>
+        </nav>
+    <% } else { %>
+        <!-- Sidebar do Administrador da Empresa -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="/img/logo.png" alt="Fluxy">
+            </div>
+            <nav class="menu">
+                <div class="menu-espacamento">
+                    <a href="/dashboard" class="menu-item">
+                        <i class="bi bi-house-door"></i>
+                        <span>Geral</span>
+                    </a>
+                    <a href="/acompanhamentos" class="menu-item">
+                        <i class="bi bi-chat-square-text"></i>
+                        <span>Acompanhamentos</span>
+                    </a>
+                    <a href="/calendario" class="menu-item">
+                        <i class="bi bi-calendar3"></i>
+                        <span>Calendário</span>
+                    </a>
+                    <a href="/pendencias" class="menu-item">
+                        <i class="bi bi-exclamation-circle"></i>
+                        <span>Pendências</span>
+                    </a>
+                    <a href="/indicadores" class="menu-item">
+                        <i class="bi bi-graph-up-arrow"></i>
+                        <span>Indicadores</span>
+                    </a>
+                    <a href="/inteligencia" class="menu-item">
+                        <i class="bi bi-stars"></i>
+                        <span>Fluxy Intelligence</span>
+                    </a>
+                    <!-- Atalhos adicionais para gerenciar empresa -->
+                    <a href="/cadastro-setor" class="menu-item">
+                        <i class="bi bi-diagram-3"></i>
+                        <span>Setores</span>
+                    </a>
+                    <a href="/cadastro" class="menu-item">
+                        <i class="bi bi-people"></i>
+                        <span>Usuários</span>
+                    </a>
+                </div>
+                <div class="menu-final">
+                    <a href="/configuracoes" class="menu-item config" id="btnConfig">
+                        <i class="bi bi-gear"></i>
+                        <span>Configurações</span>
+                    </a>
+                    <a href="/logout" class="menu-item sair" id="btnLogout">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Sair</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+    <% } %>
 
    </aside>
 
@@ -76,14 +126,21 @@
            <div class="card p-4 mb-4">
                <form id="formSetor" class="row g-3 align-items-end">
                    <div class="col-md-5">
-                       <label class="form-label">Empresa</label>
-                       <select id="selectEmpresa" class="form-select" required>
-                           <option value="">Selecione...</option>
-                           <% empresas.forEach(emp => { %>
-                               <option value="<%= emp.id %>"><%= emp.empresa %></option>
-                           <% }); %>
-                       </select>
-                   </div>
+                        <label class="form-label">Empresa</label>
+                        <select id="selectEmpresa" class="form-select" required <%= usuario.perfil === 'admin_empresa' ? 'disabled' : '' %>>
+                            <% if (usuario.perfil === 'admin_empresa') { %>
+                                <option value="<%= usuario.empresa_id %>" selected><%= usuario.empresa %></option>
+                            <% } else { %>
+                                <option value="">Selecione...</option>
+                                <% empresas.forEach(emp => { %>
+                                    <option value="<%= emp.id %>"><%= emp.empresa %></option>
+                                <% }); %>
+                            <% } %>
+                        </select>
+                        <% if (usuario.perfil === 'admin_empresa') { %>
+                            <input type="hidden" id="selectEmpresaHidden" value="<%= usuario.empresa_id %>">
+                        <% } %>
+                    </div>
                    <div class="col-md-5">
                        <label class="form-label">Nome do Setor</label>
                        <input type="text" id="inputSetor" class="form-control" required>

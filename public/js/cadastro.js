@@ -1,35 +1,14 @@
 const formulario = document.getElementById("cadastroForm");
 const campoEmpresa = document.getElementById("empresa");
 const campoSetor = document.getElementById("setor");
-
 const perfilSelecionado = document.getElementById("perfil");
 const divEmpresa = document.getElementById("div-empresa");
 const divSetor = document.getElementById("div-setor");
 
-perfilSelecionado.addEventListener("change", () => {
-    if (perfilSelecionado.value === "administrador") {
-        divEmpresa.style.display = "none";
-        divSetor.style.display = "none";
-        campoEmpresa.disabled = true;
-        campoSetor.disabled = true;
-        campoEmpresa.value = "";
-        campoSetor.value = "";
-    } else if (perfilSelecionado.value === "admin_empresa") {
-        divEmpresa.style.display = "block";
-        divSetor.style.display = "none";
-        campoEmpresa.disabled = false;
-        campoSetor.disabled = true;
-        campoSetor.value = "";
-    } else {
-        divEmpresa.style.display = "block";
-        divSetor.style.display = "block";
-        campoEmpresa.disabled = false;
-        campoSetor.disabled = false;
-    }
-});
+// Função centralizada para buscar e preencher os setores de uma empresa
+async function carregarSetoresPorEmpresa(empresaId) {
+    if (!campoSetor) return;
 
-campoEmpresa.addEventListener("change", async () => {
-    const empresaId = campoEmpresa.value;
     campoSetor.innerHTML = "";
 
     if (!empresaId) {
@@ -61,7 +40,8 @@ campoEmpresa.addEventListener("change", async () => {
             campoSetor.add(new Option(setor.setor, setor.id));
         });
 
-        if (perfilSelecionado.value === "funcionario") {
+        // Libera o campo de setor se o perfil for funcionário
+        if (perfilSelecionado && perfilSelecionado.value === "funcionario") {
             campoSetor.disabled = false;
         }
     } catch (erro) {
@@ -69,7 +49,51 @@ campoEmpresa.addEventListener("change", async () => {
         campoSetor.innerHTML = "";
         campoSetor.add(new Option("Erro ao carregar setores", ""));
     }
+}
+
+// Dispara automaticamente ao carregar a página (ideal para o Admin da Empresa)
+document.addEventListener("DOMContentLoaded", async () => {
+    if (campoEmpresa && campoEmpresa.disabled && campoEmpresa.value) {
+        await carregarSetoresPorEmpresa(campoEmpresa.value);
+    }
 });
+
+// Controle de exibição ao trocar o perfil (usado pelo Admin Geral)
+if (perfilSelecionado) {
+    perfilSelecionado.addEventListener("change", () => {
+        if (perfilSelecionado.value === "administrador") {
+            divEmpresa.style.display = "none";
+            divSetor.style.display = "none";
+            campoEmpresa.disabled = true;
+            campoSetor.disabled = true;
+            campoEmpresa.value = "";
+            campoSetor.value = "";
+        } else if (perfilSelecionado.value === "admin_empresa") {
+            divEmpresa.style.display = "block";
+            divSetor.style.display = "none";
+            campoEmpresa.disabled = false;
+            campoSetor.disabled = true;
+            campoSetor.value = "";
+        } else {
+            divEmpresa.style.display = "block";
+            divSetor.style.display = "block";
+            // Só libera o campo de empresa se não estiver travado para admin_empresa
+            if (!document.getElementById("empresaHidden")) {
+                campoEmpresa.disabled = false;
+            }
+            if (campoEmpresa.value) {
+                campoSetor.disabled = false;
+            }
+        }
+    });
+}
+
+// Dispara ao trocar manualmente a empresa (usado pelo Admin Geral)
+if (campoEmpresa) {
+    campoEmpresa.addEventListener("change", async () => {
+        await carregarSetoresPorEmpresa(campoEmpresa.value);
+    });
+}
 
 function confirmarCadastroUsuario(dadosUsuario) {
     return new Promise((resolve) => {
@@ -114,75 +138,81 @@ function confirmarCadastroUsuario(dadosUsuario) {
     });
 }
 
-formulario.addEventListener("submit", async (event) => {
-    event.preventDefault();
+if (formulario) {
+    formulario.addEventListener("submit", async (event) => {
+        event.preventDefault();
 
-    const nome = document.getElementById("nome").value.trim();
-    const usuario = document.getElementById("usuario").value.trim();
-    const senha = document.getElementById("senha").value;
-    const empresa = campoEmpresa.value;
-    const setor = campoSetor.value;
-    const sigla = document.getElementById("sigla").value.trim();
-    const perfil = perfilSelecionado.value;
+        const nome = document.getElementById("nome").value.trim();
+        const usuario = document.getElementById("usuario").value.trim();
+        const senha = document.getElementById("senha").value;
+        const empresaHidden = document.getElementById("empresaHidden");
+        const empresa = empresaHidden ? empresaHidden.value : campoEmpresa.value;
+        const setor = campoSetor.value;
+        const sigla = document.getElementById("sigla").value.trim();
+        const perfil = perfilSelecionado.value;
 
-    if (!perfil) return alert("Selecione um perfil.");
+        if (!perfil) return alert("Selecione um perfil.");
 
-    if (perfil === "funcionario" && (!empresa || !setor)) {
-        return alert("Selecione uma empresa e um setor.");
-    }
-
-    if (perfil === "admin_empresa" && !empresa) {
-        return alert("Selecione uma empresa.");
-    }
-
-    const dadosUsuario = {
-        nome,
-        usuario,
-        sigla,
-        perfil: perfilSelecionado.selectedOptions[0].text,
-        empresa: perfil !== "administrador"
-            ? campoEmpresa.selectedOptions[0].text
-            : null,
-        setor: perfil === "funcionario"
-            ? campoSetor.selectedOptions[0].text
-            : null
-    };
-
-    const confirmou = await confirmarCadastroUsuario(dadosUsuario);
-
-    if (!confirmou) return;
-
-    try {
-        const resposta = await fetch("/cadastro", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                nome,
-                usuario,
-                senha,
-                sigla,
-                empresa,
-                setor,
-                perfil
-            })
-        });
-
-        const dados = await resposta.json();
-
-        if (!resposta.ok || !dados.sucesso) {
-            alert(`Não foi possível cadastrar o usuário: ${dados.mensagem}`);
-            return;
+        if (perfil === "funcionario" && (!empresa || !setor)) {
+            return alert("Selecione uma empresa e um setor.");
         }
 
-        window.location.href = "/admin";
+        if (perfil === "admin_empresa" && !empresa) {
+            return alert("Selecione uma empresa.");
+        }
 
-    } catch (erro) {
-        console.error("Erro ao cadastrar usuário:", erro);
-        alert("Não foi possível comunicar com o servidor.");
-    }
-});
+        const dadosUsuario = {
+            nome,
+            usuario,
+            sigla,
+            perfil: perfilSelecionado.selectedOptions[0].text,
+            empresa: perfil !== "administrador"
+                ? campoEmpresa.selectedOptions[0].text
+                : null,
+            setor: perfil === "funcionario"
+                ? campoSetor.selectedOptions[0].text
+                : null
+        };
+
+        const confirmou = await confirmarCadastroUsuario(dadosUsuario);
+
+        if (!confirmou) return;
+
+        try {
+            const resposta = await fetch("/cadastro", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    nome,
+                    usuario,
+                    senha,
+                    sigla,
+                    empresa,
+                    setor,
+                    perfil
+                })
+            });
+
+            const dados = await resposta.json();
+
+            if (!resposta.ok || !dados.sucesso) {
+                alert(`Não foi possível cadastrar o usuário: ${dados.mensagem}`);
+                return;
+            }
+
+            // Recarrega a própria página de cadastro para atualizar a tabela
+            window.location.reload();
+
+        } catch (erro) {
+            console.error("Erro ao cadastrar usuário:", erro);
+            alert("Não foi possível comunicar com o servidor.");
+        }
+    });
+}
+
+// --- EDIÇÃO E EXCLUSÃO DE USUÁRIOS ---
 
 const editPerfil = document.getElementById("editUsuarioPerfil");
 const editEmpresa = document.getElementById("editUsuarioEmpresa");
@@ -191,6 +221,7 @@ const editDivEmpresa = document.getElementById("editDivEmpresa");
 const editDivSetor = document.getElementById("editDivSetor");
 
 function atualizarVisibilidadeEdit() {
+    if (!editPerfil) return;
     if (editPerfil.value === "administrador") {
         editDivEmpresa.style.display = "none";
         editDivSetor.style.display = "none";
@@ -209,11 +240,15 @@ function atualizarVisibilidadeEdit() {
     }
 }
 
-editPerfil.addEventListener("change", atualizarVisibilidadeEdit);
+if (editPerfil) {
+    editPerfil.addEventListener("change", atualizarVisibilidadeEdit);
+}
 
-editEmpresa.addEventListener("change", async () => {
-    await carregarSetoresEdit(editEmpresa.value, null);
-});
+if (editEmpresa) {
+    editEmpresa.addEventListener("change", async () => {
+        await carregarSetoresEdit(editEmpresa.value, null);
+    });
+}
 
 async function carregarSetoresEdit(empresaId, setorSelecionadoId) {
     editSetor.innerHTML = '<option value="">Carregando...</option>';
@@ -368,9 +403,8 @@ async function excluirUsuario(botao) {
         if (dados.sucesso) {
             location.reload();
         } else {
-            console.log("Deu erro");
+            alert(dados.mensagem || "Erro ao excluir usuário.");
         }
-
     } catch (e) {
         console.error(e);
         alert("Erro ao excluir usuário.");

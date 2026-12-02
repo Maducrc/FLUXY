@@ -73,6 +73,16 @@ function verificarAdm(req, res, next) {
     next()
 }
 
+function verificarAdminOuAdminEmpresa(req, res, next) {
+    if (!req.session.usuario) {
+        return res.redirect("/");
+    }
+    if (req.session.usuario.perfil !== "administrador" && req.session.usuario.perfil !== "admin_empresa") {
+        return res.status(403).send("Acesso não autorizado.");
+    }
+    next();
+}
+
 app.get("/", (req, res) => {
     res.render("login");
 });
@@ -161,52 +171,77 @@ app.get("/usuario-logado", (req, res) => {
 
 });
 
-app.get("/cadastro", (req, res) => {
+app.get("/cadastro", verificarAdminOuAdminEmpresa, (req, res) => {
+    const usuario = req.session.usuario; 
     const LIMITE = 15;
     const paginaAtual = Math.max(1, parseInt(req.query.page, 10) || 1);
     const busca = (req.query.busca || "").trim();
     const offset = (paginaAtual - 1) * LIMITE;
     const filtro = busca ? `%${busca}%` : null;
 
-    db.query("SELECT id, empresa FROM empresas ORDER BY empresa", (erro, empresas) => {
+    const isEmpresaAdmin = usuario.perfil === "admin_empresa";
+    const empresaIdLogada = usuario.empresa_id;
+
+    const sqlEmpresas = isEmpresaAdmin
+        ? "SELECT id, empresa FROM empresas WHERE id = ?"
+        : "SELECT id, empresa FROM empresas ORDER BY empresa";
+    const paramsEmpresas = isEmpresaAdmin ? [empresaIdLogada] : [];
+
+    db.query(sqlEmpresas, paramsEmpresas, (erro, empresas) => {
         if (erro) {
             console.error("Erro ao buscar empresas:", erro);
             return res.status(500).send("Erro ao carregar empresas.");
         }
 
-        const sqlCount = filtro
-            ? "SELECT COUNT(*) AS total FROM usuarios WHERE nome LIKE ? OR usuario LIKE ? OR sigla LIKE ?"
-            : "SELECT COUNT(*) AS total FROM usuarios";
-        const paramsCount = filtro ? [filtro, filtro, filtro] : [];
+        let sqlCount, paramsCount, sqlLista, paramsLista;
 
-        const sqlLista = `
-            SELECT u.id, u.nome, u.usuario, u.sigla, u.perfil,
-                   e.empresa, s.setor
-            FROM usuarios u
-            LEFT JOIN empresas e ON e.id = u.empresa_id
-            LEFT JOIN setores s ON s.id = u.setor_id
-            ${filtro ? "WHERE u.nome LIKE ? OR u.usuario LIKE ? OR u.sigla LIKE ?" : ""}
-            ORDER BY u.nome ASC
-            LIMIT ? OFFSET ?
-        `;
-        const paramsLista = filtro ? [filtro, filtro, filtro, LIMITE, offset] : [LIMITE, offset];
+        if (isEmpresaAdmin) {
+            sqlCount = filtro
+                ? "SELECT COUNT(*) AS total FROM usuarios WHERE empresa_id = ? AND (nome LIKE ? OR usuario LIKE ? OR sigla LIKE ?)"
+                : "SELECT COUNT(*) AS total FROM usuarios WHERE empresa_id = ?";
+            paramsCount = filtro ? [empresaIdLogada, filtro, filtro, filtro] : [empresaIdLogada];
+
+            sqlLista = `
+                SELECT u.id, u.nome, u.usuario, u.sigla, u.perfil,
+                       e.empresa, s.setor
+                FROM usuarios u
+                LEFT JOIN empresas e ON e.id = u.empresa_id
+                LEFT JOIN setores s ON s.id = u.setor_id
+                WHERE u.empresa_id = ? ${filtro ? "AND (u.nome LIKE ? OR u.usuario LIKE ? OR u.sigla LIKE ?)" : ""}
+                ORDER BY u.nome ASC
+                LIMIT ? OFFSET ?
+            `;
+            paramsLista = filtro ? [empresaIdLogada, filtro, filtro, filtro, LIMITE, offset] : [empresaIdLogada, LIMITE, offset];
+        } else {
+            sqlCount = filtro
+                ? "SELECT COUNT(*) AS total FROM usuarios WHERE nome LIKE ? OR usuario LIKE ? OR sigla LIKE ?"
+                : "SELECT COUNT(*) AS total FROM usuarios";
+            paramsCount = filtro ? [filtro, filtro, filtro] : [];
+
+            sqlLista = `
+                SELECT u.id, u.nome, u.usuario, u.sigla, u.perfil,
+                       e.empresa, s.setor
+                FROM usuarios u
+                LEFT JOIN empresas e ON e.id = u.empresa_id
+                LEFT JOIN setores s ON s.id = u.setor_id
+                ${filtro ? "WHERE u.nome LIKE ? OR u.usuario LIKE ? OR u.sigla LIKE ?" : ""}
+                ORDER BY u.nome ASC
+                LIMIT ? OFFSET ?
+            `;
+            paramsLista = filtro ? [filtro, filtro, filtro, LIMITE, offset] : [LIMITE, offset];
+        }
 
         db.query(sqlCount, paramsCount, (erroCount, resCount) => {
-            if (erroCount) {
-                console.error("Erro ao contar usuários:", erroCount);
-                return res.status(500).send("Erro ao carregar usuários.");
-            }
+            if (erroCount) return res.status(500).send("Erro ao carregar usuários.");
 
             const total = resCount[0].total;
             const totalPaginas = Math.max(1, Math.ceil(total / LIMITE));
 
             db.query(sqlLista, paramsLista, (erroLista, usuarios) => {
-                if (erroLista) {
-                    console.error("Erro ao listar usuários:", erroLista);
-                    return res.status(500).send("Erro ao carregar usuários.");
-                }
+                if (erroLista) return res.status(500).send("Erro ao carregar usuários.");
 
                 res.render("cadastro", {
+                    usuario,
                     empresas,
                     usuarios,
                     paginaAtual,
@@ -219,25 +254,14 @@ app.get("/cadastro", (req, res) => {
     });
 });
 
-app.post("/cadastro", async (req, res) =>{
+app.post("/cadastro", verificarAdminOuAdminEmpresa, async (req, res) =>{
+    const usuarioLogado = req.session.usuario;
+    let { nome, usuario, senha, empresa, setor, sigla, perfil } = req.body;
 
-    const {
-        nome, 
-        usuario,
-        senha, 
-        empresa, 
-        setor,
-        sigla,
-        perfil
-    } = req.body;
-
-    console.log("DADOS RECEBIDOS NO CADASTRO:");
-    console.log("Nome:", nome);
-    console.log("Usuário:", usuario);
-    console.log("Senha:", senha);
-    console.log("Sigla:", sigla);
-    console.log("Setor:", setor);
-    console.log("Empresa:", empresa);
+    if (usuarioLogado.perfil === "admin_empresa") {
+        empresa = usuarioLogado.empresa_id;
+        perfil = "funcionario";
+    }
 
     if (!nome || !usuario || !senha || !sigla || !perfil) {
         return res.status(400).json({
@@ -246,46 +270,34 @@ app.post("/cadastro", async (req, res) =>{
         });
     }
 
-    const perfisValidos = ["administrador", "admin_empresa", "funcionario"];
+    const perfisValidos = usuarioLogado.perfil === "admin_empresa" 
+        ? ["funcionario"] 
+        : ["administrador", "admin_empresa", "funcionario"];
 
     if (!perfisValidos.includes(perfil)) {
         return res.status(400).json({
-        sucesso: false,
-        mensagem: "Perfil inválido."
+            sucesso: false,
+            mensagem: "Perfil inválido ou não autorizado."
         });
     }
 
     try {
-
         let empresaFinal = null;
         let setorFinal = null;
 
         if (perfil === "admin_empresa") {
             if (!empresa) {
-                return res.status(400).json({ 
-                    sucesso: false, 
-                    mensagem: "Empresa é obrigatória para este perfil." 
-                });
+                return res.status(400).json({ sucesso: false, mensagem: "Empresa é obrigatória." });
             }
             empresaFinal = empresa;
-        } 
-        else if (perfil === "funcionario") {
+        } else if (perfil === "funcionario") {
             if (!empresa || !setor) {
-                return res.status(400).json({ 
-                    sucesso: false, 
-                    mensagem: "Empresa e setor são obrigatórios para este perfil." 
-                });
+                return res.status(400).json({ sucesso: false, mensagem: "Empresa e setor são obrigatórios." });
             }
-
-            const sqlValidarSetor = `
-                SELECT id
-                FROM setores
-                WHERE id = ? AND empresa_id = ?
-            `;
 
             const setoresValidos = await new Promise((resolve, reject) => {
                 db.query(
-                    sqlValidarSetor,
+                    "SELECT id FROM setores WHERE id = ? AND empresa_id = ?",
                     [setor, empresa],
                     (erro, resultados) => {
                         if (erro) return reject(erro);
@@ -304,9 +316,7 @@ app.post("/cadastro", async (req, res) =>{
             setorFinal = setor;
         }
 
-        //Criptografia Hash
         const senhaHash = await bcrypt.hash(senha, 10);
-
         const sql = `
             INSERT INTO usuarios 
             (nome, usuario, senha, empresa_id, setor_id, sigla, perfil)
@@ -316,34 +326,21 @@ app.post("/cadastro", async (req, res) =>{
         db.query(
             sql, 
             [nome, usuario, senhaHash, empresaFinal, setorFinal, sigla, perfil],
-            (erro, resultado) => {
-
+            (erro) => {
                 if(erro) {
-                  console.error("ERRO COMPLETO DO MYSQL:");
-                  console.error(erro);
-
-                  return res.status(500).json({
+                    return res.status(500).json({
                         sucesso: false,
                         mensagem: erro.message
                     });
                 }
-
                 res.json({
                     sucesso: true, 
                     mensagem: "Usuário cadastrado com sucesso!"
                 });
             }
         ); 
-    } 
-
-    catch (erro) {
-
-        console.error("Erro ao criptografar senha:", erro);
-
-        res.status(500).json({
-            sucesso: false,
-            mensagem: "Erro interno do servidor."
-        });
+    } catch (erro) {
+        res.status(500).json({ sucesso: false, mensagem: "Erro interno do servidor." });
     }
 });
 
@@ -938,12 +935,14 @@ app.get("/setores-empresa", (req, res) => {
     });
 });
 
-app.get("/empresas/:id/setores", verificarAdm, (req, res) => {
-
-    console.log("ROTA DE SETORES ACIONADA!");
-    console.log("ID da empresa:", req.params.id);
-    
+app.get("/empresas/:id/setores", verificarAdminOuAdminEmpresa, (req, res) => {
     const empresaId = req.params.id;
+    const usuario = req.session.usuario;
+
+    // Se for admin da empresa, garante que ele só consulte os setores da própria empresa
+    if (usuario.perfil === "admin_empresa" && Number(empresaId) !== Number(usuario.empresa_id)) {
+        return res.status(403).json({ sucesso: false, mensagem: "Acesso não autorizado." });
+    }
 
     const sql = `
         SELECT id, setor
@@ -953,49 +952,73 @@ app.get("/empresas/:id/setores", verificarAdm, (req, res) => {
     `;
 
     db.query(sql, [empresaId], (erro, resultados) => {
-        if(erro) {
+        if (erro) {
             console.error("Erro ao buscar setores:", erro);
-            
-            return res.status(500).json ({
-                sucesso: false,
-                mensagem: "Erro ao buscar setores."
-            });
+            return res.status(500).json({ sucesso: false, mensagem: "Erro ao buscar setores." });
         }
 
-        res.json ({
+        res.json({
             sucesso: true,
             setores: resultados
         });
     });
 });
 
-app.get("/cadastro-setor", verificarAdm, (req, res) => {
+app.get("/cadastro-setor", verificarAdminOuAdminEmpresa, (req, res) => {
+    const usuario = req.session.usuario;
     const LIMITE = 15;
     const paginaAtual = Math.max(1, parseInt(req.query.page, 10) || 1);
     const busca = (req.query.busca || "").trim();
     const offset = (paginaAtual - 1) * LIMITE;
     const filtro = busca ? `%${busca}%` : null;
 
-    db.query("SELECT id, empresa FROM empresas ORDER BY empresa", (erro, empresas) => {
+    const isEmpresaAdmin = usuario.perfil === "admin_empresa";
+    const empresaIdLogada = usuario.empresa_id;
+
+    const sqlEmpresas = isEmpresaAdmin
+        ? "SELECT id, empresa FROM empresas WHERE id = ?"
+        : "SELECT id, empresa FROM empresas ORDER BY empresa";
+    const paramsEmpresas = isEmpresaAdmin ? [empresaIdLogada] : [];
+
+    db.query(sqlEmpresas, paramsEmpresas, (erro, empresas) => {
         if (erro) {
             console.error("Erro ao buscar empresas:", erro);
             return res.status(500).send("Erro ao carregar empresas.");
         }
 
-        const sqlCount = filtro
-            ? "SELECT COUNT(*) AS total FROM setores s INNER JOIN empresas e ON e.id = s.empresa_id WHERE s.setor LIKE ? OR e.empresa LIKE ?"
-            : "SELECT COUNT(*) AS total FROM setores";
-        const paramsCount = filtro ? [filtro, filtro] : [];
+        let sqlCount, paramsCount, sqlLista, paramsLista;
 
-        const sqlLista = `
-            SELECT s.id, s.setor, s.empresa_id, e.empresa
-            FROM setores s
-            INNER JOIN empresas e ON e.id = s.empresa_id
-            ${filtro ? "WHERE s.setor LIKE ? OR e.empresa LIKE ?" : ""}
-            ORDER BY e.empresa ASC, s.setor ASC
-            LIMIT ? OFFSET ?
-        `;
-        const paramsLista = filtro ? [filtro, filtro, LIMITE, offset] : [LIMITE, offset];
+        if (isEmpresaAdmin) {
+            sqlCount = filtro
+                ? "SELECT COUNT(*) AS total FROM setores s INNER JOIN empresas e ON e.id = s.empresa_id WHERE s.empresa_id = ? AND (s.setor LIKE ? OR e.empresa LIKE ?)"
+                : "SELECT COUNT(*) AS total FROM setores WHERE empresa_id = ?";
+            paramsCount = filtro ? [empresaIdLogada, filtro, filtro] : [empresaIdLogada];
+
+            sqlLista = `
+                SELECT s.id, s.setor, s.empresa_id, e.empresa
+                FROM setores s
+                INNER JOIN empresas e ON e.id = s.empresa_id
+                WHERE s.empresa_id = ? ${filtro ? "AND (s.setor LIKE ? OR e.empresa LIKE ?)" : ""}
+                ORDER BY e.empresa ASC, s.setor ASC
+                LIMIT ? OFFSET ?
+            `;
+            paramsLista = filtro ? [empresaIdLogada, filtro, filtro, LIMITE, offset] : [empresaIdLogada, LIMITE, offset];
+        } else {
+            sqlCount = filtro
+                ? "SELECT COUNT(*) AS total FROM setores s INNER JOIN empresas e ON e.id = s.empresa_id WHERE s.setor LIKE ? OR e.empresa LIKE ?"
+                : "SELECT COUNT(*) AS total FROM setores";
+            paramsCount = filtro ? [filtro, filtro] : [];
+
+            sqlLista = `
+                SELECT s.id, s.setor, s.empresa_id, e.empresa
+                FROM setores s
+                INNER JOIN empresas e ON e.id = s.empresa_id
+                ${filtro ? "WHERE s.setor LIKE ? OR e.empresa LIKE ?" : ""}
+                ORDER BY e.empresa ASC, s.setor ASC
+                LIMIT ? OFFSET ?
+            `;
+            paramsLista = filtro ? [filtro, filtro, LIMITE, offset] : [LIMITE, offset];
+        }
 
         db.query(sqlCount, paramsCount, (erroCount, resCount) => {
             if (erroCount) {
@@ -1013,6 +1036,7 @@ app.get("/cadastro-setor", verificarAdm, (req, res) => {
                 }
 
                 res.render("cadastro-setor", {
+                    usuario,
                     empresas,
                     setores,
                     paginaAtual,
@@ -1025,13 +1049,21 @@ app.get("/cadastro-setor", verificarAdm, (req, res) => {
     });
 });
 
-app.post("/cadastro-setor", verificarAdm, (req, res) => {
-    const { empresa_id, setor } = req.body;
-    if (!empresa_id || !setor) return res.status(400).json({ sucesso: false, mensagem: "Preencha todos os campos." });
-    
+app.post("/cadastro-setor", verificarAdminOuAdminEmpresa, (req, res) => {
+    const usuario = req.session.usuario;
+    let { empresa_id, setor } = req.body;
+
+    if (usuario.perfil === "admin_empresa") {
+        empresa_id = usuario.empresa_id;
+    }
+
+    if (!empresa_id || !setor) {
+        return res.status(400).json({ sucesso: false, mensagem: "Preencha todos os campos." });
+    }
+
     db.query("INSERT INTO setores (setor, empresa_id) VALUES (?, ?)", [setor, empresa_id], (erro) => {
         if (erro) return res.status(500).json({ sucesso: false, mensagem: erro.message });
-        res.json({ sucesso: true, mensagem: "Setor cadastrado!" });
+        res.json({ sucesso: true, mensagem: "Setor cadastrado com sucesso!" });
     });
 });
 
