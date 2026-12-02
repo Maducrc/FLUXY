@@ -733,3 +733,27 @@
         left: 0;
     }
 }
+
+/* Seleção de projeto */
+#novoEvento .projeto-evento .form-select {
+    width: 100%;
+    padding: 11px 14px;
+    background-color: var(--cal-card);
+    color: var(--cal-texto);
+    border: 1px solid var(--cal-borda);
+    border-radius: 10px;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+#novoEvento .projeto-evento .form-select:focus {
+    border-color: var(--cal-ciano);
+    box-shadow: 0 0 0 3px rgba(0, 206, 209, 0.12);
+    outline: none;
+}
+
+#novoEvento .projeto-evento .form-select option {
+    background-color: var(--cal-card);
+    color: var(--cal-texto);
+}

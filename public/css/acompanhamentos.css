@@ -1,80 +1,1510 @@
-.card-projeto {
-    background-color: var(--card, #191B1F);
-    padding: 20px;
-    border-radius: 12px;
-    margin-bottom: 15px;
-    border-left: 4px solid var(--ciano, #00CED1);
-    transition: 0.3s;
+
+/* ==========================================================
+   FLUXY — ACOMPANHAMENTOS
+   Corporate Tech Interface
+   ========================================================== */
+
+#paginaAcompanhamentos {
+    --ac-cyan: #00CED1;
+    --ac-light: #67E8F9;
+    --ac-bg: #0B1220;
+    --ac-surface: #111C2B;
+    --ac-surface-2: #162438;
+    --ac-surface-3: #0D1928;
+    --ac-border: rgba(148, 180, 199, 0.13);
+    --ac-border-active: rgba(0, 206, 209, 0.35);
+    --ac-white: #F1F5F9;
+    --ac-text: #C2D0DE;
+    --ac-muted: #8193A7;
+
+    color: var(--ac-white);
+    padding-bottom: 50px;
 }
 
-.card-projeto-header {
+/* ==========================================================
+   CABEÇALHO
+   ========================================================== */
+
+#paginaAcompanhamentos .topo {
+    position: relative;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
+    margin-bottom: 30px;
+    padding: 5px 0 22px;
+    border-bottom: 1px solid var(--ac-border);
+}
+
+#paginaAcompanhamentos .topo::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 75px;
+    height: 2px;
+    background: var(--ac-cyan);
+    border-radius: 5px;
+}
+
+#paginaAcompanhamentos .topo h1 {
+    color: #F8FAFC;
+    font-size: 30px;
+    font-weight: 750;
+    letter-spacing: -1px;
+    margin: 0 0 8px;
+}
+
+#paginaAcompanhamentos .topo p {
+    color: var(--ac-muted);
+    font-size: 13px;
+    margin: 0;
+    letter-spacing: 0.1px;
+}
+
+/* ==========================================================
+   PAINEL DE CRIAÇÃO
+   ========================================================== */
+
+#paginaAcompanhamentos .card-cadastro {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 100% 0%, rgba(0, 206, 209, 0.075), transparent 38%),
+        linear-gradient(145deg, #152438, #101B2A) !important;
+    border: 1px solid var(--ac-border-active);
+    border-radius: 16px !important;
+    padding: 27px !important;
+    margin-bottom: 30px !important;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.17);
+}
+
+#paginaAcompanhamentos .card-cadastro::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--ac-cyan), rgba(103, 232, 249, 0.1) 75%, transparent);
+}
+
+#paginaAcompanhamentos .card-cadastro h2 {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--ac-light) !important;
+    font-size: 18px !important;
+    font-weight: 750;
+    letter-spacing: -0.3px;
+    margin-bottom: 25px !important;
+}
+
+#paginaAcompanhamentos .card-cadastro h2::before {
+    content: "";
+    display: block;
+    width: 4px;
+    height: 21px;
+    background: var(--ac-cyan);
+    border-radius: 5px;
+    box-shadow: 0 0 12px rgba(0, 206, 209, 0.35);
+}
+
+/* Rótulos */
+
+#paginaAcompanhamentos .card-cadastro .form-label {
+    display: block;
+    color: #D5E1EC !important;
+    font-size: 12px;
+    font-weight: 650;
+    margin-bottom: 9px;
+    letter-spacing: 0.1px;
+}
+
+/* Campos de texto */
+
+#paginaAcompanhamentos .card-cadastro .form-control {
+    min-height: 43px;
+    background: #0C1726;
+    color: var(--ac-white);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 9px;
+    padding: 11px 13px;
+    font-size: 13px;
+    box-shadow: none;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+#paginaAcompanhamentos .card-cadastro textarea.form-control {
+    min-height: 100px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+#paginaAcompanhamentos .card-cadastro .form-control::placeholder {
+    color: #61758A;
+}
+
+#paginaAcompanhamentos .card-cadastro .form-control:focus {
+    background: #0D1B2C;
+    color: #FFFFFF;
+    border-color: var(--ac-cyan);
+    box-shadow: 0 0 0 3px rgba(0, 206, 209, 0.09);
+}
+
+#paginaAcompanhamentos .card-cadastro .mb-3 {
+    margin-bottom: 21px !important;
+}
+
+/* Setores participantes */
+
+#paginaAcompanhamentos .card-cadastro .form-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    padding: 8px 11px 8px 30px;
+    background: rgba(7, 17, 30, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-radius: 8px;
+    transition: 0.2s ease;
+}
+
+#paginaAcompanhamentos .card-cadastro .form-check:hover {
+    background: rgba(0, 206, 209, 0.07);
+    border-color: rgba(0, 206, 209, 0.28);
+}
+
+#paginaAcompanhamentos .card-cadastro .form-check-input {
+    background-color: #0B1725;
+    border-color: #52677C;
+    cursor: pointer;
+    margin-top: 0;
+}
+
+#paginaAcompanhamentos .card-cadastro .form-check-input:checked {
+    background-color: var(--ac-cyan);
+    border-color: var(--ac-cyan);
+}
+
+#paginaAcompanhamentos .card-cadastro .form-check-label {
+    color: #B9C9D8;
+    font-size: 11px;
+    font-weight: 550;
+    margin: 0;
+    cursor: pointer;
+}
+
+/* ==========================================================
+   ARQUIVOS — CAMPO DE UPLOAD
+   ========================================================== */
+
+#paginaAcompanhamentos #arquivosProjeto {
+    display: block;
+    width: 100%;
+    height: 58px;
+    min-height: 58px;
+    box-sizing: border-box;
+    padding: 8px 12px;
+
+    background: #0C1726;
+    color: #B9C9D8;
+
+    border: 1px dashed rgba(103, 232, 249, 0.28);
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 40px;
+
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+#paginaAcompanhamentos #arquivosProjeto:hover {
+    background: #0E1C2D;
+    border-color: rgba(0, 206, 209, 0.55);
+}
+
+#paginaAcompanhamentos #arquivosProjeto:focus {
+    outline: none;
+    border-color: var(--ac-cyan);
+    box-shadow: 0 0 0 3px rgba(0, 206, 209, 0.08);
+}
+
+#paginaAcompanhamentos #arquivosProjeto::file-selector-button {
+    height: 40px;
+    box-sizing: border-box;
+
+    padding: 0 17px;
+    margin: 0 13px 0 0;
+
+    background: rgba(0, 206, 209, 0.12);
+    color: var(--ac-light);
+
+    border: 1px solid rgba(0, 206, 209, 0.3);
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+
+    vertical-align: middle;
+    cursor: pointer;
+
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+#paginaAcompanhamentos #arquivosProjeto::file-selector-button:hover {
+    background: rgba(0, 206, 209, 0.22);
+    border-color: var(--ac-cyan);
+}
+
+/* Compatibilidade com navegadores WebKit */
+
+#paginaAcompanhamentos #arquivosProjeto::-webkit-file-upload-button {
+    height: 40px;
+    box-sizing: border-box;
+    padding: 0 17px;
+    margin: 0 13px 0 0;
+
+    background: rgba(0, 206, 209, 0.12);
+    color: var(--ac-light);
+
+    border: 1px solid rgba(0, 206, 209, 0.3);
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+/* ==========================================================
+   PENDÊNCIAS E EVENTOS
+   ========================================================== */
+
+#paginaAcompanhamentos .card-cadastro .row.mb-3 {
+    margin-top: 5px;
+}
+
+#paginaAcompanhamentos .card-cadastro .row.mb-3 .col-md-6 > div {
+    background: #0C1726 !important;
+    border: 1px solid var(--ac-border) !important;
+    border-radius: 10px !important;
+    padding: 12px 14px !important;
+    scrollbar-width: thin;
+    scrollbar-color: #28566A #0C1726;
+}
+
+#paginaAcompanhamentos .card-cadastro .row.mb-3 .form-check {
+    display: flex;
+    width: 100%;
+    padding: 6px 5px 6px 27px;
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+}
+
+#paginaAcompanhamentos .card-cadastro .row.mb-3 .form-check:hover {
+    background: rgba(0, 206, 209, 0.06);
+}
+
+/* Botão de cadastro */
+
+#paginaAcompanhamentos .btn-publicar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 43px;
+    padding: 11px 23px;
+    background: linear-gradient(110deg, #00CED1, #50D8E3);
+    color: #071923;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: 0.2px;
+    box-shadow: 0 5px 16px rgba(0, 206, 209, 0.13);
+    cursor: pointer;
+    transition: 0.22s ease;
+}
+
+#paginaAcompanhamentos .btn-publicar:hover {
+    background: linear-gradient(110deg, #67E8F9, #00CED1);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 206, 209, 0.22);
+}
+
+#paginaAcompanhamentos .btn-publicar:active {
+    transform: translateY(0);
+}
+
+/* ==========================================================
+   PESQUISA E FILTROS
+   ========================================================== */
+
+#paginaAcompanhamentos > .d-flex.gap-2.mb-4 {
+    align-items: center;
+    gap: 12px !important;
+    margin-bottom: 23px !important;
+}
+
+#paginaAcompanhamentos .input-group {
+    min-width: 0;
+}
+
+#paginaAcompanhamentos #pesquisaProjeto {
+    min-height: 44px;
+    background: #111C2B !important;
+    color: #F1F5F9 !important;
+    border: 1px solid var(--ac-border) !important;
+    border-right: none !important;
+    border-radius: 9px 0 0 9px;
+    padding: 10px 14px;
+    font-size: 12px;
+    box-shadow: none;
+}
+
+#paginaAcompanhamentos #pesquisaProjeto::placeholder {
+    color: #75889D;
+}
+
+#paginaAcompanhamentos #pesquisaProjeto:focus {
+    border-color: var(--ac-border-active) !important;
+    box-shadow: 0 0 0 3px rgba(0, 206, 209, 0.07);
+}
+
+#paginaAcompanhamentos .btn-busca {
+    min-width: 95px;
+    background: rgba(0, 206, 209, 0.12);
+    color: var(--ac-light);
+    border: 1px solid rgba(0, 206, 209, 0.22);
+    border-radius: 0 9px 9px 0;
+    font-size: 12px;
+    font-weight: 650;
+    transition: 0.2s ease;
+}
+
+#paginaAcompanhamentos .btn-busca:hover {
+    background: var(--ac-cyan);
+    color: #071923;
+}
+
+#paginaAcompanhamentos #filtroStatus {
+    min-height: 44px;
+    max-width: 210px !important;
+    background-color: #111C2B !important;
+    color: #DCE7F1 !important;
+    border: 1px solid var(--ac-border) !important;
+    border-radius: 9px;
+    padding: 9px 13px;
+    font-size: 12px;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+#paginaAcompanhamentos #filtroStatus:focus {
+    border-color: var(--ac-cyan) !important;
+    box-shadow: 0 0 0 3px rgba(0, 206, 209, 0.08);
+}
+
+#paginaAcompanhamentos #filtroStatus option {
+    background: #111C2B;
+    color: #F1F5F9;
+}
+
+/* ==========================================================
+   LISTA DE PROJETOS
+   ========================================================== */
+
+#paginaAcompanhamentos .lista-projetos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+}
+
+/* Estado vazio */
+
+#paginaAcompanhamentos .lista-projetos > p:only-child {
+    grid-column: 1 / -1;
+    padding: 55px 20px;
+    background: var(--ac-surface);
+    border: 1px dashed rgba(103, 232, 249, 0.2);
+    border-radius: 14px;
+    color: var(--ac-muted) !important;
+    font-size: 13px;
+}
+
+/* ==========================================================
+   CARDS DOS PROJETOS
+   ========================================================== */
+
+#paginaAcompanhamentos .card-projeto {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    padding: 23px;
+
+    background:
+        linear-gradient(145deg, #17283D 0%, #132236 55%, #111C2B 100%);
+
+    border: 1px solid rgba(148, 180, 199, 0.15);
+    border-radius: 15px;
+
+    overflow: hidden;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.16);
+
+    transition:
+        transform 0.22s ease,
+        border-color 0.22s ease,
+        box-shadow 0.22s ease;
+}
+
+/* Detalhe superior */
+
+#paginaAcompanhamentos .card-projeto::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 65px;
+    height: 3px;
+
+    background: linear-gradient(90deg, var(--ac-cyan), var(--ac-light));
+    border-radius: 0 0 5px 0;
+
+    transition: width 0.25s ease;
+}
+
+#paginaAcompanhamentos .card-projeto:hover {
+    transform: translateY(-3px);
+    border-color: rgba(0, 206, 209, 0.35);
+    box-shadow: 0 13px 30px rgba(0, 0, 0, 0.23);
+}
+
+#paginaAcompanhamentos .card-projeto:hover::before {
+    width: 100%;
+}
+
+/* Cabeçalho */
+
+#paginaAcompanhamentos .card-projeto-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-bottom: 15px;
+}
+
+#paginaAcompanhamentos .card-projeto-header h3 {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+
+    color: #F4F8FC;
+    font-size: 17px;
+    font-weight: 750;
+    line-height: 1.4;
+    letter-spacing: -0.35px;
+
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Data */
+
+#paginaAcompanhamentos .card-projeto-header > span {
+    flex-shrink: 0;
+
+    padding: 7px 10px;
+
+    color: #9CB0C4;
+    background: rgba(7, 17, 30, 0.48);
+
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-radius: 7px;
+
+    font-size: 10px;
+    font-weight: 550;
+    white-space: nowrap;
+}
+
+/* Selo de concluído */
+
+#paginaAcompanhamentos .card-projeto-header h3 .badge {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 5px 8px;
+
+    background: rgba(34, 197, 94, 0.13) !important;
+    color: #86EFAC !important;
+
+    border: 1px solid rgba(34, 197, 94, 0.23);
+    border-radius: 5px;
+
+    font-size: 9px !important;
+    font-weight: 750;
+    letter-spacing: 0.3px;
+}
+
+/* Descrição */
+
+#paginaAcompanhamentos .card-projeto .descricao {
+    color: #B8C8D8;
+    font-size: 12px;
+    line-height: 1.75;
+
+    margin: 0 0 17px;
+
+    overflow-wrap: anywhere;
+}
+
+/* Informações */
+
+#paginaAcompanhamentos .card-projeto .info {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+
+    padding: 15px 0;
+    margin-bottom: 15px;
+
+    border-top: 1px solid rgba(148, 163, 184, 0.11);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.11);
+}
+
+#paginaAcompanhamentos .card-projeto .info small {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    color: #A4B6C8;
+    font-size: 11px;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+#paginaAcompanhamentos .card-projeto .info i {
+    flex-shrink: 0;
+
+    color: var(--ac-light);
+    font-size: 13px;
+}
+
+/* Anexos */
+
+#paginaAcompanhamentos .card-projeto .arquivos {
+    padding: 14px 15px;
+    margin: 0 0 15px !important;
+
+    background: rgba(7, 17, 30, 0.48);
+
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-radius: 10px;
+}
+
+#paginaAcompanhamentos .card-projeto .arquivos strong {
+    display: block;
+
+    color: #D6E3EF !important;
+    font-size: 11px !important;
+    font-weight: 750;
+
     margin-bottom: 10px;
 }
 
-.card-projeto-header h3 {
-    color: var(--ciano, #00CED1);
-    font-size: 18px;
+#paginaAcompanhamentos .card-projeto .arquivos ul {
+    list-style: none;
+    padding: 0;
     margin: 0;
 }
 
-.card-projeto-header span {
-    color: #64748B;
-    font-size: 12px;
+#paginaAcompanhamentos .card-projeto .arquivos li + li {
+    margin-top: 9px;
 }
 
-.card-projeto .descricao {
-    color: white;
-    opacity: 0.8;
-    font-size: 14px;
-    margin-bottom: 15px;
+#paginaAcompanhamentos .card-projeto .arquivos a {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    color: var(--ac-light);
+    font-size: 11px;
+    line-height: 1.5;
+
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    transition: color 0.2s ease;
 }
 
-.card-projeto .info {
+#paginaAcompanhamentos .card-projeto .arquivos a:hover {
+    color: #FFFFFF;
+    text-decoration: underline;
+}
+
+/* Indicadores de pendências e eventos */
+
+#paginaAcompanhamentos .card-projeto > .mt-2.d-flex {
     display: flex;
-    gap: 20px;
     flex-wrap: wrap;
-    color: #94A3B8;
+    align-items: center;
+    gap: 9px !important;
+
+    margin-top: 0 !important;
+    margin-bottom: 14px;
 }
 
-.arquivos ul {
-    list-style: none;
-    padding: 0;
-    margin: 5px 0 0;
+#paginaAcompanhamentos .card-projeto > .mt-2.d-flex .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    padding: 7px 10px;
+
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+#paginaAcompanhamentos .card-projeto > .mt-2.d-flex .bg-info {
+    background: rgba(56, 189, 248, 0.13) !important;
+    color: #7DD3FC !important;
+    border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+#paginaAcompanhamentos .card-projeto > .mt-2.d-flex .bg-warning {
+    background: rgba(251, 191, 36, 0.12) !important;
+    color: #FCD34D !important;
+    border: 1px solid rgba(251, 191, 36, 0.22);
+}
+
+/* ==========================================================
+   BOTÕES DE AÇÃO DOS CARDS
+   ========================================================== */
+
+#paginaAcompanhamentos .card-projeto .acoes-projeto {
     display: flex;
+    flex-wrap: wrap;
+    gap: 7px !important;
+    margin-top: auto !important;
+    padding-top: 14px !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.12) !important;
+}
+
+#paginaAcompanhamentos .card-projeto .acoes-projeto button {
+    flex: 1;
+    min-width: 75px;
+    min-height: 34px;
+    padding: 7px 9px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 650;
+    transition: 0.2s ease;
+}
+
+#paginaAcompanhamentos .card-projeto .acoes-projeto .btn-outline-info {
+    color: #67E8F9;
+    border-color: rgba(103, 232, 249, 0.35);
+}
+
+#paginaAcompanhamentos .card-projeto .acoes-projeto .btn-outline-info:hover {
+    color: #071923;
+    background: #67E8F9;
+    border-color: #67E8F9;
+}
+
+#paginaAcompanhamentos .card-projeto .acoes-projeto .btn-outline-warning {
+    color: #FCD34D;
+    border-color: rgba(251, 191, 36, 0.35);
+}
+
+#paginaAcompanhamentos .card-projeto .acoes-projeto .btn-outline-warning:hover {
+    color: #17202A;
+    background: #FCD34D;
+    border-color: #FCD34D;
+}
+
+#paginaAcompanhamentos .card-projeto .acoes-projeto .btn-outline-danger {
+    color: #FDA4AF;
+    border-color: rgba(251, 113, 133, 0.35);
+}
+
+#paginaAcompanhamentos .card-projeto .acoes-projeto .btn-outline-danger:hover {
+    color: #FFFFFF;
+    background: #E05268;
+    border-color: #E05268;
+}
+
+/* Projeto concluído */
+
+#paginaAcompanhamentos .card-projeto.projeto-concluido {
+    background: linear-gradient(145deg, #142A2D, #111F2B);
+    border-color: rgba(52, 211, 153, 0.20);
+}
+
+#paginaAcompanhamentos .card-projeto.projeto-concluido::before {
+    background: #34D399;
+}
+
+#paginaAcompanhamentos .card-projeto.projeto-concluido:hover {
+    border-color: rgba(52, 211, 153, 0.38);
+}
+
+#paginaAcompanhamentos .card-projeto.projeto-concluido .card-projeto-header h3 {
+    color: #D1FAE5;
+}
+
+
+/* ==========================================================
+   FLUXY — MODAL DE EDIÇÃO DE PROJETO
+   ========================================================== */
+
+#modalEditarProjeto {
+    --modal-cyan: #00CED1;
+    --modal-light: #67E8F9;
+    --modal-bg: #101C2B;
+    --modal-surface: #152438;
+    --modal-field: #0B1726;
+    --modal-border: rgba(148, 180, 199, 0.16);
+    --modal-text: #F1F5F9;
+    --modal-muted: #A7B8C9;
+}
+
+/* Janela */
+
+#modalEditarProjeto .modal-dialog {
+    max-width: 790px;
+    margin: 1.5rem auto;
+}
+
+#modalEditarProjeto .modal-content {
+    position: relative;
+    background:
+        radial-gradient(
+            ellipse at 100% 0%,
+            rgba(0, 206, 209, 0.09),
+            transparent 38%
+        ),
+        linear-gradient(145deg, #142438, #0F1A29) !important;
+
+    color: var(--modal-text);
+    border: 1px solid rgba(0, 206, 209, 0.28) !important;
+    border-radius: 17px;
+    overflow: hidden;
+
+    box-shadow:
+        0 25px 70px rgba(0, 0, 0, 0.48),
+        0 0 30px rgba(0, 206, 209, 0.04);
+}
+
+/* Cabeçalho */
+
+#modalEditarProjeto .modal-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 23px 28px;
+
+    background: rgba(21, 36, 56, 0.92);
+    border-bottom: 1px solid var(--modal-border) !important;
+}
+
+#modalEditarProjeto .modal-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    color: #F1F8FC !important;
+    font-size: 19px;
+    font-weight: 750;
+    letter-spacing: -0.4px;
+}
+
+#modalEditarProjeto .modal-title::before {
+    content: "";
+    display: block;
+    width: 4px;
+    height: 25px;
+
+    background: linear-gradient(
+        180deg,
+        var(--modal-light),
+        var(--modal-cyan)
+    );
+
+    border-radius: 5px;
+    box-shadow: 0 0 12px rgba(0, 206, 209, 0.3);
+}
+
+#modalEditarProjeto .btn-close {
+    opacity: 0.65;
+    transition: 0.2s ease;
+}
+
+#modalEditarProjeto .btn-close:hover {
+    opacity: 1;
+    transform: rotate(90deg);
+}
+
+/* Corpo */
+
+#modalEditarProjeto .modal-body {
+    max-height: calc(100vh - 190px);
+    overflow-y: auto;
+
+    padding: 27px 28px;
+
+    scrollbar-width: thin;
+    scrollbar-color: #28566A #0B1726;
+}
+
+/* Espaçamento entre os campos */
+
+#modalEditarProjeto .modal-body > .mb-3 {
+    margin-bottom: 23px !important;
+}
+
+/* Rótulos */
+
+#modalEditarProjeto .modal-body .form-label {
+    display: block;
+
+    color: #DCE8F2;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.15px;
+
+    margin-bottom: 9px;
+}
+
+/* Campos */
+
+#modalEditarProjeto .modal-body .form-control {
+    width: 100%;
+    min-height: 45px;
+
+    padding: 11px 14px;
+
+    background: var(--modal-field);
+    color: #F1F5F9;
+
+    border: 1px solid var(--modal-border);
+    border-radius: 9px;
+
+    font-family: inherit;
+    font-size: 13px;
+
+    box-shadow: none;
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+#modalEditarProjeto .modal-body textarea.form-control {
+    min-height: 105px;
+    line-height: 1.7;
+    resize: vertical;
+}
+
+#modalEditarProjeto .modal-body .form-control::placeholder {
+    color: #71869A;
+}
+
+#modalEditarProjeto .modal-body .form-control:focus {
+    background: #0D1D2E;
+    color: #FFFFFF;
+
+    border-color: var(--modal-cyan);
+
+    box-shadow: 0 0 0 3px rgba(0, 206, 209, 0.10);
+}
+
+/* Setores participantes */
+
+#modalEditarProjeto #editSetoresContainer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px !important;
+    padding: 2px 0;
+}
+
+#modalEditarProjeto #editSetoresContainer .form-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    min-height: 39px;
+    margin: 0;
+    padding: 8px 13px 8px 34px;
+
+    background: rgba(7, 17, 30, 0.62);
+    border: 1px solid var(--modal-border);
+    border-radius: 8px;
+
+    transition: 0.2s ease;
+}
+
+#modalEditarProjeto #editSetoresContainer .form-check:hover {
+    background: rgba(0, 206, 209, 0.08);
+    border-color: rgba(0, 206, 209, 0.4);
+}
+
+#modalEditarProjeto #editSetoresContainer .form-check-input {
+    margin-top: 0;
+    margin-left: -21px;
+
+    background-color: #0B1726;
+    border-color: #52677C;
+
+    cursor: pointer;
+}
+
+#modalEditarProjeto #editSetoresContainer .form-check-input:checked {
+    background-color: var(--modal-cyan);
+    border-color: var(--modal-cyan);
+}
+
+#modalEditarProjeto #editSetoresContainer .form-check-input:focus {
+    box-shadow: 0 0 0 3px rgba(0, 206, 209, 0.12);
+}
+
+#modalEditarProjeto #editSetoresContainer .form-check-label {
+    color: #C8D7E5;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Pendências e eventos vinculados */
+
+#modalEditarProjeto #areaVinculados {
+    display: flex;
+    flex-wrap: wrap;
+
+    margin: 25px 0 !important;
+    padding: 18px 0;
+
+    border-top: 1px solid var(--modal-border);
+    border-bottom: 1px solid var(--modal-border);
+}
+
+#modalEditarProjeto #areaVinculados > div {
+    padding: 14px 17px;
+}
+
+#modalEditarProjeto #areaVinculados .border-end {
+    border-color: var(--modal-border) !important;
+}
+
+#modalEditarProjeto #areaVinculados h6 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.2px;
+
+    margin-bottom: 13px;
+}
+
+#modalEditarProjeto #areaVinculados h6.text-info {
+    color: #67DDF3 !important;
+}
+
+#modalEditarProjeto #areaVinculados h6.text-warning {
+    color: #F6CC73 !important;
+}
+
+#modalEditarProjeto #listaPendenciasProjeto,
+#modalEditarProjeto #listaEventosProjeto {
+    color: var(--modal-muted) !important;
+    font-size: 11px;
+    line-height: 1.9;
+
+    margin: 0;
+    padding: 0;
+}
+
+#modalEditarProjeto #listaPendenciasProjeto li,
+#modalEditarProjeto #listaEventosProjeto li {
+    padding: 5px 0;
+    overflow-wrap: anywhere;
+}
+
+/* Arquivos atuais e novos */
+
+#modalEditarProjeto .modal-body > .border-top {
+    margin-top: 24px !important;
+    padding-top: 22px !important;
+    border-color: var(--modal-border) !important;
+}
+
+#modalEditarProjeto #editArquivosList {
+    display: flex;
+    flex-direction: column;
+    gap: 9px !important;
+
+    padding: 12px;
+    margin-bottom: 20px !important;
+
+    background: rgba(7, 17, 30, 0.58);
+    border: 1px solid var(--modal-border);
+    border-radius: 10px;
+}
+
+#modalEditarProjeto #editArquivosList:empty {
+    display: none;
+}
+
+#modalEditarProjeto #editArquivosList li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     flex-wrap: wrap;
     gap: 10px;
+
+    padding: 9px 11px;
+
+    background: rgba(21, 36, 56, 0.7);
+    border: 1px solid rgba(148, 180, 199, 0.09);
+    border-radius: 7px;
+
+    color: #C5D5E3;
+    font-size: 11px;
+    overflow-wrap: anywhere;
 }
 
-.arquivos ul li a {
-    background-color: rgba(0, 206, 209, 0.1);
-    color: var(--ciano, #00CED1);
-    padding: 5px 10px;
-    border-radius: 6px;
-    font-size: 12px;
+#modalEditarProjeto #editArquivosList a {
+    color: var(--modal-light);
     text-decoration: none;
-    transition: 0.2s;
 }
 
-.arquivos ul li a:hover {
-    background-color: var(--ciano, #00CED1);
-    color: #191B1F;
+#modalEditarProjeto #editArquivosList a:hover {
+    color: #FFFFFF;
+    text-decoration: underline;
 }
 
-/* ESTILO PARA PROJETOS CONCLUÍDOS */
-.projeto-concluido {
-    opacity: 0.6;
-    border-left-color: #64748B;
-    background-color: #111215;
+/* Campo de adicionar arquivos */
+
+#modalEditarProjeto #editArquivosProjeto {
+    display: block;
+    width: 100%;
+    min-height: 58px;
+
+    padding: 8px 11px;
+
+    background: var(--modal-field);
+    color: #B9C9D8;
+
+    border: 1px dashed rgba(103, 232, 249, 0.3);
+    border-radius: 9px;
+
+    font-size: 11px;
+    cursor: pointer;
 }
 
-.projeto-concluido h3 {
-    color: #94A3B8 !important;
-    text-decoration: line-through;
+#modalEditarProjeto #editArquivosProjeto:hover {
+    border-color: var(--modal-cyan);
+    background: #0E1C2D;
 }
 
-.projeto-concluido .descricao {
-    color: #64748B;
+#modalEditarProjeto #editArquivosProjeto::file-selector-button {
+    min-height: 38px;
+    padding: 0 14px;
+    margin-right: 12px;
+
+    background: rgba(0, 206, 209, 0.12);
+    color: var(--modal-light);
+
+    border: 1px solid rgba(0, 206, 209, 0.3);
+    border-radius: 7px;
+
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
 }
+
+/* Rodapé */
+
+#modalEditarProjeto .modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+
+    padding: 18px 28px;
+
+    background: rgba(12, 24, 39, 0.7);
+    border-top: 1px solid var(--modal-border) !important;
+}
+
+#modalEditarProjeto .modal-footer button {
+    min-width: 105px;
+    min-height: 40px;
+
+    padding: 9px 19px;
+
+    border-radius: 8px;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    transition: 0.2s ease;
+}
+
+/* Cancelar */
+
+#modalEditarProjeto .modal-footer .btn-secondary {
+    background: #26384D;
+    color: #D7E3ED;
+
+    border: 1px solid #3B5067;
+}
+
+#modalEditarProjeto .modal-footer .btn-secondary:hover {
+    background: #354A61;
+    border-color: #536B82;
+    transform: translateY(-1px);
+}
+
+/* Salvar */
+
+#modalEditarProjeto .modal-footer .btn-primary {
+    background: linear-gradient(110deg, #00CED1, #55DCE7);
+    color: #071923;
+
+    border: 1px solid var(--modal-cyan);
+
+    box-shadow: 0 4px 13px rgba(0, 206, 209, 0.13);
+}
+
+#modalEditarProjeto .modal-footer .btn-primary:hover {
+    background: linear-gradient(110deg, #67E8F9, #00CED1);
+    transform: translateY(-2px);
+
+    box-shadow: 0 7px 17px rgba(0, 206, 209, 0.2);
+}
+
+#modalEditarProjeto .modal-footer button:active {
+    transform: translateY(0);
+}
+
+/* Rolagem */
+
+#modalEditarProjeto .modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+#modalEditarProjeto .modal-body::-webkit-scrollbar-track {
+    background: #0B1726;
+    border-radius: 10px;
+}
+
+#modalEditarProjeto .modal-body::-webkit-scrollbar-thumb {
+    background: #28566A;
+    border-radius: 10px;
+}
+
+#modalEditarProjeto .modal-body::-webkit-scrollbar-thumb:hover {
+    background: #00AEB5;
+}
+
+/* Responsividade */
+
+@media (max-width: 700px) {
+    #modalEditarProjeto .modal-dialog {
+        margin: 12px;
+    }
+
+    #modalEditarProjeto .modal-header {
+        padding: 19px 20px;
+    }
+
+    #modalEditarProjeto .modal-body {
+        padding: 20px;
+        max-height: calc(100vh - 155px);
+    }
+
+    #modalEditarProjeto .modal-footer {
+        padding: 15px 20px;
+    }
+
+    #modalEditarProjeto #areaVinculados > div {
+        width: 100%;
+        border-right: none !important;
+    }
+}
+
+@media (max-width: 480px) {
+    #modalEditarProjeto .modal-title {
+        font-size: 16px;
+    }
+
+    #modalEditarProjeto .modal-body {
+        padding: 17px;
+    }
+
+    #modalEditarProjeto .modal-footer button {
+        flex: 1;
+        min-width: 0;
+    }
+
+    #modalEditarProjeto #editSetoresContainer .form-check {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #modalEditarProjeto *,
+    #modalEditarProjeto *::before,
+    #modalEditarProjeto *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* Alinhamento do campo de anexos no modal de edição */
+#modalEditarProjeto #editArquivosProjeto {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    line-height: 1.5;
+}
+
+#modalEditarProjeto #editArquivosProjeto::file-selector-button {
+    margin: 0 12px 0 0;
+    vertical-align: middle;
+}
+
+/* ==========================================================
+   SCROLLBARS
+   ========================================================== */
+
+#paginaAcompanhamentos ::-webkit-scrollbar,
+#modalEditarProjeto ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+#paginaAcompanhamentos ::-webkit-scrollbar-track,
+#modalEditarProjeto ::-webkit-scrollbar-track {
+    background: #0B1524;
+    border-radius: 10px;
+}
+
+#paginaAcompanhamentos ::-webkit-scrollbar-thumb,
+#modalEditarProjeto ::-webkit-scrollbar-thumb {
+    background: #28566A;
+    border-radius: 10px;
+}
+
+#paginaAcompanhamentos ::-webkit-scrollbar-thumb:hover,
+#modalEditarProjeto ::-webkit-scrollbar-thumb:hover {
+    background: #00AEB5;
+}
+
+/* ==========================================================
+   RESPONSIVIDADE
+   ========================================================== */
+
+@media (min-width: 1400px) {
+    #paginaAcompanhamentos .lista-projetos {
+        gap: 21px;
+    }
+
+    #paginaAcompanhamentos .card-projeto {
+        padding: 23px;
+    }
+}
+
+@media (max-width: 1000px) {
+    #paginaAcompanhamentos .lista-projetos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    #paginaAcompanhamentos .card-cadastro {
+        padding: 19px !important;
+    }
+
+    #paginaAcompanhamentos .lista-projetos {
+        grid-template-columns: 1fr;
+    }
+
+    #paginaAcompanhamentos .topo h1 {
+        font-size: 25px;
+    }
+
+    #paginaAcompanhamentos > .d-flex.gap-2.mb-4 {
+        flex-wrap: wrap;
+    }
+
+    #paginaAcompanhamentos #filtroStatus {
+        width: 100%;
+        max-width: none !important;
+    }
+
+    #paginaAcompanhamentos .card-projeto {
+        padding: 18px;
+    }
+
+    #modalEditarProjeto .modal-body {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    #paginaAcompanhamentos .card-projeto-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    #paginaAcompanhamentos .card-projeto .acoes-projeto button {
+        min-width: 100%;
+    }
+
+    #paginaAcompanhamentos .btn-busca {
+        min-width: 75px;
+        font-size: 10px;
+    }
+
+    #paginaAcompanhamentos .card-cadastro .form-check {
+        max-width: 100%;
+    }
+
+    #modalEditarProjeto .modal-header,
+    #modalEditarProjeto .modal-footer {
+        padding: 15px 17px;
+    }
+}
+
+/* ==========================================================
+   MOVIMENTO REDUZIDO
+   ========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    #paginaAcompanhamentos *,
+    #modalEditarProjeto * {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+
+
+/* Descrição */
+
+#paginaAcompanhamentos .topo p {
+    max-width: 750px;
+    color: #B8C7D9;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.6;
+    text-align: center;
+    margin: 0 auto;
+}
+
+/* Responsividade */
+
+@media (max-width: 768px) {
+    #paginaAcompanhamentos .topo {
+        padding: 20px 10px 15px;
+        margin-bottom: 25px;
+    }
+
+    #paginaAcompanhamentos .topo h1 {
+        font-size: 30px;
+    }
+
+    #paginaAcompanhamentos .topo p {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    #paginaAcompanhamentos .topo h1 {
+        font-size: 27px;
+    }
+
+    #paginaAcompanhamentos .topo p {
+        font-size: 13px;
+    }
+}
+
+/* ==========================================
+   CABEÇALHO — ACOMPANHAMENTOS
+========================================== */
+
+#paginaAcompanhamentos .topo {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin: 25px auto 28px;
+    padding: 0;
+    text-align: center;
+    border: none;
+}
+
+#paginaAcompanhamentos .topo::after {
+    display: none;
+}
+
+#paginaAcompanhamentos .topo > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+}
+
+#paginaAcompanhamentos .topo h1 {
+    margin: 0;
+    color: #F8FAFC;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    text-align: center;
+}
+
+#paginaAcompanhamentos .topo p {
+    margin: 0;
+    color: var(--cal-texto-secundario);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    text-align: center;
+}
+
+/* SUBTÍTULO DO CABEÇALHO */
+
+#paginaAcompanhamentos .topo-subtitulo {
+    color: #00CED1;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+

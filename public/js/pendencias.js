@@ -132,22 +132,103 @@ async function salvarEdicaoPendencia() {
     }
 }
 
-async function excluirPendencia(botao) {
-    const id = botao.dataset.id; 
+function abrirModalFluxy(tipo, titulo, mensagem, confirmacao = false) {
+    return new Promise((resolve) => {
+        const modal = document.getElementById("modalFluxy");
 
-    if (!confirm("Tem certeza que deseja excluir esta pendência? Os bloqueios vinculados a ela também serão removidos.")) return;
+        const icone = document.getElementById("modalFluxyIcone");
+        const tituloElemento = document.getElementById("modalFluxyTitulo");
+        const mensagemElemento = document.getElementById("modalFluxyMensagem");
+
+        const btnCancelar = document.getElementById("modalFluxyCancelar");
+        const btnConfirmar = document.getElementById("modalFluxyConfirmar");
+
+        if (!modal) {
+            console.error("Modal Fluxy não encontrado no HTML.");
+            resolve(false);
+            return;
+        }
+
+        tituloElemento.textContent = titulo;
+        mensagemElemento.textContent = mensagem;
+
+        const icones = {
+            sucesso: "bi-check-circle",
+            erro: "bi-x-circle",
+            aviso: "bi-exclamation-circle"
+        };
+
+        icone.innerHTML = `<i class="bi ${icones[tipo] || icones.aviso}"></i>`;
+
+        btnCancelar.hidden = !confirmacao;
+        btnConfirmar.textContent = confirmacao ? "Excluir" : "Ok";
+
+        modal.hidden = false;
+
+        function fechar(resultado) {
+            modal.hidden = true;
+
+            btnConfirmar.removeEventListener("click", confirmar);
+            btnCancelar.removeEventListener("click", cancelar);
+
+            resolve(resultado);
+        }
+
+        function confirmar() {
+            fechar(true);
+        }
+
+        function cancelar() {
+            fechar(false);
+        }
+
+        btnConfirmar.addEventListener("click", confirmar);
+        btnCancelar.addEventListener("click", cancelar);
+    });
+}
+
+function confirmarAcao(titulo, mensagem) {
+    return abrirModalFluxy("aviso", titulo, mensagem, true);
+}
+
+function mostrarMensagem(tipo, titulo, mensagem) {
+    return abrirModalFluxy(tipo, titulo, mensagem, false);
+}
+
+async function excluirPendencia(botao) {
+    const id = botao.dataset.id;
+
+    const confirmar = await confirmarAcao(
+        "Excluir pendência?",
+        "Tem certeza que deseja excluir esta pendência? Os bloqueios vinculados a ela também serão removidos."
+    );
+
+    if (!confirmar) return;
 
     try {
-        const resp = await fetch(`/pendencias/${id}`, { method: "DELETE" });
+        const resp = await fetch(`/pendencias/${id}`, {
+            method: "DELETE"
+        });
+
         const dados = await resp.json();
-        
+
         if (dados.sucesso) {
             location.reload();
         } else {
-            alert(dados.mensagem || "Erro ao excluir.");
+            mostrarMensagem(
+                "erro",
+                "Não foi possível excluir",
+                dados.mensagem || "Erro ao excluir pendência."
+            );
         }
+
     } catch (e) {
         console.error(e);
-        alert("Erro ao excluir pendência.");
+
+        mostrarMensagem(
+            "erro",
+            "Erro na operação",
+            "Não foi possível excluir a pendência."
+        );
     }
 }
