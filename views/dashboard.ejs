@@ -11,7 +11,7 @@
 <body>
 
     <div class="layout">
-        
+
         <!-- Inicio SideBar-->
         <aside class="sidebar">
 
@@ -48,24 +48,37 @@
                         <span>Indicadores</span>
                     </a>
 
-                    <a href="/Inteligencia" class="menu-item">
+                    <a href="/inteligencia" class="menu-item">
                         <i class="bi bi-stars"></i>
                         <span>Fluxy Intelligence</span>
                     </a>
+
+                    <!-- Adição exclusiva na Sidebar para o Administrador da Empresa -->
+                    <% if (usuario.perfil === 'admin_empresa') { %>
+                        <div class="dropdown-divider my-2"></div>
+                        <a href="/cadastro-setor" class="menu-item">
+                            <i class="bi bi-diagram-3"></i>
+                            <span>Setores</span>
+                        </a>
+                        <a href="/cadastro" class="menu-item">
+                            <i class="bi bi-people"></i>
+                            <span>Usuários</span>
+                        </a>
+                    <% } %>
 
                 </div>
 
                 <div class="menu-final">
 
-                 <a href="/configuracoes" class="menu-item config" id="btnConfig">
+                    <a href="/configuracoes" class="menu-item config" id="btnConfig">
                         <i class="bi bi-gear"></i>
                         <span>Configurações</span>
-                </a>
+                    </a>
 
-                 <a href="/logout" class="menu-item sair" id="btnLogout">
+                    <a href="/logout" class="menu-item sair" id="btnLogout">
                         <i class="bi bi-box-arrow-right"></i>
                         <span>Sair</span>
-                </a>
+                    </a>
 
                 </div>
 
