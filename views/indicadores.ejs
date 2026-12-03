@@ -1,150 +1,317 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Indicadores</title>
+    <title>Indicadores | Fluxy</title>
 
-    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-    
-    <!-- Chart.js -->
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <!-- CSS -->
     <link rel="stylesheet" href="/css/inicio.css">
     <link rel="stylesheet" href="/css/calendario.css">
     <link rel="stylesheet" href="/css/modal.css">
     <link rel="stylesheet" href="/css/indicadores.css">
 </head>
+
 <body>
-    <div class="layout">
-        <aside class="sidebar">
-            <div class="logo">
-                <img src="/img/logo.png" alt="Fluxy">
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo">
+            <img src="/img/logo.png" alt="Fluxy">
+        </div>
+
+        <nav class="menu">
+            <a href="/dashboard" class="menu-item">
+                <i class="bi bi-house-door"></i>
+                <span>Geral</span>
+            </a>
+
+            <a href="/acompanhamentos" class="menu-item">
+                <i class="bi bi-chat-square-text"></i>
+                <span>Acompanhamentos</span>
+            </a>
+
+            <div class="setor">
+                <a href="/calendario" class="menu-item">
+                    <i class="bi bi-calendar3"></i>
+                    <span>Calendário</span>
+                </a>
+
+                <a href="/pendencias" class="menu-item">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <span>Pendências</span>
+                </a>
+
+                <a href="/indicadores" class="menu-item ativo">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <span>Indicadores</span>
+                </a>
+
+                <a href="/Inteligencia" class="menu-item">
+                    <i class="bi bi-stars"></i>
+                    <span>Fluxy Intelligence</span>
+                </a>
             </div>
-            <nav class="menu">
-                <a href="/dashboard" class="menu-item">
-                    <i class="bi bi-house-door"></i>
-                    <span>Geral</span>
-                </a>
-                <a href="/acompanhamentos" class="menu-item">
-                    <i class="bi bi-chat-square-text"></i>
-                    <span>Acompanhamentos</span>
-                </a>
-                <div class="setor">
-                    <a href="/calendario" class="menu-item">
-                        <i class="bi bi-calendar3"></i>
-                        <span>Calendário</span>
-                    </a>
-                    <a href="/pendencias" class="menu-item">
-                        <i class="bi bi-exclamation-circle"></i>
-                        <span>Pendências</span>
-                    </a>
-                    <a href="/indicadores" class="menu-item ativo">
-                        <i class="bi bi-graph-up-arrow"></i>
-                        <span>Indicadores</span>
-                    </a>
-                    <a href="/Inteligencia" class="menu-item">
-                        <i class="bi bi-stars"></i>
-                        <span>Fluxy Intelligence</span>
-                    </a>
-                </div>
-                <div class="menu-final">
-                    <a href="/configuracoes" class="menu-item">
-                        <i class="bi bi-gear"></i>
-                        <span>Configurações</span>
-                    </a>
-                    <a href="/logout" class="menu-item" id="btnLogout">
-                        <i class="bi bi-box-arrow-right"></i>
-                        <span>Sair</span>
-                    </a>
-                </div>
-            </nav>
-        </aside>
 
-                <main class="conteudo" style="margin-right: 0;">
-            
-            <!-- CONTAINER QUE LIMITA A LARGURA E CENTRALIZA TUDO -->
-            <div style="width: 100%; max-width: 1150px; margin: 0 auto;">
-                
-                <!-- CABEÇALHO DENTRO DO CONTAINER -->
-                <header class="calendario-header">
-                    <div class="calendario-intro">
-                        <span class="calendario-subtitulo">VISÃO GERAL E MÉTRICAS</span>
-                        <h1>Indicadores ITIL 4</h1>
-                        <p>Visão estratégica e acompanhamento de métricas da sua operação.</p>
+            <div class="menu-final">
+                <a href="/configuracoes" class="menu-item">
+                    <i class="bi bi-gear"></i>
+                    <span>Configurações</span>
+                </a>
+
+                <a href="/logout" class="menu-item" id="btnLogout">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Sair</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <main class="conteudo indicadores-pagina">
+
+        <div class="indicadores-wrapper">
+
+            <!-- CABEÇALHO -->
+            <header class="indicadores-header">
+                <div class="indicadores-intro">
+                    <div class="indicadores-identificacao">
+                        <span class="indicadores-linha"></span>
+                        <span>INTELIGÊNCIA OPERACIONAL</span>
                     </div>
-                </header>
 
-                <!-- CARDS RESUMO -->
-                <div class="row g-3 mb-4">
+                    <h1>Indicadores</h1>
+
+                    <p>
+                        Acompanhe o desempenho da operação e transforme
+                        informações em decisões estratégicas.
+                    </p>
+                </div>
+
+                <div class="indicadores-header-icon">
+                    <i class="bi bi-bar-chart-line"></i>
+                </div>
+            </header>
+
+            <!-- SEÇÃO DE RESUMO -->
+            <section class="secao-indicadores">
+
+                <div class="secao-cabecalho">
+                    <div>
+                        <span class="secao-etiqueta">RESUMO DA OPERAÇÃO</span>
+                        <h2>Visão geral</h2>
+                        <p>Principais métricas de desempenho da plataforma.</p>
+                    </div>
+
+                    <div class="indicadores-selo">
+                        <i class="bi bi-activity"></i>
+                        Métricas ITIL 4
+                    </div>
+                </div>
+
+                <div class="row g-3 cards-indicadores">
+
                     <div class="col-md-4">
-                        <div class="card-indicador">
-                            <h5>MTTR Médio (Pendências)</h5>
-                            <h2 class="card-valor">
-                                <span id="cardMttr">0</span> 
+                        <div class="card-indicador card-mttr">
+                            <div class="card-indicador-topo">
+                                <div class="card-icone">
+                                    <i class="bi bi-stopwatch"></i>
+                                </div>
+                                <span class="card-categoria">PENDÊNCIAS</span>
+                            </div>
+
+                            <div class="card-informacao">
+                                <h3>MTTR Médio</h3>
+                                <p>Tempo médio para resolução</p>
+                            </div>
+
+                            <div class="card-valor">
+                                <span id="cardMttr">0</span>
                                 <span class="card-unidade">dias</span>
-                            </h2>
+                            </div>
+
+                            <div class="card-indicador-rodape">
+                                <i class="bi bi-clock-history"></i>
+                                Tempo de resolução
+                            </div>
                         </div>
                     </div>
+
                     <div class="col-md-4">
-                        <div class="card-indicador">
-                            <h5>Duração Média de Eventos</h5>
-                            <h2 class="card-valor">
-                                <span id="cardDuracaoEvento">0</span> 
+                        <div class="card-indicador card-eventos">
+                            <div class="card-indicador-topo">
+                                <div class="card-icone">
+                                    <i class="bi bi-calendar2-check"></i>
+                                </div>
+                                <span class="card-categoria">EVENTOS</span>
+                            </div>
+
+                            <div class="card-informacao">
+                                <h3>Duração Média</h3>
+                                <p>Tempo médio dos eventos</p>
+                            </div>
+
+                            <div class="card-valor">
+                                <span id="cardDuracaoEvento">0</span>
                                 <span class="card-unidade">horas</span>
-                            </h2>
+                            </div>
+
+                            <div class="card-indicador-rodape">
+                                <i class="bi bi-hourglass-split"></i>
+                                Duração dos eventos
+                            </div>
                         </div>
                     </div>
+
                     <div class="col-md-4">
-                        <div class="card-indicador">
-                            <h5>Lead Time Médio (Projetos)</h5>
-                            <h2 class="card-valor">
-                                <span id="cardLeadTime">0</span> 
+                        <div class="card-indicador card-projetos">
+                            <div class="card-indicador-topo">
+                                <div class="card-icone">
+                                    <i class="bi bi-kanban"></i>
+                                </div>
+                                <span class="card-categoria">PROJETOS</span>
+                            </div>
+
+                            <div class="card-informacao">
+                                <h3>Lead Time Médio</h3>
+                                <p>Tempo médio de execução</p>
+                            </div>
+
+                            <div class="card-valor">
+                                <span id="cardLeadTime">0</span>
                                 <span class="card-unidade">dias</span>
-                            </h2>
+                            </div>
+
+                            <div class="card-indicador-rodape">
+                                <i class="bi bi-arrow-left-right"></i>
+                                Ciclo dos projetos
+                            </div>
                         </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- SEÇÃO DE ANÁLISES -->
+            <section class="secao-indicadores secao-graficos">
+
+                <div class="secao-cabecalho">
+                    <div>
+                        <span class="secao-etiqueta">ANÁLISE DE DESEMPENHO</span>
+                        <h2>Dados da operação</h2>
+                        <p>Visualize a distribuição e o andamento das atividades.</p>
                     </div>
                 </div>
 
-                <!-- GRÁFICOS -->
                 <div class="row g-4">
-                    <div class="col-md-8">
-                        <div class="grafico-container">
-                            <h4 class="grafico-titulo">Pendências: Abertas vs Resolvidas</h4>
-                            <canvas id="chartPendencias"></canvas>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="grafico-container">
-                            <h4 class="grafico-titulo">Eventos: Taxa de Conclusão</h4>
-                            <canvas id="chartEventosStatus"></canvas>
+
+                    <!-- PENDÊNCIAS -->
+                    <div class="col-lg-8">
+                        <div class="grafico-container grafico-principal">
+
+                            <div class="grafico-cabecalho">
+                                <div class="grafico-icone">
+                                    <i class="bi bi-graph-up"></i>
+                                </div>
+
+                                <div>
+                                    <h3>Pendências</h3>
+                                    <p>Abertas vs. resolvidas ao longo dos meses</p>
+                                </div>
+                            </div>
+
+                            <div class="grafico-area grafico-area-grande">
+                                <canvas id="chartPendencias"></canvas>
+                            </div>
+
                         </div>
                     </div>
 
-                    <div class="col-md-6">
+                    <!-- EVENTOS -->
+                    <div class="col-lg-4">
                         <div class="grafico-container">
-                            <h4 class="grafico-titulo">Distribuição de Eventos por Setor</h4>
-                            <canvas id="chartEventosSetor"></canvas>
+
+                            <div class="grafico-cabecalho">
+                                <div class="grafico-icone">
+                                    <i class="bi bi-pie-chart"></i>
+                                </div>
+
+                                <div>
+                                    <h3>Eventos</h3>
+                                    <p>Taxa de conclusão</p>
+                                </div>
+                            </div>
+
+                            <div class="grafico-area grafico-area-donut">
+                                <canvas id="chartEventosStatus"></canvas>
+                            </div>
+
                         </div>
                     </div>
-                    <div class="col-md-6">
+
+                    <!-- DISTRIBUIÇÃO POR SETOR -->
+                    <div class="col-lg-6">
                         <div class="grafico-container">
-                            <h4 class="grafico-titulo">Status dos Projetos</h4>
-                            <canvas id="chartProjetosStatus"></canvas>
+
+                            <div class="grafico-cabecalho">
+                                <div class="grafico-icone">
+                                    <i class="bi bi-diagram-3"></i>
+                                </div>
+
+                                <div>
+                                    <h3>Distribuição por setor</h3>
+                                    <p>Quantidade de eventos por setor</p>
+                                </div>
+                            </div>
+
+                            <div class="grafico-area grafico-area-media">
+                                <canvas id="chartEventosSetor"></canvas>
+                            </div>
+
                         </div>
                     </div>
+
+                    <!-- PROJETOS -->
+                    <div class="col-lg-6">
+                        <div class="grafico-container">
+
+                            <div class="grafico-cabecalho">
+                                <div class="grafico-icone">
+                                    <i class="bi bi-kanban"></i>
+                                </div>
+
+                                <div>
+                                    <h3>Status dos projetos</h3>
+                                    <p>Acompanhamento de execução</p>
+                                </div>
+                            </div>
+
+                            <div class="grafico-area grafico-area-donut">
+                                <canvas id="chartProjetosStatus"></canvas>
+                            </div>
+
+                        </div>
+                    </div>
+
                 </div>
+            </section>
 
-            </div>
-        </main>
-    </div>
+            <footer class="indicadores-footer">
+                <i class="bi bi-info-circle"></i>
+                Os indicadores são calculados com base nos registros disponíveis na plataforma.
+            </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/js/indicadores.js"></script>
-    <script src="/js/logout.js"></script>
+        </div>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/indicadores.js"></script>
+<script src="/js/logout.js"></script>
+
 </body>
 </html>

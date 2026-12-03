@@ -1,17 +1,153 @@
+
 /* ==========================================
-   FLUXY — CARDS E GRÁFICOS DE INDICADORES
+   FLUXY — INDICADORES
 ========================================== */
 
-/* ===== CARDS DE RESUMO  ===== */
-.card-indicador {
-    background: #172337;
+.indicadores-pagina {
+    min-width: 0;
+    padding: 35px 38px 30px;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+.indicadores-wrapper {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+}
+
+/* ==========================================
+   CABEÇALHO
+========================================== */
+
+.indicadores-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    margin-bottom: 38px;
+    padding: 8px 0 28px;
+    border-bottom: 1px solid rgba(103, 232, 249, 0.12);
+}
+
+.indicadores-identificacao {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #67E8F9;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.indicadores-linha {
+    width: 25px;
+    height: 3px;
+    border-radius: 10px;
+    background: #00CED1;
+}
+
+.indicadores-intro h1 {
+    color: #F8FAFC;
+    font-size: clamp(2rem, 3vw, 2.65rem);
+    font-weight: 800;
+    letter-spacing: -1.2px;
+    margin: 0 0 9px;
+}
+
+.indicadores-intro p {
+    color: #94A3B8;
+    font-size: 0.95rem;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.indicadores-header-icon {
+    width: 76px;
+    height: 76px;
+    min-width: 76px;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #191B1F;
+    border: 1px solid rgba(103, 232, 249, 0.2);
+    color: #67E8F9;
+    font-size: 2rem;
+}
+
+/* ==========================================
+   SEÇÕES
+========================================== */
+
+.secao-indicadores {
+    margin-bottom: 39px;
+}
+
+.secao-cabecalho {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.secao-etiqueta {
+    display: block;
+    color: #00CED1;
+    font-size: 0.67rem;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+    margin-bottom: 7px;
+}
+
+.secao-cabecalho h2 {
+    color: #F8FAFC;
+    font-size: 1.35rem;
+    font-weight: 750;
+    margin: 0 0 5px;
+    letter-spacing: -0.4px;
+}
+
+.secao-cabecalho p {
+    color: #8495AA;
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+.indicadores-selo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
     border: 1px solid rgba(103, 232, 249, 0.16);
-    border-radius: 18px;
-    padding: 25px;
-    height: 100%;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    background: #191B1F;
+    border-radius: 9px;
+    color: #67E8F9;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ==========================================
+   CARDS DE INDICADORES
+========================================== */
+
+.card-indicador {
+    --cor-card: #00CED1;
+
     position: relative;
+    height: 100%;
+    min-height: 220px;
+    padding: 23px;
     overflow: hidden;
+    border-radius: 17px;
+    background: #191B1F;
+    border: 1px solid rgba(103, 232, 249, 0.12);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.13);
+    transition: transform 0.25s ease, border-color 0.25s ease,
+                box-shadow 0.25s ease;
 }
 
 .card-indicador::before {
@@ -21,49 +157,296 @@
     left: 0;
     width: 100%;
     height: 3px;
-    background: linear-gradient(90deg, #00CED1, transparent);
+    background: linear-gradient(90deg, var(--cor-card), transparent 90%);
 }
 
-.card-indicador h5 {
-    color: #67E8F9;
-    font-size: 0.85rem;
+.card-indicador::after {
+    display: none;
+}
+
+.card-indicador:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--cor-card) 40%, transparent);
+    box-shadow: 0 13px 30px rgba(0, 0, 0, 0.2);
+}
+
+.card-mttr {
+    --cor-card: #67E8F9;
+}
+
+.card-eventos {
+    --cor-card: #00CED1;
+}
+
+.card-projetos {
+    --cor-card: #00CED1;
+}
+
+.card-indicador-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.card-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    color: var(--cor-card);
+    background: #191B1F;
+    border: 1px solid color-mix(in srgb, var(--cor-card) 17%, transparent);
+    font-size: 1.25rem;
+}
+
+.card-categoria {
+    color: var(--cor-card);
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.card-informacao h3 {
+    color: #E2E8F0;
+    font-size: 0.95rem;
     font-weight: 700;
-    margin-bottom: 15px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    margin: 0 0 4px;
+}
+
+.card-informacao p {
+    color: #8191A6;
+    font-size: 0.76rem;
+    margin: 0;
 }
 
 .card-valor {
-    font-size: 2.8rem;
-    margin: 0;
-    font-weight: 800;
-    color: #F8FAFC;
     display: flex;
     align-items: baseline;
     gap: 8px;
+    margin-top: 13px;
+    color: #F8FAFC;
+    font-size: 2.5rem;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
 }
 
 .card-unidade {
-    font-size: 1rem;
-    font-weight: 500;
-    color: #A8B7C9;
+    color: #94A3B8;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0;
 }
 
-/* ===== CONTAINERS DOS GRÁFICOS ===== */
+.card-indicador-rodape {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(148, 163, 184, 0.1);
+    color: #8191A6;
+    font-size: 0.72rem;
+}
+
+.card-indicador-rodape i {
+    color: var(--cor-card);
+}
+
+/* ==========================================
+   GRÁFICOS
+========================================== */
+
 .grafico-container {
-    background: #172337;
-    border: 1px solid rgba(103, 232, 249, 0.16);
-    border-radius: 18px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
-    padding: 25px;
     height: 100%;
+    min-height: 340px;
+    padding: 23px;
+    border-radius: 17px;
+    background: #191B1F;
+    border: 1px solid rgba(103, 232, 249, 0.12);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.13);
+    transition: border-color 0.25s ease, transform 0.25s ease;
 }
 
-.grafico-titulo {
+.grafico-container:hover {
+    border-color: rgba(103, 232, 249, 0.24);
+}
+
+.grafico-principal {
+    min-height: 365px;
+}
+
+.grafico-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 48px;
+    margin-bottom: 22px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(103, 232, 249, 0.11);
+}
+
+.grafico-icone {
+    width: 39px;
+    height: 39px;
+    min-width: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #191B1F;
     color: #67E8F9;
-    font-size: 1.15rem;
-    font-weight: 700;
-    margin-bottom: 20px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid rgba(103, 232, 249, 0.16);
+    font-size: 1.1rem;
+}
+
+.grafico-cabecalho h3 {
+    color: #E2EAF3;
+    font-size: 0.98rem;
+    font-weight: 750;
+    margin: 0 0 4px;
+}
+
+.grafico-cabecalho p {
+    color: #8191A6;
+    font-size: 0.75rem;
+    margin: 0;
+}
+
+.grafico-area {
+    position: relative;
+    width: 100%;
+}
+
+.grafico-area-grande {
+    height: 255px;
+}
+
+.grafico-area-media {
+    height: 245px;
+}
+
+.grafico-area-donut {
+    height: 245px;
+    max-width: 330px;
+    margin: 0 auto;
+}
+
+/* ==========================================
+   RODAPÉ
+========================================== */
+
+.indicadores-footer {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 15px 0 5px;
+    border-top: 1px solid rgba(103, 232, 249, 0.1);
+    color: #718198;
+    font-size: 0.76rem;
+}
+
+.indicadores-footer i {
+    color: #67E8F9;
+    font-size: 0.9rem;
+}
+
+/* ==========================================
+   CORREÇÃO DE LARGURA — SIDEBAR
+========================================== */
+
+.indicadores-pagina {
+    margin-left: 250px;
+    margin-right: 0 !important;
+    width: auto;
+    min-width: 0;
+    padding: 35px 38px 30px;
+    box-sizing: border-box;
+}
+
+/* ==========================================
+   RESPONSIVIDADE
+========================================== */
+
+@media (max-width: 1100px) {
+    .indicadores-pagina {
+        padding: 30px 25px;
+    }
+
+    .card-indicador {
+        padding: 19px;
+    }
+
+    .card-valor {
+        font-size: 2.2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .indicadores-pagina {
+        padding: 25px 17px;
+    }
+
+    .indicadores-header {
+        margin-bottom: 28px;
+    }
+
+    .indicadores-header-icon {
+        width: 58px;
+        height: 58px;
+        min-width: 58px;
+        font-size: 1.5rem;
+        border-radius: 16px;
+    }
+
+    .indicadores-intro p {
+        font-size: 0.84rem;
+    }
+
+    .secao-cabecalho {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .indicadores-selo {
+        align-self: flex-start;
+    }
+
+    .card-indicador {
+        min-height: 205px;
+    }
+
+    .grafico-container {
+        min-height: 320px;
+        padding: 19px;
+    }
+
+    .grafico-principal {
+        min-height: 340px;
+    }
+}
+
+@media (max-width: 480px) {
+    .indicadores-header-icon {
+        display: none;
+    }
+
+    .indicadores-intro h1 {
+        font-size: 2rem;
+    }
+
+    .indicadores-identificacao {
+        font-size: 0.62rem;
+    }
+
+    .grafico-area-grande {
+        height: 225px;
+    }
+
+    .grafico-area-media,
+    .grafico-area-donut {
+        height: 225px;
+    }
 }

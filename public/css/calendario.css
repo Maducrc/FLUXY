@@ -160,10 +160,9 @@
 #calendario {
     margin: 0 auto 30px;
     padding: 25px;
-    background: var(--cal-card);
+    background: #191B1F;
     border: 1px solid var(--cal-borda);
     border-radius: 18px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
 }
 
 .fc {
