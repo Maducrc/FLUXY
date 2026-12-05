@@ -56,62 +56,20 @@
                     <i class="bi bi-stars"></i>
                     <span>Fluxy Intelligence</span>
                 </a>
+
+                <% if (usuario.perfil === 'admin_empresa') { %>
+                    <div class="dropdown-divider my-2"></div>
+                    <a href="/cadastro-setor" class="menu-item">
+                        <i class="bi bi-diagram-3"></i>
+                        <span>Setores</span>
+                    </a>
+                    <a href="/cadastro" class="menu-item">
+                        <i class="bi bi-people"></i>
+                        <span>Usuários</span>
+                    </a>
+                <% } %>
+
             </div>
-<<<<<<< HEAD
-=======
-            <nav class="menu">
-                <a href="/dashboard" class="menu-item">
-                    <i class="bi bi-house-door"></i>
-                    <span>Geral</span>
-                </a>
-                <a href="/acompanhamentos" class="menu-item">
-                    <i class="bi bi-chat-square-text"></i>
-                    <span>Acompanhamentos</span>
-                </a>
-                <div class="setor">
-                    <a href="/calendario" class="menu-item">
-                        <i class="bi bi-calendar3"></i>
-                        <span>Calendário</span>
-                    </a>
-                    <a href="/pendencias" class="menu-item">
-                        <i class="bi bi-exclamation-circle"></i>
-                        <span>Pendências</span>
-                    </a>
-                    <a href="/indicadores" class="menu-item ativo">
-                        <i class="bi bi-graph-up-arrow"></i>
-                        <span>Indicadores</span>
-                    </a>
-                    <a href="/Inteligencia" class="menu-item">
-                        <i class="bi bi-stars"></i>
-                        <span>Fluxy Intelligence</span>
-                    </a>
-                    <!-- Adição exclusiva na Sidebar para o Administrador da Empresa -->
-                    <% if (usuario.perfil === 'admin_empresa') { %>
-                        <div class="dropdown-divider my-2"></div>
-                        <a href="/cadastro-setor" class="menu-item">
-                            <i class="bi bi-diagram-3"></i>
-                            <span>Setores</span>
-                        </a>
-                        <a href="/cadastro" class="menu-item">
-                            <i class="bi bi-people"></i>
-                            <span>Usuários</span>
-                        </a>
-                    <% } %>
-                    
-                </div>
-                <div class="menu-final">
-                    <a href="/configuracoes" class="menu-item">
-                        <i class="bi bi-gear"></i>
-                        <span>Configurações</span>
-                    </a>
-                    <a href="/logout" class="menu-item" id="btnLogout">
-                        <i class="bi bi-box-arrow-right"></i>
-                        <span>Sair</span>
-                    </a>
-                </div>
-            </nav>
-        </aside>
->>>>>>> 6c26d5580e5759d2cc0c82ac5cbcdf57d5b05544
 
             <div class="menu-final">
                 <a href="/configuracoes" class="menu-item">
