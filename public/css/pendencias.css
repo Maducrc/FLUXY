@@ -39,6 +39,7 @@
     justify-content: center;
     text-align: center;
     margin: 10px auto 28px !important;
+    margin-left: 10px;
 }
 
 .topo > div {
@@ -48,28 +49,43 @@
     gap: 8px;
 }
 
+.topo > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
 .topo > div::before {
-    content: "ORGANIZAÇÃO E COLABORAÇÃO";
-    color: #67E8F9;
-    font-size: 0.75rem;
+    content: none;
+}
+
+.identificacao {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--turquesa);
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 2px;
     text-transform: uppercase;
 }
 
+.identificacao i {
+    font-size: 15px;
+}
+
 .conteudo .topo h1 {
     margin: 0;
     color: #F8FAFC !important;
-    font-size: 2rem;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    text-align: center;
+    font-size: 26px;
+    font-weight: 700;
 }
 
 .conteudo .topo p {
     margin: 0;
     color: #A8B7C9 !important;
-    font-size: 0.95rem;
+    font-size: 13px;
     line-height: 1.6;
     text-align: center;
     opacity: 1;
@@ -86,13 +102,7 @@
     margin: 0 auto 28px !important;
     padding: 26px;
     box-sizing: border-box;
-
-    background: linear-gradient(
-        135deg,
-        rgba(103, 232, 249, 0.09),
-        rgba(23, 35, 55, 0.98) 45%,
-        rgba(0, 206, 209, 0.07)
-    );
+    background-color: #191B1F;
 
     border: 1px solid rgba(103, 232, 249, 0.16);
     border-radius: 16px;
@@ -673,8 +683,8 @@
 
 .conteudo > .topo {
     display: flex;
-    justify-content: center;
-    text-align: center;
+    justify-content: flex-start;
+    text-align: left;
     margin-top: 10px;
     margin-bottom: 28px;
 }
@@ -682,7 +692,7 @@
 .conteudo > .topo > div {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
 }
 
 .conteudo > .formulario {
@@ -703,7 +713,7 @@
 }
 
 #modalEditarPendencia .modal-content {
-    background: #172337 !important;
+    background: #191B1F !important;
     color: #F8FAFC !important;
     border: 1px solid rgba(103, 232, 249, 0.25) !important;
     border-radius: 16px;
@@ -738,7 +748,7 @@
 #modalEditarPendencia .form-select {
     width: 100%;
     padding: 11px 13px;
-    background-color: #0F172A !important;
+    background-color: #191B1F !important;
     color: #F8FAFC !important;
     border: 1px solid var(--borda) !important;
     border-radius: 10px;
@@ -749,9 +759,8 @@
 
 #modalEditarPendencia .form-control:focus,
 #modalEditarPendencia .form-select:focus {
-    background-color: #0F172A !important;
+    background-color: #191B1F !important;
     color: #F8FAFC !important;
-    border-color: #00CED1 !important;
     outline: none;
     box-shadow: 0 0 0 3px rgba(0, 206, 209, 0.12);
 }

@@ -1,3 +1,4 @@
+@import url("variaveis.css");
 
 /* ==========================================
    FLUXY — CALENDÁRIO
@@ -42,38 +43,37 @@
 
 .calendario-header {
     display: flex;
-    justify-content: center;
-    text-align: center;
-    margin: 10px auto 28px;
+    justify-content: flex-start;
+    text-align: left;
+    margin: 10px auto 28px -130px;
 }
 
 .calendario-intro {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     gap: 8px;
 }
 
 .calendario-subtitulo {
     color: var(--cal-turquesa);
-    font-size: 0.75rem;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 2px;
-    text-transform: uppercase;
 }
 
 .calendario-intro h1 {
     margin: 0;
     color: var(--cal-texto);
-    font-size: 2rem;
-    font-weight: 800;
+    font-size: 26px;
+    font-weight: 700;
     letter-spacing: -0.5px;
 }
 
 .calendario-intro p {
     margin: 0;
     color: var(--cal-texto-secundario);
-    font-size: 0.95rem;
+    font-size: 13px;
     line-height: 1.6;
 }
 
@@ -755,4 +755,22 @@
 #novoEvento .projeto-evento .form-select option {
     background-color: var(--cal-card);
     color: var(--cal-texto);
+}
+
+/* ==========================================
+   RESPONSIVIDADE — LAYOUT
+========================================== */
+
+@media (max-width: 768px) {
+    .conteudo {
+        padding: 22px 15px !important;
+    }
+
+    .conteudo > header,
+    .conteudo > .calendario-header,
+    .inspiracao-card,
+    #calendario {
+        width: 100%;
+        max-width: 100%;
+    }
 }
