@@ -1,8 +1,6 @@
 
 @import url("variaveis.css");
 
-/* ===== ESTRUTURA DA PÁGINA ===== */
-
 * {
     box-sizing: border-box;
 }
@@ -13,8 +11,6 @@ body {
     background-color: #000;
     font-family: Arial, Helvetica, sans-serif;
 }
-
-/* ===== CONTEÚDO PRINCIPAL ===== */
 
 .admin-layout {
     display: flex;
@@ -32,8 +28,6 @@ body {
     background-color: #000;
 }
 
-/* ===== ÁREA DE CADASTRO ===== */
-
 .container-cadastro {
     display: block;
     width: 100%;
@@ -42,8 +36,6 @@ body {
     padding: 0;
     background-color: transparent;
 }
-
-/* Card externo */
 
 .card-cadastro {
     width: 100%;
@@ -55,8 +47,6 @@ body {
     box-shadow: none;
 }
 
-/* Título */
-
 .card-cadastro h1 {
     margin: 0 0 25px;
     color: #00CED1;
@@ -64,8 +54,6 @@ body {
     font-weight: 400;
     text-align: left;
 }
-
-/* ===== FORMULÁRIO ===== */
 
 #cadastroForm {
     display: grid;
@@ -75,8 +63,6 @@ body {
     background-color: #fff;
     border-radius: 8px;
 }
-
-/* Campos */
 
 .campo-cadastro {
     min-width: 0;
@@ -123,8 +109,6 @@ body {
     cursor: not-allowed;
 }
 
-/* ===== BOTÃO ===== */
-
 #cadastroForm .btn-cadastro {
     grid-column: 1 / -1;
     width: 100%;
@@ -144,8 +128,6 @@ body {
 #cadastroForm .btn-cadastro:hover {
     background-color: #00AEB2;
 }
-
-/* ===== RESPONSIVIDADE ===== */
 
 @media (max-width: 900px) {
     #cadastroForm {
@@ -175,12 +157,11 @@ body {
     }
 }
 
-/* ===== BOTÃO DE BUSCA ===== */
 .btn-busca {
     background-color: var(--fluxy-primary, #00CED1);
     color: #FFFFFF !important;
     border: none;
-    border-radius: 0 8px 8px 0; /* Arredonda só a direita para colar no input */
+    border-radius: 0 8px 8px 0; 
     padding: 10px 20px;
     font-weight: 600;
     display: flex;
@@ -194,7 +175,6 @@ body {
     transform: translateY(-1px);
 }
 
-/* ===== BOTÕES DE AÇÃO (Editar e Excluir) ===== */
 .btn-acao {
     color: #FFFFFF !important;
     border: none;
@@ -208,7 +188,6 @@ body {
     transition: all 0.2s ease;
 }
 
-/* Cor do Editar (Ciano) */
 .btn-editar {
     background-color: var(--fluxy-primary, #00CED1);
 }
@@ -218,7 +197,6 @@ body {
     transform: translateY(-2px);
 }
 
-/* Cor do Excluir (Vermelho) */
 .btn-excluir {
     background-color: #EF4444;
 }
@@ -227,11 +205,6 @@ body {
     background-color: #DC2626;
     transform: translateY(-2px);
 }
-
-
-/* =====================================
-   MODAL EDITAR USUÁRIO - FLUXY
-===================================== */
 
 #modalEditarUsuario .modal-dialog {
     display: flex;
@@ -251,8 +224,6 @@ body {
     overflow: hidden;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
 }
-
-/* CABEÇALHO */
 
 #modalEditarUsuario .modal-header {
     padding: 24px 30px;
@@ -278,8 +249,6 @@ body {
     transform: rotate(90deg);
 }
 
-/* CORPO */
-
 #modalEditarUsuario .modal-body {
     padding: 28px 30px;
 }
@@ -288,8 +257,6 @@ body {
     row-gap: 20px;
 }
 
-/* RÓTULOS */
-
 #modalEditarUsuario .form-label {
     display: block;
     color: #67E8F9;
@@ -297,8 +264,6 @@ body {
     font-weight: 700;
     margin-bottom: 10px;
 }
-
-/* CAMPOS */
 
 #modalEditarUsuario .form-control,
 #modalEditarUsuario .form-select {
@@ -318,16 +283,12 @@ body {
     box-shadow: 0 0 0 3px rgba(0, 206, 209, 0.13);
 }
 
-/* RODAPÉ */
-
 #modalEditarUsuario .modal-footer {
     display: flex;
     gap: 10px;
     padding: 18px 30px 26px;
     border-top: 1px solid rgba(103, 232, 249, 0.12);
 }
-
-/* BOTÕES */
 
 #modalEditarUsuario .modal-footer .btn {
     min-height: 42px;
@@ -338,8 +299,6 @@ body {
     font-weight: 700;
     transition: 0.25s ease;
 }
-
-/* CANCELAR */
 
 #modalEditarUsuario .btn-secondary {
     background: rgba(0, 206, 209, 0.08);
@@ -353,8 +312,6 @@ body {
     border-color: #00CED1;
 }
 
-/* SALVAR */
-
 #modalEditarUsuario .btn-primary {
     background: #00CED1;
     color: #0F172A;
@@ -367,8 +324,6 @@ body {
     color: #0F172A;
     transform: translateY(-1px);
 }
-
-/* RESPONSIVIDADE */
 
 @media (max-width: 576px) {
 

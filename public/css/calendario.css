@@ -1,9 +1,5 @@
 @import url("variaveis.css");
 
-/* ==========================================
-   FLUXY — CALENDÁRIO
-========================================== */
-
 :root {
     --cal-fundo: #0F172A;
     --cal-card: #172337;
@@ -16,10 +12,6 @@
     --cal-sucesso: #34D399;
     --cal-erro: #F87171;
 }
-
-/* ==========================================
-   ESTRUTURA PRINCIPAL
-========================================== */
 
 .conteudo {
     flex: 1;
@@ -36,10 +28,6 @@
     width: 100%;
     max-width: 1150px;
 }
-
-/* ==========================================
-   CABEÇALHO
-========================================== */
 
 .calendario-header {
     display: flex;
@@ -76,10 +64,6 @@
     font-size: 13px;
     line-height: 1.6;
 }
-
-/* ==========================================
-   CARD DE INSPIRAÇÃO
-========================================== */
 
 .inspiracao-card {
     display: flex;
@@ -153,10 +137,6 @@
     font-size: 0.82rem;
 }
 
-/* ==========================================
-   CALENDÁRIO — CONTAINER
-========================================== */
-
 #calendario {
     margin: 0 auto 30px;
     padding: 25px;
@@ -169,10 +149,6 @@
     color: var(--cal-texto);
     font-family: inherit;
 }
-
-/* ==========================================
-   FULLCALENDAR — CABEÇALHO
-========================================== */
 
 .fc .fc-toolbar {
     gap: 15px;
@@ -216,10 +192,6 @@
     border-color: var(--cal-ciano);
     color: var(--cal-fundo);
 }
-
-/* ==========================================
-   FULLCALENDAR — DIAS
-========================================== */
 
 .fc-theme-standard td,
 .fc-theme-standard th,
@@ -266,10 +238,6 @@
     color: #526176;
 }
 
-/* ==========================================
-   FULLCALENDAR — EVENTOS
-========================================== */
-
 .fc .fc-event {
     border: 1px solid rgba(103, 232, 249, 0.25);
     border-radius: 6px;
@@ -295,10 +263,6 @@
     color: var(--cal-ciano);
     font-weight: 600;
 }
-
-/* ==========================================
-   MODAIS — BASE
-========================================== */
 
 #novoEvento .modal-dialog,
 #modalVisualizarEvento .modal-dialog {
@@ -340,10 +304,6 @@
     border-top: 1px solid var(--cal-borda);
 }
 
-/* ==========================================
-   BOTÕES DE FECHAR
-========================================== */
-
 #novoEvento #fecharModal,
 #modalVisualizarEvento #fecharModal2 {
     display: flex;
@@ -367,10 +327,6 @@
     border-color: rgba(248, 113, 113, 0.4);
     color: var(--cal-erro);
 }
-
-/* ==========================================
-   FORMULÁRIOS
-========================================== */
 
 #novoEvento .titulo,
 #novoEvento .inicio,
@@ -422,10 +378,6 @@
     cursor: pointer;
 }
 
-/* ==========================================
-   SELEÇÃO DE SETORES
-========================================== */
-
 #novoEvento .setores-evento {
     padding-top: 10px;
 }
@@ -471,10 +423,6 @@
     cursor: pointer;
 }
 
-/* ==========================================
-   VISUALIZAÇÃO DO EVENTO
-========================================== */
-
 #modalVisualizarEvento #vizTitulo {
     margin-bottom: 20px;
     color: var(--cal-turquesa);
@@ -518,10 +466,6 @@
     border-radius: 20px;
     font-weight: 600;
 }
-
-/* ==========================================
-   BOTÕES DOS MODAIS
-========================================== */
 
 #novoEvento #botaoSalvarEvento,
 #modalVisualizarEvento #btnEditarEvento {
@@ -578,17 +522,9 @@
     color: var(--cal-fundo);
 }
 
-/* ==========================================
-   MODAL GLOBAL FLUXY
-========================================== */
-
 .modal-fluxy-overlay {
     backdrop-filter: blur(5px);
 }
-
-/* ==========================================
-   RESPONSIVIDADE
-========================================== */
 
 @media (max-width: 992px) {
     .conteudo {
@@ -707,11 +643,6 @@
     }
 }
 
-
-/* ==========================================
-   AJUSTE FINAL DE CENTRALIZAÇÃO
-========================================== */
-
 @media (min-width: 769px) {
     .conteudo > .calendario-header,
     .conteudo > .inspiracao-card,
@@ -729,7 +660,6 @@
     }
 }
 
-/* Seleção de projeto */
 #novoEvento .projeto-evento .form-select {
     width: 100%;
     padding: 11px 14px;
@@ -752,10 +682,6 @@
     background-color: var(--cal-card);
     color: var(--cal-texto);
 }
-
-/* ==========================================
-   RESPONSIVIDADE — LAYOUT
-========================================== */
 
 @media (max-width: 768px) {
     .conteudo {

@@ -5,7 +5,6 @@ const perfilSelecionado = document.getElementById("perfil");
 const divEmpresa = document.getElementById("div-empresa");
 const divSetor = document.getElementById("div-setor");
 
-// Função centralizada para buscar e preencher os setores de uma empresa
 async function carregarSetoresPorEmpresa(empresaId) {
     if (!campoSetor) return;
 
@@ -40,7 +39,6 @@ async function carregarSetoresPorEmpresa(empresaId) {
             campoSetor.add(new Option(setor.setor, setor.id));
         });
 
-        // Libera o campo de setor se o perfil for funcionário
         if (perfilSelecionado && perfilSelecionado.value === "funcionario") {
             campoSetor.disabled = false;
         }
@@ -51,14 +49,12 @@ async function carregarSetoresPorEmpresa(empresaId) {
     }
 }
 
-// Dispara automaticamente ao carregar a página (ideal para o Admin da Empresa)
 document.addEventListener("DOMContentLoaded", async () => {
     if (campoEmpresa && campoEmpresa.disabled && campoEmpresa.value) {
         await carregarSetoresPorEmpresa(campoEmpresa.value);
     }
 });
 
-// Controle de exibição ao trocar o perfil (usado pelo Admin Geral)
 if (perfilSelecionado) {
     perfilSelecionado.addEventListener("change", () => {
         if (perfilSelecionado.value === "administrador") {
@@ -77,7 +73,7 @@ if (perfilSelecionado) {
         } else {
             divEmpresa.style.display = "block";
             divSetor.style.display = "block";
-            // Só libera o campo de empresa se não estiver travado para admin_empresa
+
             if (!document.getElementById("empresaHidden")) {
                 campoEmpresa.disabled = false;
             }
@@ -88,7 +84,6 @@ if (perfilSelecionado) {
     });
 }
 
-// Dispara ao trocar manualmente a empresa (usado pelo Admin Geral)
 if (campoEmpresa) {
     campoEmpresa.addEventListener("change", async () => {
         await carregarSetoresPorEmpresa(campoEmpresa.value);
@@ -202,7 +197,6 @@ if (formulario) {
                 return;
             }
 
-            // Recarrega a própria página de cadastro para atualizar a tabela
             window.location.reload();
 
         } catch (erro) {
@@ -211,8 +205,6 @@ if (formulario) {
         }
     });
 }
-
-// --- EDIÇÃO E EXCLUSÃO DE USUÁRIOS ---
 
 const editPerfil = document.getElementById("editUsuarioPerfil");
 const editEmpresa = document.getElementById("editUsuarioEmpresa");

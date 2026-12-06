@@ -1,10 +1,6 @@
 
 @import url("variaveis.css");
 
-/* ==========================================
-   VARIÁVEIS
-========================================== */
-
 :root {
     --cal-primary: #00CED1;
     --cal-secondary: #67E8F9;
@@ -16,10 +12,6 @@
     --cal-background: #F8FAFC;
     --cal-white: #FFFFFF;
 }
-
-/* ==========================================
-   ESTRUTURA GERAL
-========================================== */
 
 body {
     background-color: var(--fundo);
@@ -38,10 +30,6 @@ body {
     min-width: 0;
     box-sizing: border-box;
 }
-
-/* ==========================================
-   FLUXY — SIDEBAR
-========================================== */
 
 .sidebar {
     position: fixed;
@@ -66,7 +54,6 @@ body {
     z-index: 1000;
 }
 
-/* Rolagem */
 .sidebar::-webkit-scrollbar {
     width: 5px;
 }
@@ -76,7 +63,6 @@ body {
     border-radius: 10px;
 }
 
-/* Logo */
 .sidebar .logo {
     width: 100%;
     flex: 0 0 auto;
@@ -99,7 +85,6 @@ body {
     margin: 0;
 }
 
-/* Navegação */
 .sidebar .menu {
     display: flex;
     flex-direction: column;
@@ -111,7 +96,6 @@ body {
     padding: 0;
 }
 
-/* Grupo principal */
 .sidebar .menu-espacamento {
     display: flex;
     flex-direction: column;
@@ -122,7 +106,6 @@ body {
     padding: 0;
 }
 
-/* Botões */
 .sidebar .menu-item {
     display: flex;
     align-items: center;
@@ -152,7 +135,6 @@ body {
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Ícones */
 .sidebar .menu-item i {
     display: flex;
     align-items: center;
@@ -167,7 +149,6 @@ body {
     font-size: 21px;
 }
 
-/* Textos */
 .sidebar .menu-item span {
     display: block;
     margin: 0;
@@ -175,7 +156,6 @@ body {
     line-height: 1.4;
 }
 
-/* Hover */
 .sidebar .menu-item:hover {
     background-color: rgba(103, 232, 249, 0.07);
     color: #67E8F9;
@@ -185,7 +165,6 @@ body {
     color: #67E8F9;
 }
 
-/* Item ativo */
 .sidebar .menu-item.ativo {
     background-color: rgba(0, 206, 209, 0.13);
     border-color: rgba(103, 232, 249, 0.15);
@@ -197,7 +176,6 @@ body {
     color: #67E8F9;
 }
 
-/* Título dos setores */
 .titulo-setores {
     display: flex;
     align-items: center;
@@ -213,7 +191,6 @@ body {
     text-transform: uppercase;
 }
 
-/* Menu inferior */
 .sidebar .menu-final {
     display: flex;
     flex-direction: column;
@@ -225,10 +202,6 @@ body {
 
     flex-shrink: 0;
 }
-
-/* ==========================================
-   TOPO DO DASHBOARD
-========================================== */
 
 .topo {
     display: flex;
@@ -288,10 +261,6 @@ body {
     font-size: 8px;
 }
 
-/* ==========================================
-   PAINEL LATERAL
-========================================== */
-
 .laretal {
     position: fixed;
     top: 0;
@@ -339,10 +308,6 @@ body {
     margin: 0;
     overflow-wrap: break-word;
 }
-
-/* ==========================================
-   NOVA PUBLICAÇÃO
-========================================== */
 
 .novo-comunicado {
     width: 100%;
@@ -483,10 +448,6 @@ body {
     transform: translateY(-1px);
 }
 
-/* ==========================================
-   FEED
-========================================== */
-
 .feed {
     width: 100%;
     min-width: 0;
@@ -540,7 +501,6 @@ body {
     gap: 10px;
 }
 
-/* Publicação */
 .comunicado {
     display: flex;
     gap: 15px;
@@ -643,7 +603,6 @@ body {
     position: relative;
 }
 
-/* Menu de publicação */
 .menu-publicacao {
     position: absolute;
     top: 100%;
@@ -704,7 +663,6 @@ body {
     transition: 0.3s;
 }
 
-/* Tags */
 .tag {
     background-color: #005B5C;
     color: var(--ciano);
@@ -733,10 +691,6 @@ body {
     gap: 4px;
 }
 
-/* ==========================================
-   AGENDA GERAL
-========================================== */
-
 #listaAgendaGeral {
     display: flex;
     flex-direction: column;
@@ -744,7 +698,6 @@ body {
     padding: 8px 0;
 }
 
-/* Agenda vazia */
 #listaAgendaGeral.agenda-vazia {
     display: flex;
     justify-content: center;
@@ -757,7 +710,6 @@ body {
     text-align: center;
 }
 
-/* Cartão do evento */
 .agenda-evento {
     display: flex;
     align-items: center;
@@ -780,7 +732,6 @@ body {
     transform: translateY(-2px);
 }
 
-/* Data */
 .agenda-evento-data {
     display: flex;
     flex-direction: column;
@@ -807,7 +758,6 @@ body {
     color: #0F766E;
 }
 
-/* Informações */
 .agenda-evento-detalhes {
     display: flex;
     flex: 1;
@@ -829,7 +779,6 @@ body {
     font-size: 12px;
 }
 
-/* Status */
 .agenda-evento-status {
     align-self: flex-start;
     width: fit-content;
@@ -849,7 +798,6 @@ body {
     color: #166534;
 }
 
-/* Evento concluído */
 .agenda-evento.evento-concluido {
     background-color: #F0FDF4;
     border-color: #BBF7D0;
@@ -869,7 +817,6 @@ body {
     color: #166534;
 }
 
-/* Botão concluir */
 .btn-concluir-agenda {
     display: flex;
     align-items: center;
@@ -904,7 +851,6 @@ body {
     transform: none;
 }
 
-/* Botão de evento concluído */
 .agenda-evento.evento-concluido .btn-concluir-agenda {
     background-color: #DCFCE7;
     color: #166534;
@@ -914,10 +860,6 @@ body {
 .agenda-evento.evento-concluido .btn-concluir-agenda:hover {
     background-color: #BBF7D0;
 }
-
-/* ==========================================
-   PENDÊNCIAS NO DASHBOARD
-========================================== */
 
 .card-pendencias {
     display: flex;
@@ -1043,10 +985,6 @@ body {
     font-size: 13px;
     margin: 0;
 }
-
-/* ==========================================
-   RESPONSIVIDADE
-========================================== */
 
 @media (max-width: 1100px) {
     .layout {

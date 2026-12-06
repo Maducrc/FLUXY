@@ -22,11 +22,6 @@ document.addEventListener("DOMContentLoaded", () => {
         modal.hidden = true;
     });
 
-
-    // =====================================
-    // FUNÇÃO PARA ENVIAR REQUISIÇÕES
-    // =====================================
-
     async function enviarDados(url, dados) {
 
         const resposta = await fetch(url, {
@@ -45,11 +40,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         return resultado;
     }
-
-
-    // =====================================
-    // ATUALIZAR PERFIL
-    // =====================================
 
     const formPerfil = document.getElementById("formPerfil");
 
@@ -83,11 +73,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
     });
-
-
-    // =====================================
-    // ALTERAR SENHA
-    // =====================================
 
     const formSenha = document.getElementById("formSenha");
 
@@ -132,11 +117,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
     });
-
-
-    // =====================================
-    // SALVAR NOTIFICAÇÕES
-    // =====================================
 
     const btnNotificacoes = document.getElementById("salvarNotificacoes");
 

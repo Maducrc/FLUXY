@@ -17,14 +17,10 @@ body {
     font-family: Arial, sans-serif;
 }
 
-/* ===== ESTRUTURA DO PAINEL ===== */
-
 .admin-layout {
     display: flex;
     min-height: 100vh;
 }
-
-/* ===== MENU LATERAL ===== */
 
 .admin-sidebar {
     width: 250px;
@@ -102,8 +98,6 @@ body {
     color: var(--ciano);
 }
 
-/* ===== CONTEÚDO PRINCIPAL ===== */
-
 .admin-main {
     flex: 1;
     min-width: 0;
@@ -133,8 +127,6 @@ body {
     margin: 4px 0 0;
 }
 
-/* ===== CARDS DE INDICADORES ===== */
-
 .admin-stats {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -161,8 +153,6 @@ body {
     font-weight: 700;
     color: #CBD5E1;
 }
-
-/* ===== AÇÕES RÁPIDAS ===== */
 
 .admin-section {
     margin-bottom: 28px;
@@ -208,8 +198,6 @@ body {
     font-size: 20px;
 }
 
-/* ===== RESPONSIVIDADE ===== */
-
 @media (max-width: 768px) {
     .admin-layout {
         flex-direction: column;
@@ -242,8 +230,6 @@ body {
     }
 }
 
-/* ===== TABELA DE EMPRESAS ===== */
-
 .admin-table-container {
     width: 100%;
     overflow-x: auto;
@@ -259,7 +245,6 @@ body {
     color: var(--turquesa);
 }
 
-/* Cabeçalho */
 .admin-table thead th {
     padding: 16px 20px;
     background-color: var(--fluxy-hoover);
@@ -272,7 +257,6 @@ body {
     white-space: nowrap;
 }
 
-/* Células */
 .admin-table tbody td {
     padding: 18px 20px;
     font-size: 14px;
@@ -280,12 +264,10 @@ body {
     vertical-align: middle;
 }
 
-/* Última linha sem borda inferior */
 .admin-table tbody tr:last-child td {
     border-bottom: none;
 }
 
-/* Efeito ao passar o mouse */
 .admin-table tbody tr {
     transition: background-color 0.2s ease;
 }
@@ -294,13 +276,11 @@ body {
     background-color: var(--fluxy-primary);
 }
 
-/* Nome da empresa */
 .admin-table .company-name {
     color: #0f172a;
     font-weight: 600;
 }
 
-/* Contadores */
 .admin-table .table-count {
     display: inline-flex;
     align-items: center;
@@ -314,14 +294,12 @@ body {
     font-weight: 700;
 }
 
-/* Mensagem de tabela vazia */
 .admin-table .empty-state {
     padding: 32px 20px;
     color: #64748b;
     text-align: center;
 }
 
-/* Ajustes para telas menores */
 @media (max-width: 576px) {
     .admin-table thead th,
     .admin-table tbody td {
@@ -337,11 +315,6 @@ body {
     }
 }
 
-
-/* =====================================
-   MODAL GERENCIAR EMPRESA - FLUXY
-===================================== */
-
 #modalEditarEmpresa .modal-dialog {
     max-width: 920px;
 }
@@ -354,8 +327,6 @@ body {
     overflow: hidden;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
 }
-
-/* CABEÇALHO */
 
 #modalEditarEmpresa .modal-header {
     padding: 24px 30px;
@@ -381,13 +352,9 @@ body {
     transform: rotate(90deg);
 }
 
-/* CORPO */
-
 #modalEditarEmpresa .modal-body {
     padding: 28px 30px 32px;
 }
-
-/* CAMPO EMPRESA */
 
 #modalEditarEmpresa .form-label {
     color: #67E8F9;
@@ -433,8 +400,6 @@ body {
     transform: translateY(-1px);
 }
 
-/* SEÇÕES */
-
 #modalEditarEmpresa .modal-body > .row {
     margin-top: 26px;
 }
@@ -447,8 +412,6 @@ body {
     margin-bottom: 14px;
     border-bottom: 1px solid rgba(103, 232, 249, 0.2) !important;
 }
-
-/* LISTAS */
 
 #modalEditarEmpresa .list-group {
     gap: 10px;
@@ -478,8 +441,6 @@ body {
     transform: translateY(-1px);
 }
 
-/* FUNCIONÁRIOS */
-
 #modalEditarEmpresa .list-group-item strong {
     display: block;
     color: #F8FAFC;
@@ -495,8 +456,6 @@ body {
     color: #94A3B8 !important;
     font-size: 11px;
 }
-
-/* BOTÕES DE NAVEGAÇÃO */
 
 #modalEditarEmpresa .list-group-item a {
     flex-shrink: 0;
@@ -527,16 +486,12 @@ body {
     border-color: #00CED1;
 }
 
-/* LISTA VAZIA */
-
 #modalEditarEmpresa .list-group-item.text-muted {
     justify-content: center;
     color: #94A3B8 !important;
     font-size: 12px;
     background: rgba(148, 163, 184, 0.04);
 }
-
-/* RESPONSIVIDADE */
 
 @media (max-width: 576px) {
 
@@ -570,8 +525,6 @@ body {
         font-size: 10px;
     }
 }
-
-/* CENTRALIZAR MODAL NA TELA */
 
 #modalEditarEmpresa .modal-dialog {
     display: flex;

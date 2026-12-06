@@ -39,7 +39,7 @@
     justify-content: center;
     text-align: center;
     margin: 10px auto 28px !important;
-    margin-left: 10px;
+    margin-left: 10px ;
 }
 
 .topo > div {
@@ -91,10 +91,6 @@
     opacity: 1;
 }
 
-/* ==========================================
-   PAINEL DE CADASTRO
-========================================== */
-
 .conteudo > .formulario {
     width: 100%;
     max-width: 1150px;
@@ -118,10 +114,6 @@
     padding-bottom: 14px;
     border-bottom: 1px solid var(--borda);
 }
-
-/* ==========================================
-   LABELS E CAMPOS
-========================================== */
 
 .formulario .form-label {
     color: var(--branco-gelo);
@@ -191,10 +183,6 @@
     resize: vertical;
 }
 
-/* ==========================================
-   BOTÃO DE CADASTRO
-========================================== */
-
 .formulario .btn-primary {
     padding: 11px 20px;
     border: 1px solid var(--turquesa);
@@ -218,10 +206,6 @@
 .formulario .btn-primary:focus {
     box-shadow: 0 0 0 3px rgba(0, 206, 209, 0.18) !important;
 }
-
-/* ==========================================
-   SETORES RESPONSÁVEIS
-========================================== */
 
 .setores-lista {
     display: grid;
@@ -275,10 +259,6 @@
     outline: 2px solid var(--turquesa);
     outline-offset: 3px;
 }
-
-/* ==========================================
-   PENDÊNCIAS QUE SERÃO BLOQUEADAS
-========================================== */
 
 .bloqueadas-lista {
     display: flex;
@@ -387,10 +367,6 @@
     margin-bottom: 18px;
 }
 
-/* ==========================================
-   CARDS DE PENDÊNCIAS
-========================================== */
-
 .dependencia {
     background-color: var(--card);
     border: 1px solid var(--borda);
@@ -432,10 +408,6 @@
     font-weight: 600;
 }
 
-/* ==========================================
-   INDICADORES DE PRIORIDADE
-========================================== */
-
 .indicador {
     display: inline-block;
     width: 11px;
@@ -458,10 +430,6 @@
     background: #22C55E;
     box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.12);
 }
-
-/* ==========================================
-   BADGES DE PRIORIDADE
-========================================== */
 
 .badge-prioridade {
     display: inline-block;
@@ -490,10 +458,6 @@
     color: #86EFAC;
     border: 1px solid rgba(34, 197, 94, 0.20);
 }
-
-/* ==========================================
-   BOTÃO RESOLVER
-========================================== */
 
 .btn-resolver {
     padding: 8px 14px;
@@ -541,10 +505,6 @@
     font-size: 12px;
 }
 
-/* ==========================================
-   LISTA VAZIA E BLOQUEIOS
-========================================== */
-
 .lista > p.text-muted {
     color: var(--pendencia-muted) !important;
     text-align: center;
@@ -561,10 +521,6 @@
 .texto-bloqueado strong {
     color: #FCD34D;
 }
-
-/* ==========================================
-   RESPONSIVIDADE
-========================================== */
 
 @media (max-width: 992px) {
     .conteudo {
@@ -640,10 +596,6 @@
     }
 }
 
-/* ==========================================
-   CENTRALIZAÇÃO — PENDÊNCIAS
-========================================== */
-
 .layout {
     display: block;
     width: 100%;
@@ -702,11 +654,6 @@
 .conteudo > .lista {
     margin-top: 0 !important;
 }
-
-
-/* ==========================================
-   MODAL DE EDIÇÃO DE PENDÊNCIAS
-========================================== */
 
 #modalEditarPendencia .modal-dialog {
     max-width: 600px;

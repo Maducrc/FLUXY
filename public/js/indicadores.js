@@ -9,17 +9,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             throw new Error("Erro ao buscar indicadores.");
         }
 
-        // ==========================================
-        // CARDS DE INDICADORES
-        // ==========================================
-
         document.getElementById("cardMttr").innerText = dados.mttr ?? 0;
         document.getElementById("cardDuracaoEvento").innerText = dados.eventosDuracao ?? 0;
         document.getElementById("cardLeadTime").innerText = dados.projetosLeadTime ?? 0;
-
-        // ==========================================
-        // IDENTIDADE VISUAL FLUXY
-        // ==========================================
 
         const cores = {
             ciano: "#00CED1",
@@ -36,10 +28,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         Chart.defaults.color = cores.texto;
         Chart.defaults.font.family = "'Inter', 'Arial', sans-serif";
         Chart.defaults.font.size = 11;
-
-        // ==========================================
-        // LEGENDA
-        // ==========================================
 
         const opcoesLegenda = {
             position: "bottom",
@@ -66,10 +54,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 event.native.target.style.cursor = "default";
             }
         };
-
-        // ==========================================
-        // TOOLTIP PERSONALIZADO
-        // ==========================================
 
         const opcoesTooltip = {
             enabled: true,
@@ -122,10 +106,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
         };
 
-        // ==========================================
-        // EIXOS DOS GRÁFICOS
-        // ==========================================
-
         const opcoesEixos = {
             x: {
                 grid: {
@@ -161,11 +141,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     display: false
                 }
             }
-        };
-
-        // ==========================================
-        // GRÁFICO 1 — PENDÊNCIAS
-        // ==========================================
+        }
 
         const labelsPendencias = dados.pendenciasMes.map(d => d.mes);
         const abertas = dados.pendenciasMes.map(d => Number(d.abertas) || 0);
@@ -259,10 +235,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
         });
 
-        // ==========================================
-        // GRÁFICO 2 — STATUS DOS EVENTOS
-        // ==========================================
-
         let evtConcluidos = 0;
         let evtPendentes = 0;
 
@@ -334,10 +306,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 }
             }
         });
-
-        // ==========================================
-        // GRÁFICO 3 — EVENTOS POR SETOR
-        // ==========================================
 
         const labelsSetores = dados.eventosSetor.map(s => s.setor);
         const valoresSetores = dados.eventosSetor.map(s => Number(s.total) || 0);
@@ -438,10 +406,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 }
             }
         });
-
-        // ==========================================
-        // GRÁFICO 4 — STATUS DOS PROJETOS
-        // ==========================================
 
         let projConcluidos = 0;
         let projPendentes = 0;

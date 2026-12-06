@@ -12,11 +12,6 @@ const pesquisaProjeto = document.getElementById("pesquisaProjeto");
 const filtroStatus = document.getElementById("filtroStatus");
 const listaProjetos = document.getElementById("listaProjetos");
 
-
-// ==========================================
-// MODAL GLOBAL FLUXY
-// ==========================================
-
 function abrirModalFluxy(tipo, titulo, mensagem, confirmacao = false) {
     return new Promise((resolve) => {
         const overlay = document.getElementById("modalFluxy");
@@ -72,11 +67,6 @@ function confirmarAcao(titulo, mensagem) {
     return abrirModalFluxy("confirmacao", titulo, mensagem, true);
 }
 
-
-// ==========================================
-// CADASTRAR PROJETO
-// ==========================================
-
 formProjeto.addEventListener("submit", async (e) => {
     e.preventDefault();
 
@@ -118,11 +108,6 @@ formProjeto.addEventListener("submit", async (e) => {
     }
 });
 
-
-// ==========================================
-// FILTRAR PROJETOS
-// ==========================================
-
 function filtrarProjetos() {
     const termo = pesquisaProjeto.value.toLowerCase();
     const statusFiltro = filtroStatus.value;
@@ -146,11 +131,6 @@ function filtrarProjetos() {
 
 pesquisaProjeto.addEventListener("input", filtrarProjetos);
 filtroStatus.addEventListener("change", filtrarProjetos);
-
-
-// ==========================================
-// ALTERAR STATUS DO PROJETO
-// ==========================================
 
 async function toggleStatus(botao) {
     const id = botao.dataset.id;
@@ -192,11 +172,6 @@ async function toggleStatus(botao) {
         );
     }
 }
-
-
-// ==========================================
-// EXCLUIR PROJETO
-// ==========================================
 
 async function excluirProjeto(botao) {
     const id = botao.dataset.id;
@@ -242,11 +217,6 @@ async function excluirProjeto(botao) {
         );
     }
 }
-
-
-// ==========================================
-// ABRIR MODAL DE EDIÇÃO
-// ==========================================
 
 async function abrirModalEditar(botao) {
     const id = botao.dataset.id;
@@ -318,9 +288,6 @@ async function abrirModalEditar(botao) {
             }
         });
 
-
-        // PENDÊNCIAS E EVENTOS VINCULADOS
-
         const areaVinculados = document.getElementById("areaVinculados");
 
         const listaPend = document.getElementById(
@@ -361,9 +328,6 @@ async function abrirModalEditar(botao) {
 
         areaVinculados.style.display = "flex";
 
-
-        // ARQUIVOS ANEXADOS
-
         const listaArquivos = document.getElementById("editArquivosList");
 
         listaArquivos.innerHTML = "";
@@ -402,9 +366,6 @@ async function abrirModalEditar(botao) {
             });
         }
 
-
-        // EXIBIR MODAL DE EDIÇÃO
-
         new bootstrap.Modal(
             document.getElementById("modalEditarProjeto")
         ).show();
@@ -420,11 +381,6 @@ async function abrirModalEditar(botao) {
     }
 }
 
-
-// ==========================================
-// MARCAR ARQUIVOS PARA EXCLUSÃO
-// ==========================================
-
 function marcarExclusaoArquivo(idArquivo) {
     document.getElementById(`li_arq_${idArquivo}`).style.display = "none";
 
@@ -438,11 +394,6 @@ function marcarExclusaoArquivo(idArquivo) {
 
     inputExcluir.value = JSON.stringify(lista);
 }
-
-
-// ==========================================
-// SALVAR EDIÇÃO DO PROJETO
-// ==========================================
 
 async function salvarEdicao() {
     const id = document.getElementById("editProjetoId").value;
@@ -463,9 +414,6 @@ async function salvarEdicao() {
         document.querySelectorAll(".setor-edit:checked")
     ).map(cb => cb.value);
 
-
-    // VALIDAR TÍTULO
-
     if (!titulo) {
         await mostrarMensagem(
             "aviso",
@@ -475,9 +423,6 @@ async function salvarEdicao() {
 
         return;
     }
-
-
-    // MONTAR FORMULÁRIO
 
     const formData = new FormData();
 
@@ -492,9 +437,6 @@ async function salvarEdicao() {
     for (let i = 0; i < novosArquivos.length; i++) {
         formData.append("arquivos", novosArquivos[i]);
     }
-
-
-    // ENVIAR ALTERAÇÕES
 
     try {
         const resp = await fetch(`/acompanhamentos/${id}`, {

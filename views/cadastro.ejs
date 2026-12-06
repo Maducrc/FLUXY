@@ -1,17 +1,6 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-   <meta charset="UTF-8">
-   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <title>Gerenciar Usuários | Fluxy</title>
-
-   <!-- Bootstrap -->
    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-   
-   <!-- Bootstrap Icons -->
    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
    
-   <!-- CSS -->
    <link rel="stylesheet" href="/css/admin.css">
    <link rel="stylesheet" href="/css/inicio.css">
    <link rel="stylesheet" href="/css/cadastro-user.css">
@@ -24,7 +13,6 @@
    <aside class="admin-sidebar">
 
         <% if (usuario.perfil === 'administrador') { %>
-        <!-- Sidebar do Administrador Geral -->
         <div class="admin-brand">
             <div class="logo">
                 <img src="/img/logo.png" alt="Fluxy">
@@ -56,7 +44,6 @@
             </div>
         </nav>
     <% } else { %>
-        <!-- Sidebar do Administrador da Empresa -->
         <aside class="sidebar">
             <div class="logo">
                 <img src="/img/logo.png" alt="Fluxy">
@@ -87,7 +74,7 @@
                         <i class="bi bi-stars"></i>
                         <span>Fluxy Intelligence</span>
                     </a>
-                    <!-- Atalhos adicionais para gerenciar empresa -->
+
                     <a href="/cadastro-setor" class="menu-item">
                         <i class="bi bi-diagram-3"></i>
                         <span>Setores</span>
@@ -314,5 +301,4 @@
 <script src="/js/cadastro.js"></script>
 <script src="/js/logout.js"></script>
 
-</body>
-</html>
+

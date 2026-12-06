@@ -1,26 +1,12 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Acompanhamentos | Fluxy</title>
-
-    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-    
-    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-    
-    <!-- CSS do Sistema -->
+
     <link rel="stylesheet" href="/css/inicio.css">
     <link rel="stylesheet" href="/css/acompanhamentos.css">
     <link rel="stylesheet" href="/css/modal.css">
-</head>
-<body>
 
     <div class="layout">
 
-        <!-- Inicio SideBar -->
         <aside class="sidebar">
             <div class="logo">
                 <img src="/img/logo.png" alt="Fluxy">
@@ -86,9 +72,7 @@
                 </div>
             </nav>
         </aside>
-        <!-- Fim SideBar-->
-
-        <!-- Início Conteúdo Principal -->
+    
         <main class="conteudo" id="paginaAcompanhamentos" 
         data-setores='<%- JSON.stringify(setores || []) %>' 
         data-setor-usuario="<%= usuario.setor_id || '' %>"  style="margin-right: 0;">
@@ -105,7 +89,6 @@
                 </div>
             </header>
 
-            <!-- FORMULÁRIO DE CRIAÇÃO -->
             <section class="card-cadastro mb-4" style="background-color: var(--card); padding: 20px; border-radius: 12px;">
                 <h2 style="color: var(--ciano); font-size: 18px; margin-bottom: 20px;">Criar Novo Projeto</h2>
                 <form id="formProjeto" enctype="multipart/form-data">
@@ -162,7 +145,6 @@
                 </form>
             </section>
 
-            <!-- BARRA DE PESQUISA E FILTRO -->
             <div class="d-flex gap-2 mb-4">
                 <div class="input-group">
                     <input type="text" id="pesquisaProjeto" class="form-control" placeholder="Pesquisar projeto pelo nome...">
@@ -175,7 +157,6 @@
                 </select>
             </div>
 
-            <!-- LISTA DE PROJETOS -->
             <div class="lista-projetos" id="listaProjetos">
                 <% if (!projetos || projetos.length === 0) { %>
                     <p class="text-white text-center">Nenhum projeto encontrado.</p>
@@ -229,7 +210,6 @@
                                 </div>
                             <% } %>
 
-                            <!-- BOTÕES DE AÇÃO -->
                             <div class="acoes-projeto mt-3 d-flex gap-2 border-top pt-3" style="border-color: rgba(255,255,255,0.1) !important;">
                                 <button class="btn btn-sm btn-outline-info" 
                                         data-id="<%= proj.id %>" 
@@ -256,10 +236,8 @@
                 <% } %>
             </div>
         </main>
-        <!-- Fim Conteúdo Principal-->
     </div>
 
-    <!-- MODAL DE EDIÇÃO -->
     <div class="modal fade" id="modalEditarProjeto" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content" style="background-color: #191B1F; border: 1px solid #00CED1;">
@@ -294,11 +272,9 @@
                         </div>
                     </div>
 
-                    <!-- ÁREA DE ARQUIVOS -->
                     <div class="mb-3 border-top pt-3" style="border-color: rgba(255,255,255,0.1) !important;">
                         <label class="form-label d-block">Arquivos Atuais</label>
                         <ul id="editArquivosList" class="list-unstyled d-flex flex-column gap-2 mb-3">
-                            <!-- Preenchido via JS -->
                         </ul>
 
                         <label class="form-label">Adicionar Novos Arquivos</label>
@@ -313,7 +289,6 @@
         </div>
     </div>
 
-    <!-- Modal Fluxy Global -->
     <div class="modal-fluxy-overlay" id="modalFluxy" hidden>
         <section class="modal-fluxy" role="dialog" aria-modal="true">
             <div class="modal-fluxy-icone" id="modalFluxyIcone">
@@ -328,7 +303,6 @@
         </section>
     </div>
 
-    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/js/acompanhamentos.js"></script>
     <script src="/js/logout.js"></script> 

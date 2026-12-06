@@ -1,10 +1,5 @@
 @import url("variaveis.css");
 
-
-/* ==========================================
-   FLUXY — INDICADORES
-========================================== */
-
 .indicadores-pagina {
     min-width: 0;
     padding: 35px 38px 30px;
@@ -17,10 +12,6 @@
     max-width: none;
     margin: 0 auto;
 }
-
-/* ==========================================
-   CABEÇALHO
-========================================== */
 
 .indicadores-header {
     display: flex;
@@ -80,10 +71,6 @@
     font-size: px;
 }
 
-/* ==========================================
-   SEÇÕES
-========================================== */
-
 .secao-indicadores {
     margin-bottom: 39px;
 }
@@ -132,10 +119,6 @@
     font-weight: 700;
     white-space: nowrap;
 }
-
-/* ==========================================
-   CARDS DE INDICADORES
-========================================== */
 
 .card-indicador {
     --cor-card: #00CED1;
@@ -259,10 +242,6 @@
     color: var(--cor-card);
 }
 
-/* ==========================================
-   GRÁFICOS
-========================================== */
-
 .grafico-container {
     height: 100%;
     min-height: 340px;
@@ -337,10 +316,6 @@
     margin: 0 auto;
 }
 
-/* ==========================================
-   RODAPÉ
-========================================== */
-
 .indicadores-footer {
     display: flex;
     align-items: center;
@@ -356,10 +331,6 @@
     font-size: 0.9rem;
 }
 
-/* ==========================================
-   CORREÇÃO DE LARGURA — SIDEBAR
-========================================== */
-
 .indicadores-pagina {
     margin-left: 250px;
     margin-right: 0 !important;
@@ -368,10 +339,6 @@
     padding: 35px 38px 30px;
     box-sizing: border-box;
 }
-
-/* ==========================================
-   RESPONSIVIDADE
-========================================== */
 
 @media (max-width: 1100px) {
     .indicadores-pagina {

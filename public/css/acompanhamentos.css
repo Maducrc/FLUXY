@@ -1,9 +1,3 @@
-
-/* ==========================================================
-   FLUXY — ACOMPANHAMENTOS
-   Corporate Tech Interface
-   ========================================================== */
-
 #paginaAcompanhamentos {
     --ac-cyan: #00CED1;
     --ac-light: #67E8F9;
@@ -20,10 +14,6 @@
     color: var(--ac-white);
     padding-bottom: 50px;
 }
-
-/* ==========================================================
-   CABEÇALHO
-   ========================================================== */
 
 #paginaAcompanhamentos .topo {
     position: relative;
@@ -60,10 +50,6 @@
     margin: 0;
     letter-spacing: 0.1px;
 }
-
-/* ==========================================================
-   PAINEL DE CRIAÇÃO
-   ========================================================== */
 
 #paginaAcompanhamentos .card-cadastro {
     position: relative;
@@ -107,8 +93,6 @@
     box-shadow: 0 0 12px rgba(0, 206, 209, 0.35);
 }
 
-/* Rótulos */
-
 #paginaAcompanhamentos .card-cadastro .form-label {
     display: block;
     color: #D5E1EC !important;
@@ -117,8 +101,6 @@
     margin-bottom: 9px;
     letter-spacing: 0.1px;
 }
-
-/* Campos de texto */
 
 #paginaAcompanhamentos .card-cadastro .form-control {
     min-height: 43px;
@@ -152,8 +134,6 @@
 #paginaAcompanhamentos .card-cadastro .mb-3 {
     margin-bottom: 21px !important;
 }
-
-/* Setores participantes */
 
 #paginaAcompanhamentos .card-cadastro .form-check {
     display: inline-flex;
@@ -191,10 +171,6 @@
     margin: 0;
     cursor: pointer;
 }
-
-/* ==========================================================
-   ARQUIVOS — CAMPO DE UPLOAD
-   ========================================================== */
 
 #paginaAcompanhamentos #arquivosProjeto {
     display: block;
@@ -258,8 +234,6 @@
     border-color: var(--ac-cyan);
 }
 
-/* Compatibilidade com navegadores WebKit */
-
 #paginaAcompanhamentos #arquivosProjeto::-webkit-file-upload-button {
     height: 40px;
     box-sizing: border-box;
@@ -278,10 +252,6 @@
 
     cursor: pointer;
 }
-
-/* ==========================================================
-   PENDÊNCIAS E EVENTOS
-   ========================================================== */
 
 #paginaAcompanhamentos .card-cadastro .row.mb-3 {
     margin-top: 5px;
@@ -308,8 +278,6 @@
 #paginaAcompanhamentos .card-cadastro .row.mb-3 .form-check:hover {
     background: rgba(0, 206, 209, 0.06);
 }
-
-/* Botão de cadastro */
 
 #paginaAcompanhamentos .btn-publicar {
     display: inline-flex;
@@ -338,10 +306,6 @@
 #paginaAcompanhamentos .btn-publicar:active {
     transform: translateY(0);
 }
-
-/* ==========================================================
-   PESQUISA E FILTROS
-   ========================================================== */
 
 #paginaAcompanhamentos > .d-flex.gap-2.mb-4 {
     align-items: center;
@@ -413,18 +377,12 @@
     color: #F1F5F9;
 }
 
-/* ==========================================================
-   LISTA DE PROJETOS
-   ========================================================== */
-
 #paginaAcompanhamentos .lista-projetos {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
     align-items: stretch;
 }
-
-/* Estado vazio */
 
 #paginaAcompanhamentos .lista-projetos > p:only-child {
     grid-column: 1 / -1;
@@ -435,10 +393,6 @@
     color: var(--ac-muted) !important;
     font-size: 13px;
 }
-
-/* ==========================================================
-   CARDS DOS PROJETOS
-   ========================================================== */
 
 #paginaAcompanhamentos .card-projeto {
     position: relative;
@@ -464,8 +418,6 @@
         box-shadow 0.22s ease;
 }
 
-/* Detalhe superior */
-
 #paginaAcompanhamentos .card-projeto::before {
     content: "";
     position: absolute;
@@ -490,8 +442,6 @@
 #paginaAcompanhamentos .card-projeto:hover::before {
     width: 100%;
 }
-
-/* Cabeçalho */
 
 #paginaAcompanhamentos .card-projeto-header {
     display: flex;
@@ -521,8 +471,6 @@
     overflow-wrap: anywhere;
 }
 
-/* Data */
-
 #paginaAcompanhamentos .card-projeto-header > span {
     flex-shrink: 0;
 
@@ -538,8 +486,6 @@
     font-weight: 550;
     white-space: nowrap;
 }
-
-/* Selo de concluído */
 
 #paginaAcompanhamentos .card-projeto-header h3 .badge {
     display: inline-flex;
@@ -558,8 +504,6 @@
     letter-spacing: 0.3px;
 }
 
-/* Descrição */
-
 #paginaAcompanhamentos .card-projeto .descricao {
     color: #B8C8D8;
     font-size: 12px;
@@ -569,8 +513,6 @@
 
     overflow-wrap: anywhere;
 }
-
-/* Informações */
 
 #paginaAcompanhamentos .card-projeto .info {
     display: flex;
@@ -602,8 +544,6 @@
     color: var(--ac-light);
     font-size: 13px;
 }
-
-/* Anexos */
 
 #paginaAcompanhamentos .card-projeto .arquivos {
     padding: 14px 15px;
@@ -655,8 +595,6 @@
     text-decoration: underline;
 }
 
-/* Indicadores de pendências e eventos */
-
 #paginaAcompanhamentos .card-projeto > .mt-2.d-flex {
     display: flex;
     flex-wrap: wrap;
@@ -690,10 +628,6 @@
     color: #FCD34D !important;
     border: 1px solid rgba(251, 191, 36, 0.22);
 }
-
-/* ==========================================================
-   BOTÕES DE AÇÃO DOS CARDS
-   ========================================================== */
 
 #paginaAcompanhamentos .card-projeto .acoes-projeto {
     display: flex;
@@ -748,8 +682,6 @@
     border-color: #E05268;
 }
 
-/* Projeto concluído */
-
 #paginaAcompanhamentos .card-projeto.projeto-concluido {
     background: linear-gradient(145deg, #142A2D, #111F2B);
     border-color: rgba(52, 211, 153, 0.20);
@@ -767,11 +699,6 @@
     color: #D1FAE5;
 }
 
-
-/* ==========================================================
-   FLUXY — MODAL DE EDIÇÃO DE PROJETO
-   ========================================================== */
-
 #modalEditarProjeto {
     --modal-cyan: #00CED1;
     --modal-light: #67E8F9;
@@ -782,8 +709,6 @@
     --modal-text: #F1F5F9;
     --modal-muted: #A7B8C9;
 }
-
-/* Janela */
 
 #modalEditarProjeto .modal-dialog {
     max-width: 790px;
@@ -809,8 +734,6 @@
         0 25px 70px rgba(0, 0, 0, 0.48),
         0 0 30px rgba(0, 206, 209, 0.04);
 }
-
-/* Cabeçalho */
 
 #modalEditarProjeto .modal-header {
     position: relative;
@@ -861,8 +784,6 @@
     transform: rotate(90deg);
 }
 
-/* Corpo */
-
 #modalEditarProjeto .modal-body {
     max-height: calc(100vh - 190px);
     overflow-y: auto;
@@ -873,13 +794,9 @@
     scrollbar-color: #28566A #0B1726;
 }
 
-/* Espaçamento entre os campos */
-
 #modalEditarProjeto .modal-body > .mb-3 {
     margin-bottom: 23px !important;
 }
-
-/* Rótulos */
 
 #modalEditarProjeto .modal-body .form-label {
     display: block;
@@ -891,8 +808,6 @@
 
     margin-bottom: 9px;
 }
-
-/* Campos */
 
 #modalEditarProjeto .modal-body .form-control {
     width: 100%;
@@ -935,8 +850,6 @@
 
     box-shadow: 0 0 0 3px rgba(0, 206, 209, 0.10);
 }
-
-/* Setores participantes */
 
 #modalEditarProjeto #editSetoresContainer {
     display: flex;
@@ -991,8 +904,6 @@
     font-weight: 600;
     cursor: pointer;
 }
-
-/* Pendências e eventos vinculados */
 
 #modalEditarProjeto #areaVinculados {
     display: flex;
@@ -1049,8 +960,6 @@
     overflow-wrap: anywhere;
 }
 
-/* Arquivos atuais e novos */
-
 #modalEditarProjeto .modal-body > .border-top {
     margin-top: 24px !important;
     padding-top: 22px !important;
@@ -1102,8 +1011,6 @@
     text-decoration: underline;
 }
 
-/* Campo de adicionar arquivos */
-
 #modalEditarProjeto #editArquivosProjeto {
     display: block;
     width: 100%;
@@ -1142,8 +1049,6 @@
     cursor: pointer;
 }
 
-/* Rodapé */
-
 #modalEditarProjeto .modal-footer {
     display: flex;
     align-items: center;
@@ -1170,8 +1075,6 @@
     transition: 0.2s ease;
 }
 
-/* Cancelar */
-
 #modalEditarProjeto .modal-footer .btn-secondary {
     background: #26384D;
     color: #D7E3ED;
@@ -1184,8 +1087,6 @@
     border-color: #536B82;
     transform: translateY(-1px);
 }
-
-/* Salvar */
 
 #modalEditarProjeto .modal-footer .btn-primary {
     background: linear-gradient(110deg, #00CED1, #55DCE7);
@@ -1207,8 +1108,6 @@
     transform: translateY(0);
 }
 
-/* Rolagem */
-
 #modalEditarProjeto .modal-body::-webkit-scrollbar {
     width: 6px;
 }
@@ -1226,8 +1125,6 @@
 #modalEditarProjeto .modal-body::-webkit-scrollbar-thumb:hover {
     background: #00AEB5;
 }
-
-/* Responsividade */
 
 @media (max-width: 700px) {
     #modalEditarProjeto .modal-dialog {
@@ -1281,7 +1178,6 @@
     }
 }
 
-/* Alinhamento do campo de anexos no modal de edição */
 #modalEditarProjeto #editArquivosProjeto {
     display: flex;
     align-items: center;
@@ -1294,10 +1190,6 @@
     margin: 0 12px 0 0;
     vertical-align: middle;
 }
-
-/* ==========================================================
-   SCROLLBARS
-   ========================================================== */
 
 #paginaAcompanhamentos ::-webkit-scrollbar,
 #modalEditarProjeto ::-webkit-scrollbar {
@@ -1321,10 +1213,6 @@
 #modalEditarProjeto ::-webkit-scrollbar-thumb:hover {
     background: #00AEB5;
 }
-
-/* ==========================================================
-   RESPONSIVIDADE
-   ========================================================== */
 
 @media (min-width: 1400px) {
     #paginaAcompanhamentos .lista-projetos {
@@ -1398,10 +1286,6 @@
     }
 }
 
-/* ==========================================================
-   MOVIMENTO REDUZIDO
-   ========================================================== */
-
 @media (prefers-reduced-motion: reduce) {
     #paginaAcompanhamentos *,
     #modalEditarProjeto * {
@@ -1409,10 +1293,6 @@
         animation: none !important;
     }
 }
-
-
-
-/* Descrição */
 
 #paginaAcompanhamentos .topo p {
     max-width: 750px;
@@ -1423,8 +1303,6 @@
     text-align: center;
     margin: 0 auto;
 }
-
-/* Responsividade */
 
 @media (max-width: 768px) {
     #paginaAcompanhamentos .topo {
@@ -1450,10 +1328,6 @@
         font-size: 13px;
     }
 }
-
-/* ==========================================
-   CABEÇALHO — ACOMPANHAMENTOS
-========================================== */
 
 #paginaAcompanhamentos .topo {
     position: relative;
@@ -1496,8 +1370,6 @@
     text-align: center;
 }
 
-/* SUBTÍTULO DO CABEÇALHO */
-
 #paginaAcompanhamentos .topo-subtitulo {
     color: #00CED1;
     font-size: 0.75rem;
@@ -1505,10 +1377,6 @@
     letter-spacing: 2px;
     text-transform: uppercase;
 }
-
-/* ==========================================
-   CABEÇALHO — ALINHAMENTO À ESQUERDA
-========================================== */
 
 #paginaAcompanhamentos .topo {
     display: flex !important;

@@ -20,12 +20,11 @@
     border: #009396;
 }
 
-/* ===== BOTÃO DE BUSCA ===== */
 .btn-busca {
     background-color: var(--fluxy-primary, #00CED1);
     color: #FFFFFF !important;
     border: none;
-    border-radius: 0 8px 8px 0; /* Arredonda só a direita para colar no input */
+    border-radius: 0 8px 8px 0; 
     padding: 10px 20px;
     font-weight: 600;
     display: flex;
@@ -39,7 +38,6 @@
     transform: translateY(-1px);
 }
 
-/* ===== BOTÕES DE AÇÃO (Editar e Excluir) ===== */
 .btn-acao {
     color: #FFFFFF !important;
     border: none;
@@ -53,7 +51,6 @@
     transition: all 0.2s ease;
 }
 
-/* Cor do Editar (Ciano) */
 .btn-editar {
     background-color: var(--fluxy-primary, #00CED1);
 }
@@ -63,7 +60,6 @@
     transform: translateY(-2px);
 }
 
-/* Cor do Excluir (Vermelho) */
 .btn-excluir {
     background-color: #EF4444;
 }
@@ -72,11 +68,6 @@
     background-color: #DC2626;
     transform: translateY(-2px);
 }
-
-
-/* =====================================
-   MODAL EDITAR SETOR - FLUXY
-===================================== */
 
 #modalEditarSetor .modal-dialog {
     display: flex;
@@ -96,8 +87,6 @@
     overflow: hidden;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
 }
-
-/* CABEÇALHO */
 
 #modalEditarSetor .modal-header {
     padding: 24px 30px;
@@ -123,8 +112,6 @@
     transform: rotate(90deg);
 }
 
-/* CORPO */
-
 #modalEditarSetor .modal-body {
     padding: 28px 30px;
 }
@@ -136,8 +123,6 @@
     font-weight: 700;
     margin-bottom: 10px;
 }
-
-/* CAMPOS */
 
 #modalEditarSetor .form-control,
 #modalEditarSetor .form-select {
@@ -156,16 +141,12 @@
     box-shadow: 0 0 0 3px rgba(0, 206, 209, 0.13);
 }
 
-/* RODAPÉ */
-
 #modalEditarSetor .modal-footer {
     display: flex;
     gap: 10px;
     padding: 18px 30px 26px;
     border-top: 1px solid rgba(103, 232, 249, 0.12);
 }
-
-/* BOTÕES */
 
 #modalEditarSetor .modal-footer .btn {
     min-height: 42px;
@@ -176,8 +157,6 @@
     font-weight: 700;
     transition: 0.25s ease;
 }
-
-/* CANCELAR */
 
 #modalEditarSetor .btn-secondary {
     background: rgba(0, 206, 209, 0.08);
