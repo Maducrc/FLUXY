@@ -5,7 +5,7 @@ const connection = mysql.createPool({
   host: 'gateway01.ap-northeast-1.prod.aws.tidbcloud.com',
   port: 4000,
   user: 'D8gTTqB7avCuSKz.root',
-  password: 'senha', 
+  password: senha, 
   database: 'fluxy',
   ssl: {
     minVersion: 'TLSv1.2',
