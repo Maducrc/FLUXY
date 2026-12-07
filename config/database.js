@@ -1,10 +1,11 @@
 const mysql = require("mysql2");
+let senha = "USHK7tI0valskx9h"
 
 const connection = mysql.createConnection({
   host: 'gateway01.ap-northeast-1.prod.aws.tidbcloud.com',
   port: 4000,
   user: 'D8gTTqB7avCuSKz.root',
-  password: 'khOr7o0ms5TzxU9j',
+  password: senha,
   database: 'fluxy',
   ssl: {
     minVersion: 'TLSv1.2',
