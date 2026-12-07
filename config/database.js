@@ -18,14 +18,4 @@ const connection = mysql.createPool({
   enableKeepAlive: true 
 });
 
-connection.connect((erro) => {
-    
-    if(erro) {
-        console.error("Erro ao Conectar ao MYSQL:", erro);
-        return;
-    }
-
-    console.log("MySQL Conectado ao Node.js com Sucesso!");
-});
-
 module.exports = connection;
