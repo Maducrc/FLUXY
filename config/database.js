@@ -1,10 +1,15 @@
 const mysql = require("mysql2");
 
 const connection = mysql.createConnection({
-    host: "localhost",
-    user: "root", 
-    password: "",
-    database: "fluxy"
+  host: 'gateway01.ap-northeast-1.prod.aws.tidbcloud.com',
+  port: 4000,
+  user: 'D8gTTqB7avCuSKz.root',
+  password: 'khOr7o0ms5TzxU9j',
+  database: 'fluxy',
+  ssl: {
+    minVersion: 'TLSv1.2',
+  },
+  connectTimeout: 1500
 });
 
 connection.connect((erro) => {
