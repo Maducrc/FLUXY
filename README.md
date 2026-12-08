@@ -13,7 +13,6 @@ A plataforma busca fortalecer a colaboração entre equipes por meio de recursos
 | **HTML5**      | Estrutura da aplicação           |
 | **CSS3**       | Estilização e responsividade     |
 | **JavaScript** | Interatividade e funcionalidades |
-| **Python**     | Desenvolvimento e integração     |
 | **MySQL**      | Banco de dados                   |
 | **APIs**       | Integração entre sistemas        |
 | **IA**         | Tecnologia de apoio              |
