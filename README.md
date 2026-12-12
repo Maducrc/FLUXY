@@ -176,7 +176,7 @@ Projeto desenvolvido por:
 - **Emilly Vitoria**
 - **Julia Matos**
 
-Orientação: [Adicionar nome do(a) orientador(a)]
+Orientação: Renato Menezes e Matheus Romão 
 
 ## 💙 Nossa proposta
 
